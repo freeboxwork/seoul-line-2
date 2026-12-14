@@ -1,0 +1,1767 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b171b">
+<title>서울 2호선 | 지하철 운전 시뮬레이터</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="description" content="눈 내리는 잠실철교에서 출발해 서울 2호선 51개 역을 달려 보세요. 직접 운전과 자동 운전, 객실과 노선 지도, 겨울 음악 10곡을 담은 비공식 웹 시뮬레이터입니다.">
+<meta property="og:title" content="서울 2호선 · 지하철 운전 시뮬레이터">
+<meta property="og:type" content="website">
+<meta property="og:description" content="강변에서 출발하는 겨울 저녁 운행. 본선과 두 지선을 브라우저에서 달려 보세요.">
+<meta property="og:image" content="https://freeboxwork.github.io/seoul-line-2/media/poster.jpg">
+<meta property="og:url" content="https://freeboxwork.github.io/seoul-line-2/">
+<link rel="preload" href="drive/art/BlueHour.webp" as="image">
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+ color-scheme:dark;
+ --mint:#69ffc0;--green:#0bd88b;--ink:#101b20;
+ --dim:#afc0c7;--stroke:rgba(213,236,242,.15);--pad:clamp(20px,2.25vw,52px);
+ --v:clamp(18px,3.7vh,44px);
+ font-family:Arial,RailKR,"Malgun Gothic",sans-serif;
+ font-variant-numeric:tabular-nums;font-weight:500;background:#0b151c;color:#fff;
+ -webkit-font-smoothing:antialiased
+}
+[hidden]{display:none!important}
+body{margin:0;user-select:none;overflow:hidden;word-break:keep-all;overscroll-behavior:none}
+button,select,input{cursor:pointer;color:inherit;font:inherit;outline-offset:4px;touch-action:manipulation}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;font-weight:700;letter-spacing:-.025em;border:0;border-radius:4px;padding:0;background:none;transition:color .14s,background .14s,filter .1s,transform .13s}
+summary:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--mint)}
+button:active,button.press{transform:scale(.968);filter:brightness(1.31)}
+button:disabled{cursor:default;opacity:.44;transform:none;filter:none}
+button svg,[data-icon] svg,#noteIcon svg{width:1.35em;height:1.35em;flex:none;display:block}
+[data-icon]:not(button){display:inline-flex;align-items:center;justify-content:center}
+svg{vertical-align:middle;pointer-events:none}
+h1,h2,h3,p{margin:0}
+#world,#scene,#hud,#loading{position:fixed;inset:0;width:100%;height:100%;height:100dvh}
+#world{cursor:grab;touch-action:none;display:block}
+#world:active{cursor:grabbing}
+
+/* First departure. Keep the windshield clear and the original controls
+   operable while the guide is on screen. */
+#firstDrive{
+ position:absolute;left:50%;bottom:calc(var(--bottom) + 1em);transform:translateX(-50%);
+ font-size:clamp(15px,min(1.08vw,2.05dvh),29px);
+ width:min(25em,calc(100% - 2 * var(--pad)));padding:.88em 1.28em 1.12em;
+ border-radius:.66em;border:1px solid #a6d7e14d;
+ background:radial-gradient(ellipse at 0 0,#21876c40,transparent 64%),linear-gradient(115deg,#0c202df5,#07121df2);
+ backdrop-filter:blur(14px);box-shadow:0 .7em 2.3em #0006,inset 0 1px #e8fff717;
+ color:#f5fbff;letter-spacing:-.024em;pointer-events:auto;animation:firstDriveIn .32s ease-out both
+}
+@keyframes firstDriveIn{from{opacity:0;translate:0 .6em}to{opacity:1;translate:none}}
+#firstDrive::before{
+ content:"";position:absolute;top:-1px;left:1em;width:5em;height:2px;
+ background:var(--mint);box-shadow:0 0 .84em #5affbea8;border-radius:2px
+}
+.lessonTop,.lessonLine,#lessonStart{display:flex;align-items:center}
+.lessonTop{color:var(--mint);gap:.48em;font-weight:700;font-size:.87em;line-height:1.3}
+.lessonTop>[data-icon] svg{width:1.43em;height:1.43em}
+.lessonLine{position:relative;justify-content:space-between;width:3.52em;margin-left:.26em}
+.lessonLine:before{content:"";position:absolute;width:100%;height:2px;background:#597985}
+.lessonLine i{z-index:1;width:.46em;height:.46em;border-radius:100%;background:#627e87;box-shadow:0 0 0 2px #132e36}
+#firstDrive[data-step="1"] .lessonLine i:first-child,#firstDrive[data-step="2"] .lessonLine i:nth-child(-n+2),
+#firstDrive[data-step="3"] .lessonLine i{background:var(--mint);box-shadow:0 0 .46em #42f6bc8a}
+#endLesson{margin-left:auto;min-height:2.38em;padding:0 .45em;gap:.34em;margin-right:-.45em;color:#c1d1dc;font-size:.94em;font-weight:500}
+#endLesson svg{width:1.07em;height:1.07em}
+#endLesson:hover{color:white;background:#ffffff16}
+.lessonCopy{margin-top:.35em;line-height:1.4}
+.lessonCopy strong{font-size:1.29em;letter-spacing:-.038em}
+.lessonCopy p{margin:.29em 0 0;font-size:.88em;color:#c4d4de;line-height:1.5}
+#lessonStart{margin-top:1em;gap:.6em}
+#lessonStart button{flex:1;min-height:2.92em;gap:.58em;font-size:.98em}
+#lessonStart button.primary{flex:1.08}
+#lessonStart button.minor{background-color:#20303d}
+#lessonStart [data-icon=play] svg{width:.92em;height:.92em}
+#lessonStart button:hover{filter:brightness(1.12);box-shadow:inset 0 0 0 1px var(--mint)}
+#lessonStart button.primary:hover{box-shadow:inset 0 0 0 2px #e4fff4}
+#lessonStart button.minor kbd{color:#dff7ff}
+#replayGuide{height:2.88em;gap:.6em;color:var(--mint);padding-inline:1em;margin-bottom:.38em}
+#hud:is([data-coach=start],[data-coach=power],[data-coach=manual]) #power{
+   clip-path:none;border-radius:.26em
+ }
+#hud:is([data-coach=start],[data-coach=power],[data-coach=manual]) #power,
+#hud:is([data-coach=start],[data-coach=manual]) #auto:not([aria-pressed=true]),
+#hud[data-coach=slow] :is(#brake,[data-do=neutral]),
+#hud[data-coach=manual] #brake,#hud[data-coach=look] #quick [data-do=side],
+#hud[data-coach=speed] #limit{
+ outline:2px solid #9effd5ab;outline-offset:.19em;animation:controlHint 1.9s ease-in-out 3
+}
+#hud[data-coach=look] #quick [data-do=side]{outline-offset:-2px}
+@keyframes controlHint{50%{outline-color:#82ffd338;outline-offset:.32em}}
+#firstDrive:has(~#straight:not([hidden])){bottom:calc(var(--bottom) + 4.1em)}
+@media(max-width:1140px){
+ #firstDrive,#firstDrive:has(~#straight:not([hidden])){bottom:calc(var(--bottom) + 9.95em);font-size:14px}
+}
+@media(max-width:620px){
+ #firstDrive,#firstDrive:has(~#straight:not([hidden])){bottom:calc(var(--bottom) + 12em);font-size:13px;padding:.72em 1em 1em}
+}
+@media(pointer:coarse),(max-width:930px),(max-height:550px){
+ #lessonStart kbd{display:none}
+ #lessonStart button{min-height:39px}
+}
+@media(max-height:550px){
+ #firstDrive,#firstDrive:has(~#straight:not([hidden])){bottom:calc(var(--bottom) + 8.4em);font-size:12px;padding:.54em .95em .83em}
+ .lessonCopy{margin-top:.15em}
+ #lessonStart{margin-top:.65em}
+}
+@media(max-height:550px) and (max-width:620px){
+ #firstDrive,#firstDrive:has(~#straight:not([hidden])){bottom:calc(var(--bottom) + 11.95em)}
+ #hud[data-coach] :is(#nowPlaying,#miniMap){display:none}
+}
+@media(max-height:389px) and (max-width:620px){
+ #firstDrive,#firstDrive:has(~#straight:not([hidden])){
+   width:min(466px,calc(100% - 2 * var(--pad)));padding:.42em .78em .63em;
+   bottom:calc(var(--bottom) + 11.95em)
+ }
+ #firstDrive[data-step="1"]{display:grid;grid-template-columns:1fr 44%;column-gap:.65em}
+ #firstDrive[data-step="1"] .lessonTop{grid-area:1/1}
+ #firstDrive[data-step="1"] .lessonCopy{grid-area:2/1}
+ #firstDrive[data-step="1"] #lessonTip{display:none}
+ #firstDrive[data-step="1"] #lessonStart{grid-area:1/2/3/3;margin:0}
+ #firstDrive[data-step="1"] button{font-size:11px;gap:.25em}
+ .lessonTop{font-size:11px}
+ .lessonLine{display:none}
+ .lessonCopy strong{font-size:1.16em}
+ .lessonCopy p{margin:0}
+}
+
+
+/* Glass trim over the live, composited saloon camera. */
+#doorCam{
+ position:absolute;display:block;isolation:isolate;overflow:hidden;letter-spacing:-.018em;
+ background:linear-gradient(#02101d54,transparent 23% 66%,#03101bea);
+ box-shadow:0 .35em 1.36em #01070f75,inset 0 0 0 1px #d3f3ff7d,inset 0 0 0 2px #06121c52;
+ text-shadow:0 1px 4px #000b;transform:none;transition:box-shadow .16s;--signal:var(--mint)
+}
+#doorCam.closing{--signal:var(--gold)}
+#doorCam:enabled:is(:hover,:focus-visible){
+ box-shadow:0 .32em 1.34em #01070f7a,inset 0 0 0 2px var(--mint)
+}
+#hud #doorCam:disabled{pointer-events:none}
+#doorCam .camTag,#doorCam [data-icon=full]{
+ position:absolute;top:.72em;display:flex;align-items:center;justify-content:center;
+ height:2em;background:#06111ed1;border-radius:.38em;border:1px solid #e3faff38;
+ backdrop-filter:blur(5px);font-size:.8em
+}
+.camTag{left:.81em;padding:0 .72em;gap:.35em}
+.camTag b{font-size:.9em;letter-spacing:.07em}
+.camTag:before{content:"";width:.54em;height:.54em;margin-right:.18em;border-radius:50%;background:var(--signal);box-shadow:0 0 .62em var(--signal)}
+#doorCam [data-icon=full]{right:.8em;width:2em}
+#doorCam [data-icon=full] svg{width:1.22em;height:1.22em}
+.camStatus{position:absolute;bottom:.66em;left:.8em;display:flex;align-items:center;gap:.52em}
+.camStatus [data-icon]{color:var(--signal);filter:drop-shadow(0 1px 2px #0008)}
+#doorCam:enabled:is(:hover,:focus-visible) [data-icon=full]{color:var(--ink);background:var(--mint)}
+@media(max-width:620px) and (max-height:530px){
+ #hud.monitoring #nowPlaying,#hud.monitoring #miniMap{display:none}
+ #hud.monitoring #notice{left:var(--pad);transform:none;max-width:48vw;bottom:calc(var(--bottom) + 12.6em);font-size:12px;gap:.45em;padding:.48em .6em}
+ #hud.monitoring #noteIcon{display:none}
+ #hud.monitoring #notice strong{font-size:1em}
+ #hud.monitoring #notice small{font-size:.79em}
+ #hud.monitoring #notice .primary{padding-inline:.55em}
+}
+
+:root{
+ --panel:#07151eea;--ice:#eaf5fc;--gold:#ffc26e;--ink:#082819;
+ --cut:polygon(0 0,100% 0,100% calc(100% - .66em),calc(100% - .66em) 100%,0 100%);
+ --lines:repeating-linear-gradient(115deg,transparent 0 3px,#ebfcff0a 3px 4px)
+}
+.roundel{display:inline-grid;place-items:center;width:1.6em;aspect-ratio:1;flex:none;font:bold 1em/1 Arial;color:white;background:linear-gradient(160deg,#00c272,#00944a);border-radius:50%;letter-spacing:-.03em;text-shadow:none;box-shadow:0 1px 4px #0002,inset 0 1px #ffffff4d}
+.glass,.minor,.toolrow button,#loadMsg button{background:linear-gradient(120deg,#152937ef,#07131de6);border:1px solid #acc8d441;box-shadow:inset 0 1px #ffffff07,0 4px 14px #01071042}
+.primary,.glass.ready{
+ color:var(--ink);background:linear-gradient(110deg,#a1ffcf,#3de6a2);
+ box-shadow:inset 0 1px #ebfff388;clip-path:var(--cut);border:0;
+}
+.primary:focus-visible{outline:none;box-shadow:inset 0 0 0 2px #003e2c,inset 0 0 0 4px #d1ffea}
+kbd{display:inline-flex;align-items:center;justify-content:center;min-width:1.73em;height:1.75em;padding:0 .36em;font:700 .8em/1 Arial,RailKR,sans-serif;border:1px solid #fcffff70;border-radius:3px;background:#ffffff14;box-shadow:0 1.5px #ffffff52}
+kbd svg{height:1.17em;width:1.45em}
+.primary kbd,button.ready kbd{border-color:#00342355;background:#02221018;box-shadow:0 1.5px #00311c60}
+@media(hover:hover){
+ button.glass:not(:disabled):hover,.minor:hover,.toolrow button:hover,#quick button:hover,#loadMsg button:hover{background-color:#1d443b;border-color:#7effc591;color:#fff;filter:brightness(1.3)}
+ .primary:not(:disabled):hover,.glass.ready:not(:disabled):hover{filter:brightness(1.12);color:#001e14}
+}
+@keyframes reveal{from{opacity:0;transform:translateY(.55em)}to{opacity:1;transform:none}}
+@keyframes ignite{from{transform:scale(.76);opacity:0;filter:brightness(2)}to{transform:none;opacity:1}}
+@keyframes fill-meter{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+
+/* Route, options and scene selection */
+dialog{
+ --gutter:2em;position:fixed;margin:auto;width:min(48em,calc(100vw - 38px));max-width:100%;max-height:calc(100dvh - 56px);
+ overflow:hidden;padding:0;border:1px solid #91b9c538;border-radius:5px;background:linear-gradient(145deg,#122832,#091621 59%,#091119);
+ color:var(--ice);box-shadow:0 20px 94px #0009;font-size:clamp(14px,min(1.09vw,1.8dvh),21px);scrollbar-color:#678393 #101e28;scrollbar-width:thin
+}
+dialog[open]{display:flex;flex-direction:column;animation:reveal .21s ease-out both}
+dialog::backdrop{background:linear-gradient(90deg,#02080ec9,#040b125e 56%,#02080eb0);backdrop-filter:blur(5px)}
+dialog>header,dialog>footer,.summary,.heading,.line-name,.toolrow,.examples,#tabs,.quick-start h3{display:flex;align-items:center}
+dialog>header,dialog>footer{padding-inline:var(--gutter);justify-content:space-between;flex:none}
+dialog>header{padding-block:1.6em 1.3em;position:relative;overflow:hidden}
+dialog:not(.complete)>header:after{content:"";inset:0;position:absolute;background:linear-gradient(90deg,#10242d 3%,#10242dd6 38%,#08161c26 85%,#09141caa),var(--panorama) 72% 46%/cover;opacity:.84;z-index:-1}
+.heading{align-items:flex-start;flex-direction:column;gap:.4em}
+.line-name{gap:.7em;color:var(--mint);font-size:.89em;font-weight:700;white-space:nowrap}
+.line-name>span:last-child{font-weight:500;color:#cedeeb;border-left:1px solid #e3f2f354;padding-left:.78em;line-height:1.05}
+.line-name .roundel{font-size:1.14em}
+#menuTitle{font-size:2em;line-height:1.22;letter-spacing:-.05em}
+#dismiss{width:2.6em;height:2.6em;align-self:flex-start;border-radius:50%;background:#061421ac}
+#tabs{border-block:1px solid var(--stroke);background:#030b118f;align-items:stretch;flex:none}
+#tabs button{height:3.32em;flex:1;border-radius:0;color:#b9cad3;font-size:.96em}
+#tabs button[aria-pressed=true]{background:linear-gradient(0deg,#3edd942a,transparent);box-shadow:inset 0 -3px var(--mint);color:var(--mint)}
+#tabs button:focus-visible{outline-offset:-3px}
+#tabs button:hover{background-color:#233844;color:white}
+#sheets{padding:1.55em var(--gutter);overflow:auto;outline:none;scrollbar-width:thin;scrollbar-color:#607886 transparent;overscroll-behavior:contain}
+#sheets>section{animation:reveal .18s ease both}
+dialog p{line-height:1.72;color:#c1d2d9;font-size:.94em}
+dialog h3{font-size:1em;line-height:1.4}
+.summary{gap:.6em}
+.summary [data-icon],.summary time{color:var(--mint)}
+.summary b{font-size:1.15em;letter-spacing:-.036em}
+.summary time,.summary>span:last-child{margin-left:auto}
+.summary time{font-weight:700;letter-spacing:.03em;font-size:1.14em}
+#map{position:relative;display:grid;grid-template-columns:repeat(5,1fr);margin:1.55em -.3em .7em;gap:.3em}
+#map:before{content:"";position:absolute;left:10%;right:10%;top:.77em;background:linear-gradient(to right,#4ed497 70%,#68ab9e);height:.23em}
+#map button{display:flex;flex-direction:column;position:relative;gap:.28em;line-height:1.43;padding:.39em .16em .6em}
+#map button span:first-child{width:1em;aspect-ratio:1;background:#14222b;border:3px solid #6bedb6;border-radius:50%;margin-bottom:.49em}
+#map button.current span:first-child{background:#fff;box-shadow:0 0 0 4px #3af49e45,0 0 16px #1dff9d8a}
+#map button span:nth-child(2){font:700 .8em/1.2 Arial;letter-spacing:.04em;color:#71e3b5}
+#map time,#map small{font-size:.84em;font-weight:500;color:#a4bcc7}
+#map .current{color:var(--mint)}
+#map button:disabled{opacity:1}
+#map button:not(:disabled):is(:hover,:focus-visible){background:#42e69e1c;color:var(--mint)}
+.footnote,.quick-start h3 span,.summary>span:last-child{font-size:.86em;line-height:1.5;color:#a9bbc8;font-weight:500}
+#trip .footnote{text-align:center}
+.quick-start{border-top:1px solid var(--stroke);margin-top:1.24em;padding-top:1.32em}
+.quick-start h3{justify-content:space-between;margin-bottom:1em}
+.examples,.toolrow{gap:.76em}
+.examples button{position:relative;isolation:isolate;flex:1;aspect-ratio:1.64;overflow:hidden;align-items:flex-end;justify-content:flex-start;padding:0 .8em .86em;line-height:1.4;gap:.55em;border:1px solid #cadada38;box-shadow:0 5px 11px #03080d30}
+.examples button:before,.examples button:after{content:"";position:absolute;inset:0;z-index:-1}
+.examples button:before{background:var(--still) center/cover;transition:transform .45s}
+.examples button:after{background:linear-gradient(0deg,#06131d 0%,#07131d99 30%,transparent 68%)}
+.examples button [data-icon]{width:1.48em;height:1.48em;color:#021f11;background:var(--mint);border-radius:50%}
+.examples button svg{width:.79em;height:.79em}
+.examples button:is(:hover,:focus-visible){border-color:var(--mint)}
+.examples button:is(:hover,:focus-visible):before{transform:scale(1.09)}
+dialog>footer{border-top:1px solid var(--stroke);justify-content:flex-end;gap:1em;padding-block:1.16em;background:linear-gradient(95deg,#0d1e27,#0a131c)}
+dialog>footer button,.toolrow button{height:3.12em;padding:0 1.65em;gap:.8em}
+#resume{min-width:13em}
+.toolrow button{flex:1;padding:0 .5em;font-size:.92em}
+.config{display:grid;grid-template-columns:1fr auto;align-items:center;gap:19px 15px;padding:5px 0 15px}
+#boarding .summary>span{font-size:12px;color:#a7bbbd}
+.cast{display:grid;grid-template-columns:repeat(3, minmax(0,1fr));gap:10px;margin:17px 0 12px}
+.cast button{min-width:0;position:relative;display:flex;flex-direction:column;gap:4px;align-items:stretch;text-align:left;padding:0;border:1px solid #d6e5e435;border-radius:4px;background:#111f23;overflow:hidden}
+.cast button>span{display:block;width:100%;aspect-ratio:.85;background:#101314 var(--cast) var(--focus) 42%/316% auto no-repeat;transition:background-size .45s ease}
+.cast b,.cast small{margin-left:13px}
+.cast b{margin-top:8px;font-size:15px}
+.cast small{margin-bottom:13px;color:#9eb2b4;font-size:12px}
+.cast i{position:absolute;right:10px;bottom:18px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#9efec416;color:var(--mint)}
+.cast i svg{width:13px;height:13px}
+.cast button:is(:hover,:focus-visible){border-color:var(--mint);background:#1c3236}
+.cast button:is(:hover,:focus-visible)>span{background-size:332% auto}
+@media(max-width:450px){
+ .cast{gap:5px}
+ .cast b,.cast small{margin-left:8px}
+ .cast b{font-size:13px}
+ .cast i{height:22px;width:22px;bottom:8px;right:6px}
+ #tabs button[data-tab]{font-size:12px;padding-inline:3px}
+}
+@media(max-height:550px){
+ .cast{gap:6px;margin:10px 0}
+ .cast button>span{aspect-ratio:1.65;background-position-y:17%}
+ .cast b{margin-top:3px;font-size:13px}
+ .cast small{margin-bottom:7px}
+ .cast i{bottom:9px}
+}
+label{line-height:1.35;cursor:pointer}
+label small{display:block;color:#9fb1ba;line-height:1.7;font-size:.84em;margin-top:3px}
+.config input,.config select{justify-self:end;margin:0}
+select{appearance:auto;background:#263a41;border:1px solid #c6d7dd2b;padding:6px 9px;border-radius:4px;color:#e3edef;font-size:13px}
+input[type=checkbox]{appearance:none;width:41px;height:23px;border-radius:14px;background:#3e4b54;display:flex;align-items:center;padding:0 3px;transition:background .18s}
+input[type=checkbox]:before{content:"";width:17px;height:17px;border-radius:50%;background:white;box-shadow:0 1px 4px #10181844;transition:transform .18s}
+input:checked{background:#00aa68}
+input:checked:before{transform:translateX(18px)}
+input[type=range]{width:110px;accent-color:#50dd9e}
+.guide{display:grid;align-items:center;grid-template-columns:89px 1fr;gap:14px 4px;font-size:1em;line-height:1.6;margin:21px 0}
+.guide>kbd{justify-self:start}
+.guide kbd{display:inline-flex;min-width:27px;margin-right:4px}
+.guide small{color:#9fb3bc;margin-left:5px;font-size:12px}
+#about h3{margin:0 0 6px}
+#about p{margin:0 0 16px;user-select:text}
+#about a{color:var(--mint)}
+details,summary{cursor:pointer;color:#afc2cb;font-size:12px}
+pre{user-select:text;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.56;font:12px/1.55 Arial}
+
+#about,#keys{max-width:70ch;margin:auto}
+#about summary{padding:.65em 0}
+#settings{padding:.2em}
+.config{gap:1.5em}
+.cast button{font-size:1em}
+.cast b{font-size:1em}
+.cast small{font-size:.85em}
+
+
+/* The result is a full-bleed scene. The in-progress log reuses its score sheet. */
+.panorama{position:absolute;pointer-events:none;z-index:-1;inset:0 0 auto;height:var(--horizon,100%);background:
+ linear-gradient(0deg,#07121c 0%,#07121cea 6%,#07121c42 28%,transparent 51%),
+ linear-gradient(90deg,#06121de8 1%,#081823b8 19%,#08142252 38%,transparent 60%),
+ var(--panorama) 70% 47%/cover no-repeat}
+dialog:not(.complete)>.panorama{display:none}
+dialog.complete{
+ --gutter:max(6.7vw,(100vw - 81em)/2);--horizon:26em;
+ background:radial-gradient(ellipse 35% 37% at 14% 68%,#12333f60,transparent),#07121c;
+ isolation:isolate;border:0;width:100%;height:100dvh;max-height:none;max-width:none;border-radius:0;overflow:auto;
+ font-size:clamp(12px,min(1.14vw,1.8dvh),36px);animation:reveal .24s ease both
+}
+.complete>header{padding-top:3.4em;padding-bottom:1.2em;overflow:visible}
+.complete .heading{gap:1.2em}
+.complete .line-name{font-size:1.07em;color:#dfffee;text-shadow:0 1px 9px #0417268f}
+.complete .line-name .roundel{color:#092c24;background:#85fac7;font-size:1.2em}
+.complete #menuTitle{line-height:1.2;font-size:4.23em;letter-spacing:-.06em;color:#fff;text-shadow:0 .1em .5em #03131b54}
+.complete #sheets{padding-top:0;padding-bottom:.45em;flex:1 0 auto;overflow:visible}
+#result{
+ --light:#dbfff1;--metal:#61ffb6;--edge:#108673;
+ display:grid;align-items:center;grid-template-columns:34% minmax(0,1fr);grid-template-rows:auto auto auto auto auto;column-gap:6%;
+}
+#result[data-grade=S]{--light:#fff5cf;--metal:#ffc04c;--edge:#b26a12}
+#result[data-grade=B]{--light:#ecf9ff;--metal:#6ccaff;--edge:#376497}
+#result[data-grade=C]{--light:#fff4e5;--metal:#e6b993;--edge:#885938}
+#result[data-grade=D]{--light:#f4f8ff;--metal:#acbbc4;--edge:#39495b}
+#runTitle{display:contents}
+.journey,.empty-log,#rules{grid-column:1/-1}
+.journey{display:flex;align-items:center;gap:1.2em;margin-bottom:1.8em;padding-bottom:.85em;border-bottom:1px solid var(--stroke);line-height:1.4}
+.journey b,.journey span,.score,#reward,#reward b,#report h3,#rules summary,.empty-log{display:flex;align-items:center}
+.journey b{gap:.62em;font-size:1.12em;letter-spacing:-.038em}
+.journey svg{width:1.3em;height:1.3em;color:var(--mint)}
+.journey span{font-size:.94em;gap:.8em;color:#c5d6df}
+.journey span i{width:.24em;height:.24em;border-radius:50%;background:currentColor;opacity:.6}
+.complete .journey{align-items:flex-start;flex-direction:column;gap:.68em;margin-bottom:4.15em;padding:0;border:none;text-shadow:0 1px 10px #04121dba}
+.complete .journey b{font-size:1.73em}
+.complete .journey span{font-size:1.03em;color:#d0e1eb;font-weight:500}
+.empty-log{flex-direction:column;gap:.75em;text-align:center;padding:3em 0 4em}
+.empty-log svg{width:3em;height:3em;color:var(--mint);margin-bottom:.7em}
+.empty-log b{font-size:1.3em}
+.empty-log span{color:var(--dim)}
+.score{grid-column:1;gap:9%;padding-bottom:1.1em;position:relative}
+.score:before{content:"";position:absolute;inset:-40% 30% -20% -14%;z-index:-1;background:radial-gradient(ellipse closest-side,color-mix(in srgb,var(--metal) 12%,transparent),transparent)}
+.medal{width:36%;overflow:visible;flex:none;animation:ignite .48s cubic-bezier(.21,.85,.23,1.18) both;filter:drop-shadow(0 .2em .3em #050b13)}
+.score>div{flex:1}
+.score span{font-weight:700;color:#cee0e9;font-size:1em}
+.score strong{display:block;font:bold 4.55em/.98 Arial,RailKR,sans-serif;letter-spacing:-.055em;margin:.07em 0 0 -.026em;white-space:nowrap;color:white}
+.score em{font:700 .33em/1 RailKR,sans-serif;color:var(--mint);letter-spacing:-.03em}
+#breakdown{grid-column:1;display:grid;gap:1.08em}
+#breakdown>div{display:grid;grid-template-columns:1.45em 1fr auto;align-items:center;gap:.55em .62em}
+#breakdown svg{color:var(--mint);width:1.27em;height:1.27em}
+#breakdown span{font-weight:700;color:#e0edf4}
+#breakdown b{font-size:1.18em;line-height:1.15}
+#breakdown i{display:block}
+#breakdown>div>i{grid-column:1/-1;background:#c3e5f024;height:.35em;border-radius:1em;overflow:hidden;mask-image:repeating-linear-gradient(90deg,#000 0 calc(10% - 2px),transparent calc(10% - 2px) 10%)}
+#breakdown i i{height:100%;background:linear-gradient(90deg,#0ac583,#80ffcf);transform-origin:left;animation:fill-meter .7s ease-out both}
+#reward{grid-column:1;justify-content:space-between;line-height:1.25;margin-top:1.7em;color:#aabec9}
+#reward span{font-size:.89em}
+#reward b{font-size:1.38em;color:white;margin-top:.32em;gap:.15em}
+#reward span:last-child b{color:var(--mint)}
+#reward svg{width:.87em;height:.87em;fill:var(--gold);color:var(--gold)}
+#report{grid-column:2;grid-row:2/5;align-self:start;padding-top:.35em}
+#report h3{font-size:1.3em;letter-spacing:-.04em;gap:.6em;margin-bottom:.8em}
+#report h3 svg{width:1.09em;height:1.09em;color:var(--mint)}
+.columns,.stop-row{display:grid;grid-template-columns:30% 18% 15% 21% 16%;text-align:right;align-items:center;padding-inline:1.04em 1.45em}
+.columns{color:#a3bac7;padding-block:.4em .78em}
+.columns span{font-size:.86em}
+.columns span:first-child,.stop-row>div:first-child{text-align:left}
+.columns span:first-child{padding-left:.25em}
+.stop-row{min-height:5.12em;background:linear-gradient(95deg,#102633b8,#1227355e 90%,transparent);border-top:1px solid #a8d4e020;line-height:1.28;position:relative;white-space:nowrap}
+.stop-row:last-child{border-bottom:1px solid #a8d4e020}
+.stop-row>div:first-child{position:relative;padding-left:3em}
+.stop-row i{position:absolute;top:50%;left:0;transform:translateY(-50%);display:grid;place-items:center;width:2.55em;aspect-ratio:1;border-radius:50%;border:1.5px solid #5feab0;color:#82ffca;background:#103331;font:bold .82em/1 Arial}
+.stop-row:not(:last-child):after{content:"";position:absolute;top:calc(50% + 1.03em);left:calc(2.082em - 1px);height:calc(100% - 2.04em + 1px);width:2px;background:#54dcab6b;z-index:1}
+.stop-row b{font-size:1.11em;letter-spacing:-.03em;color:#fafcff}
+.stop-row small{display:block;margin-top:.32em;color:#9fb5c4;font-size:.81em}
+.stop-row>div:last-child b{display:block;font-size:1.24em;letter-spacing:-.036em}
+#report .good{color:var(--mint)}
+#report .off{color:var(--gold)}
+#rules{font-size:.95em;margin-top:1.55em;color:#b7ccd7}
+#rules summary{gap:.61em;list-style:none;width:max-content;padding:.6em 0}
+#rules summary:after{content:"";margin-left:.4em;width:.42em;height:.42em;border-right:1.5px solid;border-bottom:1.5px solid;transform:translateY(-16%) rotate(45deg)}
+#rules[open] summary:after{transform:translateY(23%) rotate(225deg)}
+#rules summary:hover,#rules[open] summary{color:var(--mint)}
+.rule-body{display:grid;gap:.7em;padding:1em 1.3em;cursor:auto;background:#a9bcd20e;user-select:text}
+#gradeGuide{color:#f5fdff}
+.complete>footer{background:transparent;border:0;padding-block:1.25em 2.3em;flex-wrap:wrap}
+.complete #resume{font-size:1.05em;min-width:11.3em;color:#ecf6ff;border-color:#9ab9ba52}
+.complete #nextTrip{min-width:16em;font-size:1.13em;gap:.9em}
+.complete #nextGoal{border-left:1px solid #12604f58;padding-left:1.06em;font-size:.8em;letter-spacing:-.03em;color:#174f3e;line-height:1.15}
+.complete #nextTrip svg{transition:transform .2s ease}
+.complete #nextTrip:hover svg{transform:translateX(.15em)}
+@media(max-width:660px){
+ .complete>footer{column-gap:.7em;row-gap:.54em}
+ #menu.complete #rules{flex-basis:100%}
+ .complete>footer #nextTrip,.complete>footer #resume{padding-inline:.4em;font-size:1.05em;min-width:0}
+ .complete #nextTrip{flex:6 1 0;gap:.48em}
+ .complete #nextGoal{padding-left:.6em}
+ .complete>footer #resume{flex:4 1 0;gap:.42em}
+}
+@media(max-width:379px){.complete #nextGoal{display:none}}
+.complete #rules{margin:0 auto 0 0;font-size:1em}
+.complete #rules[open]{flex-basis:100%}
+dialog:not(.complete).show-results{width:min(66em,calc(100vw - 36px))}
+dialog:not(.complete) #result{column-gap:4%;grid-template-columns:32% minmax(0,1fr)}
+dialog:not(.complete) .score strong{font-size:3.4em}
+dialog:not(.complete) .stop-row{font-size:.92em}
+#result.empty{display:block}
+#result.empty :is(#breakdown,#reward,#report){display:none}
+#result.empty #rules{margin-top:0;border-top:1px solid var(--stroke)}
+/* Opening title. Keep the typography clear of the headlights, even in
+   portrait. The train on the line follows measured asset and shader work. */
+#loading{
+ --left:max(7.1vw,env(safe-area-inset-left));--base:max(6.6dvh,env(safe-area-inset-bottom));
+ background:#07131d;display:grid;align-items:center;isolation:isolate;z-index:3;overflow:hidden;transition:opacity .38s ease;
+ font-size:clamp(12px,min(1.2vw,2.04dvh),32px)
+}
+#loading .panorama{height:100%;background:
+ linear-gradient(0deg,#030b14ef,#051422b3 13%,transparent 39%),
+ linear-gradient(90deg,#030f1edb,#0614299c 29%,transparent 65%),
+ var(--opening) 70% 47%/cover no-repeat}
+#loading.ready{opacity:0;pointer-events:none}
+#loading .load-flakes{opacity:.52;mask-image:linear-gradient(95deg,#0005,#000 70%)}
+.load-block{margin-left:var(--left);margin-bottom:4dvh;text-shadow:0 .1em 1.5em #02101ad1;max-width:86vw}
+.load-brand{display:flex;align-items:center;gap:1.07em;text-transform:uppercase;letter-spacing:.28em;font:700 .82em/1.4 Arial,sans-serif;color:#a4ffda}
+.load-brand i{position:relative;display:block;width:4.7em;height:2px;background:currentColor}
+.load-brand i:before,.load-brand i:after{content:"";position:absolute;top:50%;transform:translateY(-50%);border-radius:50%;background:#0b2835;border:.18em solid;width:.38em;height:.38em}
+.load-brand i:after{right:0;background:currentColor;box-shadow:0 0 .96em #5dffc8}
+.load-block h1{font:900 6.1em/1.22 RailKR,"Malgun Gothic",sans-serif;letter-spacing:-.075em;margin:.12em 0 .3em -.035em;color:#f5fbff;white-space:nowrap}
+.load-block h1 span{color:#70ffc2;display:inline-block;letter-spacing:-.045em;font:800 1.11em/1 Arial,sans-serif;margin:0 .058em 0 -.035em;vertical-align:-.022em}
+.load-route{display:flex;align-items:center;gap:.69em;font-size:1.32em;font-weight:700;letter-spacing:-.03em;min-height:1.58em;color:#eaf2f6}
+.load-route strong{font-weight:500;padding-right:.96em;border-right:1px solid #d3ecff70;margin-right:.21em;line-height:1.1;color:#c4d8e7}
+#loading:not([data-scene]) .load-route{visibility:hidden}
+.load-route svg{width:1.15em;height:1.15em;color:var(--mint)}
+.load-status{position:absolute;bottom:var(--base);left:var(--left);right:max(7.1vw,env(safe-area-inset-right));display:grid;grid-template-columns:1fr auto;align-items:center;row-gap:1.29em}
+.track{grid-column:1/-1;background:linear-gradient(90deg,#c9e5f544 0 100%);height:clamp(2px,.18em,5px);position:relative}
+.track:after,.track:before{content:"";position:absolute;top:50%;transform:translate(-50%,-50%);left:0;width:.54em;aspect-ratio:1;border-radius:50%;background:#acffdc;box-shadow:0 0 .8em #51ffa992}
+.track:after{left:100%;background:#d4ebfd;box-shadow:0 0 0 .23em #b8def72b}
+#loadPercent{width:0;position:relative;height:100%;background:linear-gradient(90deg,#11c582,#a3ffdb);transition:width .23s ease-out;box-shadow:0 0 .77em #51ffa96e}
+#loadPercent svg{position:absolute;display:block;color:#95ffd5;width:4.1em;max-width:13vw;left:max(0px,100% - min(4.1em,13vw));bottom:.28em;filter:drop-shadow(0 0 .4em #37ffb655)}
+#loadMsg{font-size:1em;color:#e1eef5;line-height:1.55;letter-spacing:-.014em}
+.load-value{font:bold .97em/1 Arial,sans-serif;color:#8bf9c7}
+.load-value b{font-size:1.65em;font-weight:700;letter-spacing:-.045em;color:white;margin-right:.15em}
+#loading.error .load-value,#loading.error .track{display:none}
+#loading.error #loadMsg{color:#ffcea1;overflow-wrap:anywhere;user-select:text;overflow-y:auto;max-height:36dvh}
+#loadMsg button{padding:5px 10px;margin-top:11px}
+@media(max-width:940px),(max-height:530px){
+ .load-block h1{font-size:min(7.4vw,13dvh)}
+ .load-route{font-size:1.14em}
+ .load-brand{font-size:.79em;letter-spacing:.2em}
+}
+@media(max-aspect-ratio:1/1){
+ #loading{--base:max(5.8dvh,env(safe-area-inset-bottom));align-items:end}
+ #loading .panorama{height:74%;background:linear-gradient(0deg,#07131d 0%,#07131d60 21%,transparent 42%),var(--opening) 79% 48%/cover no-repeat}
+ .load-block{margin-bottom:22dvh}
+ .load-brand{font-size:clamp(9px,2.09vw,17px);letter-spacing:.21em}
+ .load-block h1{font-size:min(12.9vw,8.8dvh);margin-block:.14em .22em}
+ .load-route{font-size:clamp(13px,3.6vw,22px);gap:.53em;flex-wrap:wrap}
+ .load-route strong{padding-right:.68em}
+ .load-status{font-size:clamp(12px,2.9vw,16px)}
+}
+@media(max-height:440px) and (orientation:landscape){
+ #loading{--left:5.3vw;--base:5.4dvh}
+ .load-block{margin-bottom:11dvh}
+ .load-brand{font-size:.7em}
+ .load-route{font-size:1em}
+ .load-status{row-gap:.73em}
+}
+
+
+/* Windshield overlay. Only buttons receive input, preserving drag-to-look. */
+#hud{
+ --top:max(var(--v),env(safe-area-inset-top));--bottom:max(var(--v),env(safe-area-inset-bottom));
+ pointer-events:none;font-size:clamp(13px,min(1.02vw,1.89dvh),22px);
+ background:linear-gradient(180deg,#030d18a6,rgba(0,7,13,.2) 12%,transparent 23% 72%,#02091185)
+}
+#hud button{pointer-events:auto}
+#top,#lower{position:absolute;left:max(var(--pad),env(safe-area-inset-left));right:max(var(--pad),env(safe-area-inset-right));display:flex;align-items:center;justify-content:space-between}
+#top{top:var(--top);align-items:flex-start}
+#lower{bottom:var(--bottom);align-items:flex-end}
+#next,#route,#telemetry{text-shadow:0 1px 7px #000a,0 1px 2px #0007}
+#next{display:flex;position:relative;align-items:center;gap:.86em}
+#next .roundel{font-size:1.99em;border:1px solid #f1fff53b}
+#next .eyebrow{display:flex;align-items:center;gap:.5em;line-height:1.32;font-size:.88em;font-weight:600;color:#e6f3fd;letter-spacing:.018em}
+.dot{opacity:.5}
+#code{font-family:Arial,sans-serif;letter-spacing:.09em}
+.dest{display:flex;align-items:baseline;gap:.62em;font-size:2.06em;letter-spacing:-.055em;line-height:1.33}
+#metres{font-size:.51em;color:#f6f9fc;letter-spacing:0;white-space:nowrap}
+#remaining{font-size:1.4em;letter-spacing:-.028em;color:var(--mint)}
+#timing{display:flex;align-items:center;gap:.65em;position:absolute;left:0;top:calc(100% + .82em);font-size:.9em;font-weight:600;white-space:nowrap;padding:.5em .9em;line-height:1.25;background:#06131dd6;border:0;border-left:.18em solid var(--mint);clip-path:var(--cut)}
+#timing svg{width:1.12em;height:1.12em}
+#timing.warn{border-color:var(--gold)}
+#margin{border-left:1px solid #ffffff52;padding-left:.7em;color:var(--mint)}
+#route{position:absolute;left:50%;width:min(36vw,44em);height:3.2em;display:flex;justify-content:space-between;transform:translateX(-50%);font-size:.95em;font-weight:700;margin-top:.26em}
+.node{width:0;position:relative;text-align:center}
+.node span{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;top:1.52em;opacity:.83;letter-spacing:-.02em}
+.node:before,#pathTrack,#marker{position:absolute;top:.65em;transform:translate(-50%,-50%)}
+.node:before{content:"";width:.6em;aspect-ratio:1;background:#e7eef5;border:.12em solid #162932;border-radius:50%;box-shadow:0 0 .6em #03101387;box-sizing:border-box}
+.node.active span,.node.done span{opacity:1}
+.node.active:before{background:#fff;box-shadow:0 0 0 .22em #0aba74,0 1px 3px #042d14}
+.node.done:before{background:var(--mint);border-color:var(--mint)}
+#pathTrack{left:50%;width:100%;height:.2em;background:#b5c3d088;box-shadow:0 1px 5px #0007}
+#pathTrack div{height:100%;background:var(--mint);box-shadow:0 0 9px #2dffab69}
+#marker{width:1.46em;height:1.46em;z-index:1;background:var(--mint);border-radius:50%;box-shadow:0 0 0 .26em #2cffb42b,0 0 .55em #032015ba;display:grid;place-items:center}
+#marker:before{content:"";border:solid #063929;border-width:0 .2em .2em 0;width:.39em;height:.39em;transform:translateX(-.07em) rotate(-45deg)}
+#quick{display:flex;align-items:center;pointer-events:auto;background:#06121cdb;overflow:hidden;border-radius:.35em}
+#quick button{width:2.93em;height:2.8em;border-radius:0;transition:background .15s,color .16s}
+#quick button:focus-visible{outline-offset:-3px}
+#quick i{height:1.32em;width:1px;background:#b1cfdf42}
+#quick [data-do=audio][aria-pressed=false],#quick [data-fast=true]{color:var(--mint)}
+#quick [data-do=side][aria-pressed=true]{color:var(--mint);background:#46e6ac26;box-shadow:inset 0 -2px var(--mint)}
+#quick .carLabel{display:none}
+@media(min-width:1111px){
+ #quick [data-do=side]{width:auto;gap:.44em;padding-inline:.72em .9em}
+ #quick .carLabel{display:inline;font-size:.91em;letter-spacing:-.022em}
+}
+#quick button[data-do=rate]{letter-spacing:0;font-size:1.09em;height:2.58em}
+#telemetry{
+ display:grid;align-items:center;grid-template-columns:12.7em auto;grid-template-rows:repeat(3,auto);gap:.34em .98em;
+ position:relative;isolation:isolate;min-width:25em;padding-bottom:.2em
+}
+#telemetry:before{content:"";position:absolute;inset:-2em -2.5em -2.1em -3em;background:radial-gradient(ellipse closest-side,#000814b8 21%,#030c1760 74%,transparent);pointer-events:none;z-index:-1}
+#telemetry:after{content:"";position:absolute;inset:6% -1.15em 4% 10.6em;clip-path:var(--cut);background:linear-gradient(90deg,transparent,#03111ce0 17%,#03111c9e 86%,transparent);z-index:-1}
+#speedBox{
+ --needle:var(--mint);grid-area:1/1/4/2;width:100%;aspect-ratio:1.25;position:relative;
+ background:radial-gradient(circle at 50% 62.5%,#0a1721e0 16%,#07141ecf 55%,#00081373 63%,transparent 64%)
+}
+#speedBox.excess{--needle:#ff8968}
+#dial{width:100%;height:100%;position:absolute;inset:0;overflow:visible}
+#dial path{fill:none}
+#dial .rim{stroke:#edfcff8a;stroke-width:.8}
+#dial .scale,#speedArc{stroke-width:4.5;stroke:#cddeed47}
+#dial #speedArc{stroke:var(--needle)}
+#dial .minor-tick{stroke:#ebf4ffb0;stroke-width:1.05}
+#dial .major{stroke:#fff;stroke-width:1.8}
+#dial text{font:bold 9px Arial;fill:#d4e3e9;text-anchor:middle;dominant-baseline:middle;letter-spacing:-.16px}
+#dial #limitPointer{fill:#ff875e;stroke:#2d1c19;stroke-width:.62}
+#dial #dialPin{fill:white;stroke:#fff;stroke-width:1.1}
+.reading{position:absolute;inset:32.5% 20% 0;display:flex;flex-direction:column;align-items:center}
+#speed{font:bold 4em/.98 Arial,sans-serif;letter-spacing:-.065em;transform:translateX(-.04em) skewX(-7deg)}
+.excess #speed{color:var(--needle)}
+.reading span{margin-top:.15em;color:#c4dce6;font:bold .85em/1 Arial}
+#limit{
+ position:absolute;bottom:-4.9%;left:50%;transform:translateX(-50%);
+ display:grid;place-items:center;width:2em;height:2em;color:#0d1a20;text-shadow:none;
+ font:700 1em/1 Arial,sans-serif;background:#fff;border:.23em solid #f45547;box-shadow:0 0 0 1px #fff,0 .1em .4em #020c18b3;border-radius:50%
+}
+#driveMode,.notch,#comfort,#marks{display:flex;align-items:center}
+#driveMode{grid-area:1/2;gap:.64em;font-size:.92em;font-weight:700;white-space:nowrap;align-self:end;margin-bottom:.12em}
+#driveMode i{height:1em;width:1px;background:#d9ebff5c}
+#pilot{color:var(--mint)}
+#pilotLamp{width:.5em;aspect-ratio:1;background:var(--mint);box-shadow:0 0 .65em #6dffb4;border-radius:50%}
+#area{font-size:.95em;color:#e1edf6}
+.notch{grid-area:2/2;gap:.74em;align-self:center;font-weight:700}
+#gear{min-width:1.56em;font:bold 1.6em/1 Arial;letter-spacing:-.04em;transform:skewX(-6deg)}
+#force{font-size:.92em}
+#marks{gap:.2em;transform:skewX(-10deg)}
+#marks i{width:.43em;height:1.01em;background:#dce9ea4f}
+#marks i:nth-child(8){margin:0 .07em;background:#c4ced399;height:1.48em;width:.18em}
+#marks i.power{background:var(--mint)}
+#marks i.brake{background:#ffb761}
+#marks i.emergency{background:#ff665c}
+#marks i.neutral{background:#fff}
+#comfort{grid-area:3/2;position:relative;gap:.51em;align-self:start;width:max-content;padding-bottom:.62em;font-size:.9em;font-weight:700}
+#comfort>i{position:absolute;bottom:0;left:0;right:0;background:#c9f2ff40;height:.2em}
+#comfortFill{display:block;height:100%;background:var(--mint)}
+#comfort b,#comfort>span:first-child{color:var(--mint)}
+#motion:empty{display:none}
+#comfort.warn b,#motion,#timing.warn #margin{color:var(--gold)}
+#comfort.warn #comfortFill{background:var(--gold)}
+#controls{display:grid;gap:.52em}
+.row{display:flex;gap:.46em}
+.row button{flex:auto;gap:.62em;min-height:3.18em;padding:.15em .97em;white-space:nowrap}
+.row button.glass{background:linear-gradient(110deg,#112431f2,#081320e6);box-shadow:inset 0 1px #ffffff0b,0 .18em .75em #020a1594}
+.auxiliary{font-size:.94em}
+.auxiliary button{min-height:2.76em}
+#auto[aria-pressed=true],.row button.ready{background:#113d31ed;border:1px solid #49e8a180;color:var(--mint)}
+.row button.ready kbd{color:#f2fcf8;border-color:#a2ffcd87}
+.driving button{position:relative;touch-action:none}
+.driving button:disabled{opacity:.55}
+/* Match the idle button's translucent border path. Switching to a fully
+   opaque stroke here can stall Chromium's first 4K raster on brake onset. */
+#controls[data-active=brake] #brake{color:#ffd69a;border-color:#ffae67fd;background:linear-gradient(105deg,#502d1de0,#3b2018e0)}
+#controls[data-active=power] #power kbd{background:#062519;color:var(--mint)}
+#controls[data-active=neutral] [data-do=neutral] kbd{color:white;background:#4b606a}
+#toast,#notice,#straight,#restore{position:fixed;left:50%;transform:translateX(-50%);border-radius:.28em}
+#toast{padding:.72em 1.3em;top:calc(var(--top) + 4.6em);opacity:0;transition:opacity .23s;white-space:nowrap;font-size:.94em}
+#toast.show{opacity:1}
+#straight{left:50%;bottom:var(--bottom);padding:.72em 1.1em;font-size:.9em}
+#restore{left:auto;right:var(--pad);bottom:var(--v);padding:11px;transform:none;opacity:0;transition:opacity .2s}
+#restore.show,#restore:focus-visible,#restore:hover{opacity:.94}
+#notice{
+ --signal:var(--mint);bottom:calc(var(--bottom) + 4.3em);display:flex;align-items:center;gap:1em;
+ padding:1em 1.5em 1em 1.05em;max-width:94vw;overflow:hidden;clip-path:var(--cut);
+ background:linear-gradient(110deg,#102b31f5,#07131df5 64%);border:0;border-left:.24em solid var(--signal);line-height:1.44
+}
+#notice.amber{--signal:var(--gold);background:linear-gradient(105deg,#392e20f5,#0c151efc 70%)}
+#noteIcon{color:var(--signal);font-size:1.7em}
+#notice strong,#notice small,#stopMark{display:block}
+#notice strong{font-size:1.18em;letter-spacing:-.026em}
+#notice small{color:#d5e3ec;margin-top:.19em;font-size:.9em}
+#notice .primary{padding:0 1.1em;height:2.78em;font-size:.95em}
+#notice.amber strong{color:var(--signal)}
+#stopMark{font-size:.95em;color:var(--mint);margin-top:.3em}
+/* Animate only the fill, without relaying out the clipped gradient and text. */
+#progress{position:absolute;bottom:0;left:0;width:100%;height:.21em;background:var(--signal);
+ transform-origin:left center;transform:scaleX(0);will-change:transform}
+.side-view #route{display:none}
+.side-view #notice{bottom:auto;top:var(--top);padding:.74em 1.2em}
+.side-view #toast{top:calc(var(--top) + 7.9em)}
+
+
+@media(max-width:1110px){
+ #hud{font-size:12.5px}
+ #route{width:31vw}
+ #quick button{width:2.73em}
+ #notice{max-width:40vw;bottom:calc(var(--bottom) + 7.3em);font-size:12.5px}
+ #telemetry{font-size:11.5px}
+ .row button{padding-inline:.85em}
+ .complete #result{column-gap:4%;grid-template-columns:33% minmax(0,1fr)}
+ .score strong{font-size:4em}
+}
+@media(max-width:930px),(max-height:550px){
+ :root{--pad:16px;--v:15px}
+ #hud{font-size:12px}
+ #route{display:none}
+ #telemetry{font-size:10px}
+ #quick button{width:2.85em}
+ .row button{min-height:3.3em}
+ .row button kbd{display:none}
+ #controls{min-width:16em}
+ .dest{font-size:1.79em}
+ #next .roundel{font-size:1.74em}
+ #notice{padding:.83em 1em;gap:.75em;width:max-content;max-width:70vw}
+ #toast{top:calc(var(--top) + 6em)}
+ .side-view #notice{max-width:41vw;font-size:11px}
+ dialog{font-size:13px;--gutter:1.4em;max-height:calc(100dvh - 30px)}
+ dialog.complete{--gutter:5vw;font-size:clamp(12px,1.52vw,14px)}
+ .complete #menuTitle{font-size:3.9em}
+ .complete>header{padding-top:2.6em}
+ .complete .journey{margin-bottom:3.3em}
+ .score strong{font-size:3.74em}
+}
+@media(pointer:coarse){
+ .row button kbd{display:none}
+ .row button{min-height:40px}
+ #quick button{min-width:36px;min-height:36px}
+}
+@media(max-height:550px){
+ :root{--pad:13px;--v:10px}
+ #hud{font-size:11.5px}
+ #telemetry{font-size:9px}
+ #comfort,#driveMode{font-size:1.07em}
+ #gear{font-size:1.65em}
+ #noteIcon{font-size:1.42em}
+ #next{gap:.62em}
+ #notice,.side-view #notice{bottom:var(--bottom);top:auto;padding:.6em .84em;max-width:calc(100vw - 510px);font-size:11.5px}
+ #notice .primary{padding-inline:.76em}
+ #straight,.side-view #straight{top:var(--top);bottom:auto}
+ #toast,.side-view #toast{top:calc(var(--top) + 3.6em)}
+ #timing{top:calc(100% + .56em)}
+ #controls .row button{min-height:36px}
+ dialog{--gutter:1.25em;font-size:12.5px;max-height:calc(100dvh - 14px)}
+ dialog>header{padding-block:.7em}
+ .heading{gap:.25em}
+ dialog:not(.complete) .line-name{display:none}
+ dialog:not(.complete) #menuTitle{font-size:1.5em}
+ #dismiss{width:2em;height:2em}
+ #tabs button{height:2.8em}
+ #sheets{padding-block:.8em}
+ dialog>footer{padding-block:.72em}
+ dialog>footer button{height:2.83em}
+ #map{margin-block:.8em .42em}
+ #map button{padding-bottom:0}
+ .quick-start{margin-top:.55em;padding-top:.55em}
+ .quick-start h3{margin-bottom:.6em}
+ .examples button{aspect-ratio:2.7}
+ .config{gap:1em}
+}
+@media(max-width:800px){
+ #result,.complete #result,dialog:not(.complete) #result{display:flex;flex-direction:column;align-items:stretch}
+ #runTitle{display:contents}
+ .journey{flex-wrap:wrap;gap:.65em;margin-bottom:1em}
+ .complete .journey{gap:.3em;margin-bottom:2.7em}
+ .complete .journey b{font-size:1.54em}
+ .complete .line-name{font-size:1em}
+ .complete #menuTitle{font-size:3.15em}
+ dialog.complete{--horizon:23em;--gutter:5vw;font-size:clamp(12px,2vw,15px)}
+ .complete>header{padding-top:1.8em}
+ .score{align-self:flex-start;gap:1em;padding-bottom:.3em}
+ .score .medal{width:7.5em}
+ .score strong{font-size:3.75em}
+ #breakdown{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-block:1.1em}
+ #breakdown>div{grid-template-columns:1fr auto;gap:.5em .25em;align-items:center;font-size:.96em}
+ #breakdown svg{display:none}
+ #reward{margin:.24em 0 1.85em}
+ #reward span{display:flex;gap:.62em;align-items:center}
+ #reward b{margin:0;font-size:1.25em}
+ #report{padding:0;align-self:stretch;width:100%}
+ .stop-row{min-height:4.7em}
+ #rules{margin-top:1em}
+ .complete>footer{padding-block:1.65em max(env(safe-area-inset-bottom),1.8em)}
+ #menu.complete .panorama{background-position:center,center,68% 46%}
+}
+@media(max-width:730px){
+ #notice,.side-view #notice{max-width:80vw;top:auto;bottom:calc(var(--bottom) + 8.2em)}
+ #straight,.side-view #straight{top:var(--top);bottom:auto}
+ #controls{min-width:15.1em}
+}
+@media(max-width:620px){
+ :root{--pad:12px;--v:15px}
+ #hud{font-size:12px}
+ #next{gap:.5em}
+ #next .roundel{font-size:1.47em}
+ .dest{gap:.37em;font-size:1.64em}
+ #next .eyebrow{font-size:.8em}
+ #quick{flex:none}
+ #quick button,#quick button[data-do=rate]{width:2.52em;min-width:31px;min-height:34px}
+ #quick [data-do=full]{display:none}
+ #timing{font-size:.91em;top:calc(100% + .59em)}
+ #lower{--pod:clamp(101px,29vw,134px)}
+ #telemetry{width:100%;min-width:0;grid-template-columns:var(--pod) 1fr;grid-template-rows:2.1em 2.8em 1fr auto;gap:.24em 1em;font-size:10.5px}
+ #telemetry:after{inset:-.6em 0 0 var(--pod);background:linear-gradient(90deg,#06141e9e,#06141ec4 80%,transparent)}
+ #speedBox{grid-area:1/1/4/2;width:100%;align-self:end;font-size:calc(var(--pod)/12.7);margin-bottom:1em}
+ #speed{font-size:4em}
+ #driveMode{grid-area:1/2;justify-self:center;font-size:1.05em;margin:0;line-height:1.35}
+ .notch{grid-area:2/2;justify-self:center;font-size:1.06em;margin-bottom:.2em}
+ #comfort{grid-area:4/1;justify-self:center;align-self:end;margin-top:.2em;font-size:.98em;gap:.35em}
+ #comfort #motion:not(:empty){font-size:.89em}
+ #comfort>span:first-child{display:none}
+ #controls{position:absolute;right:0;bottom:0;width:calc(100% - var(--pod) - 1em);min-width:0;font-size:11.8px;gap:.42em}
+ #controls .row button{min-height:3.36em;padding:.1em .53em;gap:.42em}
+ #controls .row{gap:.36em}
+ #telemetry{height:calc(85px + 5em)}
+ #notice{bottom:calc(var(--bottom) + 12.85em);max-width:94vw;font-size:12px}
+ .side-view #notice{top:calc(var(--top) + 6.35em);bottom:auto;max-width:94vw;font-size:12px}
+ #toast{top:calc(var(--top) + 7.5em)}
+ .side-view #toast{top:calc(var(--top) + 13.2em)}
+ #straight,.side-view #straight{top:calc(var(--top) + 3.88em);bottom:auto;right:var(--pad);left:auto;transform:none;padding:.5em .7em}
+ dialog:not(.complete),dialog:not(.complete).show-results{font-size:13px;--gutter:1.12em;width:calc(100vw - 18px)}
+ #sheets{padding-block:1.25em}
+ #menuTitle{font-size:1.83em}
+ #map{margin-inline:-.72em;gap:0}
+ #map button{font-size:.95em;letter-spacing:-.05em}
+ #map button span:first-child{border-width:2px}
+ .summary{font-size:.95em}
+ .summary time{font-size:1em}
+ .examples{gap:.4em}
+ .examples button{font-size:.92em;aspect-ratio:1.05;padding:.52em;gap:.4em;justify-content:center}
+ .examples button [data-icon]{display:none}
+ #resume{min-width:10em;flex:auto}
+ dialog>footer button{padding:0 1em}
+ .config{gap:1.34em .85em}
+ select{font-size:12px;padding:.52em}
+ .guide small{display:block;margin-left:0}
+ #tabs button[data-tab]{padding-inline:1px;font-size:.92em}
+ .cast i{width:1.5em;height:1.5em}
+ .cast button>span{aspect-ratio:.644}
+ #menu.complete{--horizon:19.2em}
+ .complete .journey{margin-bottom:2em}
+ .complete .journey span{font-size:.92em;gap:.56em}
+ .complete #menuTitle{font-size:2.72em}
+ .complete .journey b{font-size:1.38em}
+ #menu.complete .panorama{background-position:center,center,68% 50%}
+ #menu.complete .panorama:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#06131d8c,transparent 86%)}
+ .score .medal{width:6em}
+ .score strong{font-size:3.23em}
+ .score span{font-size:.94em}
+ #breakdown{gap:.95em}
+ #breakdown>div{font-size:.91em}
+ #breakdown>div>i{height:.39em;mask-image:repeating-linear-gradient(90deg,#000 0 calc(10% - 1px),transparent calc(10% - 1px) 10%)}
+ #breakdown b{font-size:1.11em}
+ #report h3{font-size:1.16em}
+ .columns,.stop-row{padding-inline:.8em;grid-template-columns:24% 20% 15% 22% 19%;font-size:1em}
+ .stop-row>div:first-child{padding-left:0}
+ .stop-row i,.stop-row:after{display:none}
+ .stop-row b{font-size:1.06em}
+ .stop-row>div:last-child b{font-size:1.14em}
+ .stop-row small{font-size:.83em}
+}
+@media(max-width:370px){
+ #next .roundel{display:none}
+ #controls .auxiliary button{font-size:10.8px}
+ #quick button,#quick button[data-do=rate]{min-width:28px}
+ #breakdown{gap:.7em}
+ #breakdown>div,.stop-row{font-size:.89em}
+ #map button{font-size:.87em}
+ .cast i{display:none}
+}
+@media(min-width:621px) and (max-width:800px) and (max-height:550px){
+ #menu.complete{--gutter:4vw;--horizon:20em;font-size:12px}
+ .complete #result{display:grid;grid-template-columns:33% minmax(0,1fr);align-items:center;column-gap:4%}
+ .complete .score .medal{width:36%}
+ .complete .score strong{font-size:3em}
+ .complete #breakdown{display:grid;grid-template-columns:1fr;margin-block:.5em;gap:1em}
+ .complete #reward{margin-top:.6em;font-size:.92em}
+ .complete #reward span{display:block}
+ .complete .columns,.complete .stop-row{padding-inline:.74em;font-size:.94em}
+ .complete .stop-row>div:first-child{padding-left:0}
+ .complete .stop-row i,.complete .stop-row:after{display:none}
+}
+@media(max-height:690px) and (max-width:620px){
+ #menu.complete{--horizon:16em;--gutter:4.4vw}
+ .complete>header{padding-block:1em .5em}
+ .complete .heading{gap:.7em}
+ .complete .journey{margin-bottom:1.4em}
+ .complete .score .medal{width:5.3em}
+ .complete #breakdown{margin-block:.75em}
+ .complete #reward{margin-bottom:1.28em}
+ .complete .stop-row{min-height:4.15em}
+ .complete>footer{padding-block:.9em max(1em,env(safe-area-inset-bottom))}
+}
+@media(max-width:620px) and (min-height:735px){
+ #menu.complete{--horizon:clamp(20em,32dvh,25em)}
+ .complete>header{padding-top:3.6dvh}
+ .complete .journey{margin-bottom:5.4dvh}
+ .complete .stop-row{min-height:clamp(4.85em,7.6dvh,6em)}
+ .complete #reward{margin-block:.5em 2em}
+}
+@media(max-height:620px) and (min-width:621px){
+ dialog.complete{--horizon:17em;--gutter:4.1vw;font-size:12px}
+ .complete>header{padding-block:1.1em .66em}
+ .complete .heading{gap:.63em}
+ .complete #menuTitle{font-size:2.5em}
+ .complete .journey{flex-direction:row;align-items:center;gap:1em;margin-bottom:2em}
+ .complete .journey b{font-size:1.3em}
+ .complete .journey span{font-size:.89em}
+ .complete #rules{font-size:.98em}
+ .complete>footer{padding-block:.7em}
+ .complete #resume{font-size:1em;min-width:14em}
+ .complete #report .stop-row{min-height:4.12em}
+}
+/* Keep the next departure reachable when the record needs scrolling. */
+@media(max-width:800px),(max-height:725px){
+ .complete:not(:has(#rules[open]))>footer{position:sticky;bottom:0;z-index:3;background:linear-gradient(0deg,#07121c 87%,#07121ce8);box-shadow:0 -.42em .88em #07121c4a}
+}
+@media(max-width:620px) and (max-height:680px){
+ .complete:not(:has(#rules[open]))>footer{padding-block:.56em max(.65em,env(safe-area-inset-bottom));gap:.45em}
+ #menu.complete #rules:not([open]){flex:0 0 auto}
+ .complete #rules:not([open]) summary{height:3.35em;justify-content:center;width:2.54em;border:1px solid var(--stroke);border-radius:4px}
+ .complete #rules:not([open]) summary:after,.complete #rules:not([open]) .rule-label{display:none}
+ .complete .stop-row{min-height:3.96em}
+ .complete .columns{padding-block:.25em .65em}
+ .complete #report h3{margin-bottom:.42em}
+}
+@media(max-width:620px) and (max-height:596px){
+ .complete #breakdown{margin-block:.52em}
+ .complete #reward{margin-bottom:.73em}
+ .complete .stop-row{min-height:3.68em}
+ .complete .stop-row small{margin-top:.19em}
+}
+/* A very wide viewport would otherwise crop the roof and both headlights. */
+@media(min-aspect-ratio:21/9){
+ dialog.complete>.panorama{width:min(100%,calc(var(--horizon)*4));margin:auto;mask-image:linear-gradient(90deg,transparent,#000 18% 83%,transparent)}
+}
+@media(min-aspect-ratio:26/9){
+ #loading .panorama{width:260dvh;margin:auto;mask-image:linear-gradient(90deg,transparent,#000 25% 87%,transparent)}
+ #loading .load-block{margin-left:max(7.1vw,50% - 113dvh)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Service and origin selection. The five HUD stops follow the train. */
+#next button,.line-choices{pointer-events:auto}
+#timing:has(#routePick:not([hidden])){pointer-events:auto;padding-block:.18em;padding-right:.25em}
+#routePick{font-size:.94em;background:#16473c;color:var(--mint);padding:.39em .69em;gap:.5em;min-height:2.16em}
+#routePick:hover{color:white;background:#236251}
+#next.long .dest{font-size:1.52em}
+.node.long span{white-space:normal;width:5.35em;word-break:break-all;font-size:.94em;line-height:1.26}
+.line-choices{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) auto;gap:.7em;margin:1.23em 0 1em;align-items:end}
+.line-choices label{display:grid;gap:.52em;min-width:0}
+.line-choices label span{color:#abc3d0;font-size:.89em}
+.line-choices select,.line-choices button{height:3em;font-weight:700;border-radius:.25em}
+.line-choices button{padding-inline:1.34em}
+.line-choices select{background:#0c1e29;border:1px solid #a9c1cb45;padding:0 .65em;min-width:0;width:100%}
+.line-choices select:hover{border-color:var(--mint)}
+.line-choices button svg{width:1em;height:1em}
+.line-description{display:flex;align-items:center;justify-content:space-between;color:#b4cad6;font-size:.92em;gap:.7em;line-height:1.41}
+.line-description b{color:var(--mint);word-spacing:.12em}
+#map{grid-template-columns:repeat(5,minmax(0,1fr))}
+#map b{text-wrap:balance;white-space:normal;word-break:break-all}
+#map button{justify-content:flex-start}
+.extended #report{overflow-y:auto;max-height:27em;scrollbar-width:thin;scrollbar-color:#6edbb0 #0e2b3b}
+.extended #report .columns{position:sticky;top:0;z-index:2;background:#0d212d;padding-block:.6em}
+#menu .extended .score strong{font-size:3.49em}
+.stop-row>div:first-child b{display:inline-block;white-space:normal;word-break:break-all;text-wrap:balance}
+.stop-row i{letter-spacing:-.045em}
+@media(max-width:1110px){#next.long .dest{font-size:1.37em}}
+@media(max-width:620px){
+ #next.long .dest{display:grid;gap:0;line-height:1.14;font-size:1.27em}
+ #next.long .dest strong{max-width:29vw;word-break:break-all;text-wrap:balance}
+ .line-choices{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.56em}
+ .line-choices select{font-size:.94em;padding-inline:.3em}
+ .line-choices button{grid-column:1/-1;height:2.91em}
+ .line-description{flex-direction:column;gap:.3em}
+ #map b{max-width:5em}
+ #menu .extended .score strong{font-size:2.89em}
+ #routePick{padding-inline:.41em}
+ #timing{gap:.45em}
+}
+@media(max-height:550px){.line-choices{gap:.46em;margin-block:.68em}.line-choices label{gap:.28em}.line-choices button,.line-choices select{height:2.55em}}
+/* North-up street map and full network overlay */
+#miniMap{position:absolute;top:calc(var(--top) + 7.55em);left:max(var(--pad),env(safe-area-inset-left));width:14.55em;height:9.3em;pointer-events:none}
+#mapExpand{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;border:1px solid #abc9db57;border-radius:.51em;background:#0d1e29;box-shadow:0 4px 14px #0108104d}
+#mapExpand:hover{border-color:var(--mint)}
+#miniChart,#lineChart{width:100%;height:100%;display:block}
+#mapExpand small,#mapExpand i,.north{position:absolute;display:flex;align-items:center;justify-content:center;pointer-events:none}
+#mapExpand i{bottom:0;right:0;color:#e3f6ff;background:#051019a8;width:2em;height:2em}
+#mapExpand svg{width:1em;height:1em}
+#mapExpand small{bottom:.4em;left:.7em;font:10px Arial;color:#cde3eb;text-shadow:0 1px 2px black}
+.north{right:.65em;top:.6em;color:#f1f9fe;font:bold 11px Arial;flex-direction:column;gap:2px;text-shadow:0 1px 2px #071925}
+.north:before{content:'';width:.77em;height:.97em;background:currentColor;clip-path:polygon(50% 0,100% 100%,50% 77%,0 100%)}
+#mapFold{position:absolute;left:1px;top:1px;width:2em;height:2em;background-color:#0d202cdd;border:none}
+#mapFold [data-icon=map],.compact #mapExpand,.compact #mapFold [data-icon=fold]{display:none}
+.compact #mapFold [data-icon=map]{display:inline-flex}
+.compact #mapFold{width:2.69em;height:2.6em}
+#mapDialog{width:min(90em,95vw);height:min(90dvh,56em);background:#0c1e29}
+.chartTop,.chartKey,.chartKey span{display:flex;align-items:center;gap:.8em;flex:none}
+.chartTop{padding:1.03em 1.42em}
+.chartTop .roundel{font-size:1.7em}
+.chartTop b{font-size:1.25em;display:block;margin-bottom:.21em}
+.chartTop div>span{color:#b6cbd5;font-size:.92em}
+.chartTop button{width:2.87em;height:2.87em;border-radius:50%;flex:none}
+.mapFrom{min-width:0;margin-right:auto}
+#findStation{width:auto;padding:0 .9em;border-radius:.42em;gap:.64em;color:#e8f6fc}
+#findStation kbd{color:#bee2eb}
+#lookupBox{display:flex;align-items:center;gap:.58em;padding:0 .8em;background:#091b26;border:1px solid #9abdca8a;border-radius:.37em;min-width:0;width:min(21em,45%);height:2.87em}
+#lookupBox:focus-within{border-color:var(--mint);color:var(--mint)}
+#stationQuery{color:#fff;cursor:text;border:none;outline:none;width:100%;min-width:0;background:none;user-select:text;font-size:max(1em,16px)}
+#stationQuery::placeholder{color:#aac3cc}
+#stationLookup{position:absolute;top:.65em;right:1.4em;z-index:3;background:#081b27fa;border:1px solid #719baa99;box-shadow:0 1em 3.3em #030e16b3;border-radius:.48em;overflow:hidden;width:min(25em,calc(100% - 2.8em));max-height:calc(100% - 1.3em);display:flex;flex-direction:column}
+#lookupCount{font-size:.87em;line-height:1.5;padding:.81em 1.3em;background:#102d3a;border-bottom:1px solid var(--stroke);color:#b4cfdb;flex:none}
+#stationOptions{max-height:min(23em,47dvh);overflow:auto;overscroll-behavior:contain;position:relative}
+#stationOptions [role=option]{min-height:3.17em;display:flex;align-items:center;gap:.86em;border-left:.2em solid transparent;padding:.52em .96em .52em .74em;cursor:pointer;line-height:1.3}
+#stationOptions [role=option]+[role=option]{border-top:1px solid #90bfdb18}
+#stationOptions [role=option]:hover{background:#224450}
+#stationOptions [aria-selected=true]{border-left-color:var(--mint);background:linear-gradient(95deg,#184539,#153b3e)}
+#stationOptions span{flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:.91em;font-weight:700;line-height:1.56;min-width:3.24em;border:1px solid #39d699cc;border-radius:1em;color:#98fccd}
+#stationOptions small{color:#b6cdda;font-size:.88em;flex:none;margin-left:auto}
+#stationOptions .onward small{color:#ffce69}
+@media(max-width:685px){
+ #findStation{padding:0;width:2.87em;border-radius:50%}
+ #findStation kbd,#findStation span:not([data-icon]),.finding .mapFrom{display:none}
+ #lookupBox{width:auto;flex:1}
+ #stationLookup{right:.53em;width:calc(100% - 1.06em)}
+ .chartTop{gap:.56em}.chartTop b{font-size:1.1em}.chartTop .mapFrom>span{font-size:.86em}
+}
+@media(max-width:420px){
+ #stationOptions [role=option]{gap:.62em;padding-inline:.58em}
+ .chartTop .roundel{font-size:1.5em}
+}
+@media(max-width:362px){.chartTop .roundel{display:none}.chartTop .mapFrom>span{font-size:.8em}}
+@media(max-height:460px){#lookupCount{padding-block:.4em}#stationOptions [role=option]{min-height:2.79em}}
+.chartBody{position:relative;flex:1;min-height:0;overflow:hidden;border-block:1px solid var(--stroke)}
+#lineChart{position:absolute;touch-action:none;cursor:grab}
+#lineChart:active{cursor:grabbing}
+#lineChart:focus-visible{outline-offset:-3px}
+#stationDetail{position:absolute;z-index:1;left:1em;top:1em;background:#071a25f2;border:1px solid #7ca6b287;border-radius:.6em;box-shadow:0 9px 30px #0006;max-width:calc(100% - 5.3em);padding:.83em 1.04em .88em;min-width:min(21em,calc(100% - 5.3em))}
+#stationDetail>div{display:flex;align-items:center;gap:.6em}
+#stationNumber{border:2px solid #45e59b;color:#adffd9;border-radius:2em;min-width:2.24em;padding:.3em .254em;text-align:center;font-size:1.03em;font-weight:700}
+#stationDetail b{font-size:1.22em;display:block;letter-spacing:-.03em;line-height:1.2}
+#stationDetail small{display:block;margin-top:.22em;color:#afc1cc;font-family:Arial,sans-serif}
+#stationDetail p{font-size:.91em;margin:.75em 0 0;line-height:1.52}
+#stationFacts span{white-space:nowrap;display:inline-block;margin-left:.48em}
+#stationFacts span:before{content:"";display:inline-block;background:var(--swatch);width:.67em;height:.67em;border-radius:50%;margin-right:.27em;box-shadow:0 0 0 1px #ffffff4d}
+#stationSchedule{color:#83ebbd;display:flex;align-items:center;flex-wrap:wrap;gap:.16em .92em;font-variant-numeric:tabular-nums}
+#stationSchedule span{white-space:nowrap}
+#stationSchedule span:last-child{color:#deedf3}
+#stationOptions small,#map time{font-variant-numeric:tabular-nums}
+#map .current time{color:var(--mint)}
+@media(max-width:365px){#map time{font-size:.76em}}
+@media(max-width:370px),(max-height:460px){#stationDetail #stationSchedule{font-size:.86em;column-gap:.66em}}
+.mapActions{font-size:.92em;margin-top:.88em;display:flex;gap:.43em}
+.chartBody .mapActions button{flex:1 0 auto;height:2.47em;width:auto;display:flex;align-items:center;justify-content:center;gap:.47em;border-radius:.32em;padding:0 .64em;white-space:nowrap}
+.mapActions svg{width:1.13em;height:1.13em}
+#mapNear{flex:0 0 auto;background:#29405380;color:#dcecf4}
+#mapDepart{color:#a9f7ce;border:1px solid #71de9a65;background:#2458496b}
+.mapActions :is(#mapDepart,#mapNear):is(:hover,:focus-visible){background:#9cf7c9;color:#092b21}
+@media(max-height:460px){.mapActions{margin-top:.6em;font-size:.95em}#stationDetail p{margin-top:.48em}}
+@media(max-width:365px),(max-height:460px) and (max-width:689px){.mapActions{gap:.33em}.mapActions [data-icon]:not(button){display:none}.chartBody .mapActions button{padding:0 .57em}}
+#stationDetail #deselect{border:0;background:none;margin:-.63em -.9em -.42em auto;width:2.63em;height:2.63em}
+#stationDetail #deselect svg{width:1.2em;height:1.2em}
+@media(max-width:620px){#stationDetail{inset:auto auto .86em .86em;font-size:.92em}}
+@media(max-height:460px){#stationDetail{font-size:.82em;min-width:0;width:min(21em,40%);max-width:calc(100% - 5.3em)}}
+.chartBody nav{position:absolute;right:.91em;bottom:1em;display:grid;gap:1px}
+.chartBody button{width:2.84em;height:2.84em;background:#081923df;border:1px solid #c3dfdf3a}
+.chartBody button:hover{color:var(--mint)}
+.chartBody .north{font-size:.95em;right:1.64em;top:1.02em}
+.chartKey{padding:.94em 1.6em;gap:1.42em;font-size:.93em;flex-wrap:wrap}
+.chartKey span:before{content:'';width:1.34em;height:.25em;border-radius:.4em;background:#44e49b}
+#mapTrain{border:1px solid #ffcf7055;background:#ffce690c;border-radius:.36em;padding:.38em .74em;min-height:2.38em;gap:.6em;margin:-.36em 0;color:#ffe9b1}
+#mapTrain i{display:grid;place-items:center;background:#ffce69;width:1.14em;height:1.14em;border-radius:50%}
+#mapTrain i:before{content:'';width:.74em;height:.76em;background:#172f39;clip-path:polygon(50% 0,100% 100%,50% 78%,0 100%)}
+#mapTrain.away,#mapTrain:hover{background:#ffce69;color:#182b35;border-color:#ffdc82}
+#mapTrain.away i{background:#182b35}
+#mapTrain.away i:before{background:#ffce69}
+@media(max-width:600px){#mapTrain{padding-inline:.5em;gap:.46em}}
+#exitKey:before{content:"1";font:bold .8em Arial;width:1.2em;height:1.2em;color:#ffe39a;background:#182f37;border:1px solid #deba69;border-radius:.19em;text-align:center;line-height:1.2em}
+.chartKey a{color:#abc1ce;margin-left:auto;font-size:.92em}
+@media(max-width:930px){#miniMap{width:13em;height:8.47em}}
+@media(max-width:620px){
+ #miniMap{width:40vw;height:26vw;top:calc(var(--top) + 7.43em)}
+ #mapExpand small{font-size:8px}
+ .side-view #miniMap{top:calc(var(--top) + 14.32em)}
+ #next.long+#route~#quick{margin-left:0}
+ #top:has(#next.long)~#miniMap{margin-top:2.03em}
+ .chartTop{padding:.91em}
+ .chartKey{gap:.67em;padding:.75em;font-size:.84em}
+ .chartKey span{gap:.42em}
+}
+@media(max-height:550px){
+ #miniMap{top:calc(var(--top) + 6.8em);width:12em;height:7.27em}
+ .chartTop,.chartKey{padding-block:.5em}
+}
+@media(max-height:420px){#miniMap{height:min(6.9em,22vh);width:min(12.65em,31vw)}#mapExpand small{font-size:8px}.side-view #miniMap{top:calc(var(--top) + 6.8em)}}
+/* Falling snow over the loading panorama while the GL world warms up. */
+.load-flakes,.load-flakes:before,.load-flakes:after{position:absolute;inset:-310px -90px 0;pointer-events:none;background:
+radial-gradient(circle at 13% 38%,#fffffff0 1px,transparent 2.2px),
+radial-gradient(circle at 55% 91%,#e4f0ffcc .9px,transparent 1.9px),
+radial-gradient(circle at 68% 19%,#fff9eec4 1.3px,transparent 2.6px),
+radial-gradient(circle at 35% 59%,#fff9 .7px,transparent 1.8px),
+radial-gradient(circle at 87% 72%,#ffffffc7 1.4px,transparent 2.9px);
+ background-size:223px 256px;animation:loadFlurry 5s linear infinite}
+.load-flakes{z-index:-1;opacity:.79}
+.load-flakes:before,.load-flakes:after{content:''}
+.load-flakes:before{background-size:149px 128px;animation-duration:12s;opacity:.61}
+.load-flakes:after{background-size:388px 256px;animation-duration:3.5s;filter:blur(1.05px)}
+@keyframes loadFlurry{to{background-position:28px 256px}}
+@media(max-width:620px){
+ #hud:not(.side-view) #toast{top:calc(var(--top) + 9.3em + 26vw)}
+}
+
+
+/* Floating turntable. The label and the pressed bands turn together,
+   while the highlights, spindle and progress indicator stay in place. */
+#nowPlaying{
+ --disc:5.55em;--keys:2.36em;--gap:.78em;
+ position:absolute;right:max(var(--pad),env(safe-area-inset-right));top:calc(var(--top) + 3.86em);
+ display:grid;grid-template-columns:var(--disc) minmax(0,1fr);grid-template-rows:auto var(--keys);
+ column-gap:var(--gap);width:calc(var(--disc) + var(--gap) + 13.32em);isolation:isolate
+}
+#nowPlaying::before{
+ content:"";position:absolute;inset:-2.05em -3.7em -2.07em -.38em;z-index:-1;
+ background:linear-gradient(98deg,#192b350f,#05121d93 54%,#02101b80);
+ backdrop-filter:blur(9px) saturate(.85);mask-image:radial-gradient(ellipse closest-side at 57% 50%,black 36%,transparent 99%)
+}
+#albumOpen{grid-area:1/1/3/3;display:grid;grid-template-columns:var(--disc) minmax(0,1fr);grid-template-rows:auto var(--keys);align-items:center;gap:0 var(--gap);
+ text-align:left;min-width:0;color:white;border-radius:0}
+#albumOpen:active{transform:none}
+#albumOpen:focus-visible{outline:none}
+.turntable{grid-area:1/1/3/2;display:block;position:relative;width:var(--disc);height:var(--disc);border-radius:50%;filter:drop-shadow(0 .24em .44em #0208139e)}
+.vinyl{isolation:isolate;position:absolute;inset:5%;aspect-ratio:1;border-radius:50%;overflow:hidden;
+ background:conic-gradient(from 29deg,#090c11,#171f26 19deg,#475665 36deg,#354251 43deg,#0b1016 66deg,
+ #03070c 123deg,#172027 155deg,#080e16 180deg,#10151f 201deg,#4a5564 222deg,#192433 239deg,#05080d 262deg,#090d13 316deg,#161c23 337deg,#090c11);
+ box-shadow:inset 0 0 0 1px #c2d6ed6b,inset 0 0 0 3px #0009,0 1px 4px #000d}
+.pressing,.vinyl::before,.vinyl::after{position:absolute;border-radius:50%;display:block}
+.vinyl::before{
+ content:"";inset:4%;
+ background:repeating-radial-gradient(closest-side,#ebf4ff1f 0 .5px,#02050940 1px 1.52px,transparent 1.86px 2.27px),
+ radial-gradient(closest-side,transparent 64%,#090e1980 64% 66%,transparent 68% 81%,#070b117a 82% 84%,transparent 85%);
+ box-shadow:0 0 0 1px #0009,inset 0 0 0 1px #f0faff17
+}
+.pressing{inset:0;
+ background:conic-gradient(from 9deg,#f0e3ca17,transparent 18deg,transparent 165deg,#9dacbd18 169deg,transparent 209deg,transparent 357deg,#f0e3ca17);
+ animation:vinyl-spin 7.2s linear infinite;animation-play-state:paused
+}
+.pressing img{position:absolute;inset:24%;width:52%;height:52%;object-fit:cover;border-radius:50%;
+ box-shadow:0 0 0 1px #f9e7bf90,0 0 0 3px #05090daa,0 0 0 4px #b8cee536}
+.vinyl::after{content:"";inset:46.9%;background:radial-gradient(circle at 37% 19%,#fff,#b9c3ce 42%,#596168 70%);
+ box-shadow:0 0 0 1px #161619,0 0 0 1.7px #fff7,0 1px 3px #0009}
+.on .pressing{animation-play-state:running}
+@keyframes vinyl-spin{to{transform:rotate(1turn)}}
+#nowPlaying .playMeter{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);stroke:#e6f6ff52;stroke-width:1.37}
+#playedArc{stroke:var(--mint);stroke-width:2.82;stroke-linecap:round}
+.songTag{grid-area:1/2;display:block;min-width:0;padding-bottom:.25em;text-shadow:0 1px 2px #020912,0 1px 7px #01060ef2,0 0 16px #010714aa}
+.songTag b{display:block;font-size:1.065em;font-weight:700;letter-spacing:-.028em;white-space:normal;text-wrap:balance;line-height:1.16}
+.songTag small{display:flex;align-items:center;gap:.52em;color:#ffdda3;font-size:.787em;
+ letter-spacing:-.01em;font-weight:600;line-height:1.3;margin-top:.25em}
+.equalizer{display:inline-flex;align-items:center;height:1.01em;gap:.133em;filter:drop-shadow(0 1px 2px #01101e)}
+.equalizer i{display:block;width:.148em;height:85%;border-radius:1em;background:currentColor;transform:scaleY(.21)}
+.on .equalizer i{animation:meter-bounce .88s alternate ease-in-out infinite}
+.on .equalizer i:nth-child(2){animation-delay:-.53s;height:106%}
+.on .equalizer i:nth-child(3){animation-delay:-.37s;height:98%}
+.on .equalizer i:last-child{animation-delay:-.72s;height:75%}
+@keyframes meter-bounce{0%,100%{transform:scaleY(.36)}36%{transform:scaleY(1)}66%{transform:scaleY(.62)}82%{transform:scaleY(.84)}}
+.miniTransport{grid-area:2/2/3/3;display:flex;align-items:center;justify-content:space-between;z-index:1;margin-left:-.44em;max-width:12em}
+.miniTransport button{width:var(--keys);height:var(--keys);border-radius:50%;position:relative}
+.miniTransport button svg{width:1.36em;height:1.36em;filter:drop-shadow(0 1px 2px #010710c9) drop-shadow(0 0 6px #01071080)}
+#miniPlay{color:#062e24;isolation:isolate}
+#miniPlay::before{content:"";position:absolute;inset:5%;border-radius:50%;background:linear-gradient(150deg,#bcffe0,var(--mint));
+ box-shadow:inset 0 1px #fff8,0 1px 6px #00162666;z-index:-1}
+#miniPlay svg{filter:none;width:1.27em;height:1.27em}
+#miniQueue{margin-left:.44em}
+#miniQueue::before{content:"";position:absolute;left:-.54em;height:47%;width:1px;background:#edf9ff57;box-shadow:0 0 3px #0007}
+#miniQueue svg{width:1.22em;height:1.22em}
+#albumOpen:focus-visible .turntable{outline:2px solid var(--mint);outline-offset:2px}
+#albumOpen:focus-visible b,#albumOpen:hover b{color:var(--mint)}
+@media(hover:hover){
+ .miniTransport button:hover{color:var(--mint);background:#defff22b}
+ #miniPlay:hover::before{background:#d7ffee}
+}
+@media(max-width:940px),(max-height:620px){
+ #nowPlaying{--disc:5.24em;--keys:2.42em;--gap:.56em;top:calc(var(--top) + 3.88em)}
+ .songTag small{margin-top:.19em}
+}
+@media(max-width:620px){
+ #nowPlaying{top:calc(var(--top) + 7.5em);width:min(52vw,19.3em);--disc:5.1em;--keys:2.4em}
+ #top:has(#next.long)~#nowPlaying{margin-top:2.03em}
+ .side-view #nowPlaying{top:calc(var(--top) + 14.42em)}
+ #miniQueue{display:none}
+ .miniTransport{justify-content:flex-start;gap:.37em;margin-left:0}
+ .songTag b{font-size:.974em}
+ .songTag small{font-size:.813em}
+}
+@media(max-width:389px){
+ #nowPlaying{--disc:4.72em;--gap:.34em;--keys:2.24em}
+ .miniTransport{gap:.17em}
+ .songTag b{font-size:.955em}
+ .songTag small{font-size:.804em;letter-spacing:-.04em}
+ .songTag .equalizer{display:none}
+}
+@media(max-height:490px) and (min-width:621px){
+ #nowPlaying{top:calc(var(--top) + 3.48em);--disc:4.92em;--keys:2.28em}
+ .songTag b{font-size:.93em}
+}
+
+/* The expanded player floats on one frosted backdrop. */
+#musicDialog{width:min(58em,calc(100vw - 64px));height:min(51em,calc(100dvh - 48px));max-height:none;
+ border:0;border-radius:0;box-shadow:none;background:transparent;overflow:visible}
+#musicDialog::backdrop{background:radial-gradient(ellipse at 27% 39%,#66462842,transparent 51%),
+ linear-gradient(110deg,#0b1720d9,#07121dcf 56%,#04101bd1);backdrop-filter:blur(21px) saturate(.72)}
+.radioTitle,.musicHint,.trackTitle,.trackList,.musicLevel,.musicTransport{display:flex;align-items:center}
+.radioTitle{flex:none;gap:1em;padding:.2em 0 1.12em}
+.radioTitle small,.radioTitle h2{margin:0;line-height:1.18;display:block}
+.radioTitle .roundel{font-size:1.89em}
+.radioTitle small{font:bold .69em/1.22 Arial;color:var(--mint);letter-spacing:.155em;margin-bottom:.27em}
+.radioTitle h2{font-weight:900;font-size:1.68em;letter-spacing:-.05em}
+#albumClose{margin-left:auto;width:2.64em;height:2.64em;border-radius:50%;background:#d8f5ff10;border-color:#d8f5ff33}
+.radioBody{display:flex;flex-direction:column;min-height:0;flex:1}
+.record{display:grid;grid-template-columns:44% 51%;gap:.31em 5%;align-items:center;flex:none;
+ grid-template-rows:auto auto auto auto;position:relative;isolation:isolate;padding:1.21em .77em 1.45em 0;border-top:1px solid #d3edf524}
+.jacketBox{position:relative;grid-area:1/1/5/2;width:min(100%,54dvh);aspect-ratio:1.73;justify-self:center;isolation:isolate}
+.jacketBox::before{content:"";position:absolute;inset:4% 0;border-radius:50%;background:#0104086b;filter:blur(1.33em);transform:translateY(7%)}
+.jacketBox .vinyl{inset:1% 0 auto auto;height:98%;box-shadow:inset 0 0 0 1px #d0e7ff75,inset 0 0 0 3px #020405e6,0 .69em 1.4em #03080e73}
+/* Keep the fine, stationary grooves separate from the spinning label
+   while the expanded player fades in. */
+.jacketBox .vinyl::before{inset:2%;transform:translateZ(0)}
+.jacketBox .pressing img{inset:28%;width:44%;height:44%}
+.jacketBox .vinyl::after{inset:48.16%}
+#jacket{position:relative;height:100%;aspect-ratio:1;display:block;object-fit:cover;box-shadow:.34em .21em 1em #000a,0 0 0 1px #deefff4a;border-radius:.2em}
+.jacketBox::after{position:absolute;content:"";inset:0 auto 0 0;aspect-ratio:1;pointer-events:none;border-radius:.2em;
+ background:linear-gradient(90deg,#0004,#fffc 1%,#1914142e 2%,#fff1 3.5%,transparent 9%),linear-gradient(140deg,#fff1,transparent 66%,#0b111926);
+ box-shadow:inset -1px -1px 1px #07112544,inset 0 1px #eefaff38}
+.recordInfo{grid-column:2;text-align:left;min-width:0}
+.trackMeta{display:flex;align-items:center;gap:.86em;font-weight:bold;font-size:.8em;color:#ffda9b;margin:.16em 0 .67em;line-height:1.25}
+#songNumber{letter-spacing:.09em}
+#myStyle{border-left:1px solid #ffda9b6e;padding-left:.86em;letter-spacing:.015em}
+.record h3{font-size:1.94em;line-height:1.12;font-weight:700;letter-spacing:-.034em;text-wrap:balance}
+.record p{font-size:1em;color:#d2dde4;line-height:1.44;margin-top:.36em}
+.seekLine{grid-column:2;display:grid;grid-template-columns:1fr auto;width:100%;margin:.31em 0 .05em}
+.seekLine time,.musicLevel output{font:bold .81em/1.2 Arial;color:#c7d7de}
+:is(#musicDialog,#mixer) input[type=range]{appearance:none;background:none;height:1.42em;accent-color:var(--mint);margin:0;width:100%;min-width:0;display:block}
+:is(#musicDialog,#mixer) input::-webkit-slider-runnable-track{height:.28em;border-radius:.22em;background:linear-gradient(to right,var(--mint) 0 var(--pct,0%),#415661 var(--pct,0%) 100%)}
+:is(#musicDialog,#mixer) input::-webkit-slider-thumb{appearance:none;background:#ecfff6;width:.827em;height:.827em;border-radius:50%;margin-top:-.274em;box-shadow:0 0 .6em #defdff37}
+:is(#musicDialog,#mixer) input::-moz-range-track{height:.28em;border-radius:.22em;background:#415661}
+:is(#musicDialog,#mixer) input::-moz-range-progress{height:.28em;background:var(--mint)}
+:is(#musicDialog,#mixer) input::-moz-range-thumb{background:#ecfff6;width:.827em;height:.827em;border:0;border-radius:50%}
+#seekSong{grid-column:1/-1}
+.musicTransport{grid-column:2;justify-content:center;gap:1.14em}
+.musicTransport button{height:2.83em;width:2.83em;color:#f4f6ff;border-radius:50%}
+.musicTransport button:is(:first-child,:last-child){color:#b7c9d4}
+.musicTransport button:is(:first-child,:last-child) svg{width:1.24em}
+.musicTransport button svg{width:1.55em;height:1.55em}
+.musicTransport button:hover{background:#b4e8d31a}
+.musicTransport button[aria-pressed=true]{color:var(--mint);background:#3d956f40}
+#playSong{width:3.33em;height:3.33em;border-radius:50%;background:var(--mint);color:var(--ink);box-shadow:0 0 1.74em #46fca02b}
+#playSong svg{width:1.67em;height:1.67em}
+#playSong:hover{background:#bdffdf}
+.musicLevel{grid-column:2;justify-self:center;gap:.61em;width:100%;max-width:21.5em;margin-top:.39em;font-weight:600;color:#d6e2e8;font-size:.865em;white-space:nowrap}
+.musicLevel [data-icon] svg{width:1.15em}
+.musicLevel input{flex:1}
+.musicLevel output{min-width:2.5em;text-align:right}
+.trackList{align-items:stretch;flex-direction:column;min-height:0;flex:1}
+.trackTitle{flex:none;gap:.68em;padding:.53em .12em .85em;border-bottom:1px solid var(--stroke);margin-bottom:.43em}
+.trackTitle [data-icon]{color:var(--mint)}
+#albumLength{margin-left:auto;color:#c6d4dd;font-size:.86em;font-weight:bold}
+#songs{position:relative;display:grid;grid-auto-flow:column;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5,min-content);
+ align-content:space-evenly;column-gap:2em;min-height:0;flex:1 0 0;overflow-y:auto;overscroll-behavior:contain;
+ scrollbar-width:thin;scrollbar-color:#78959d transparent;touch-action:pan-y}
+#songs button{display:grid;grid-template-columns:1.39em 2.9em 1fr auto;gap:.8em;width:100%;padding:.55em .83em .55em .61em;
+ align-items:center;border-left:.15em solid transparent;text-align:left;letter-spacing:-.024em;border-radius:0}
+#songs button:hover{background:#ffffff0e}
+#songs button:focus-visible{outline-offset:-2px}
+#songs button[aria-current=true]{color:var(--mint);background:linear-gradient(90deg,#49edab28,transparent);border-left-color:var(--mint)}
+#songs button>span:first-child,#songs time{font:.86em Arial;letter-spacing:.02em;color:#bacbd6}
+#songs button[aria-current=true]>span:first-child{font-weight:700;color:inherit}
+#songs b,#songs small{display:block;line-height:1.32}
+#songs b{font-size:1.055em;font-weight:700;letter-spacing:-.018em;white-space:normal;text-wrap:balance}
+#songs button>span:nth-child(3){min-width:0}
+#songs small{font-size:.815em;color:#bdcbd3;font-weight:500;margin-top:.19em}
+#songs img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:.2em;box-shadow:0 1px 3px #0007}
+.musicHint{justify-content:space-between;gap:.64em;color:#c0d1da;border-top:1px solid var(--stroke);padding:.97em .12em 0;margin-top:.6em;font-size:.843em;flex:none}
+.musicHint span:last-child{color:#ffd59c;white-space:nowrap}
+@media(max-width:840px),(max-height:710px){
+ #musicDialog{font-size:clamp(12px,min(1.76vw,1.94dvh),14px);width:min(58em,calc(100vw - 42px));height:min(51em,calc(100dvh - 32px))}
+ .musicTransport{gap:.85em}
+ .record{gap:.16em 4%}
+ .record h3{font-size:1.65em}
+ #songs{column-gap:.68em}
+ #songs button{gap:.63em}
+}
+@media(max-width:675px){
+ #musicDialog{font-size:clamp(12px,3.56vw,15px);width:calc(100vw - 32px);height:min(61em,calc(100dvh - 42px))}
+ .radioTitle{padding:0 0 1.06em;font-size:.9em}
+ .record{grid-template-columns:34% minmax(0,1fr);gap:.4em 5%;padding:1.11em 0}
+ .jacketBox{grid-area:1/1/3/2;width:100%;aspect-ratio:1.55}
+ .record h3{font-size:1.35em}
+ .record p{font-size:.825em}
+ .trackMeta{font-size:.72em}
+ .musicTransport,.musicLevel{grid-column:1/-1}
+ .musicTransport{gap:clamp(.8em,4vw,1.67em);margin-top:.35em}
+ .musicLevel{max-width:23em}
+ #songs{display:flex;flex-direction:column}
+ #songs button{flex:none;padding-block:.6em}
+}
+@media(max-height:550px){
+ #musicDialog{font-size:12px;height:calc(100dvh - 26px);width:calc(100vw - 38px)}
+ .radioTitle{font-size:.85em;padding:0 0 .73em}
+ .record{grid-template-columns:30% minmax(0,1fr);gap:.12em 3%;padding:.77em 0}
+ .recordInfo,.seekLine{grid-column:2}
+ .record h3{font-size:1.37em}
+ .trackMeta{display:none}
+ .musicTransport button{width:2.55em;height:2.48em}
+ #playSong{width:2.8em;height:2.8em}
+ .musicHint{margin-top:.13em;padding-top:.5em}
+ .seekLine{margin:0}
+ .musicLevel{margin:0}
+ .trackTitle{padding-bottom:.46em}
+}
+@media(max-height:550px) and (min-width:560px){
+ .radioBody{display:grid;grid-template-columns:48% 49%;gap:3%;border-top:1px solid var(--stroke)}
+ .record{grid-template-columns:36% minmax(0,1fr);gap:.3em 5%;border:0;align-content:center}
+ .jacketBox{grid-area:1/1/3/2;width:100%;aspect-ratio:1.55}
+ .musicTransport,.musicLevel{grid-column:1/-1;margin-top:.5em}
+ #songs{display:flex;flex-direction:column}
+ #songs button{flex:none}
+}
+@media(max-height:410px) and (max-width:559px),(max-height:295px){
+ .radioBody{overflow:auto}
+ .trackList{min-height:17em}
+}
+
+/* Audio controls share the playlist fader and the cab palette. */
+#mixer .summary{margin-bottom:.63em}
+#mixer .summary h3{font-size:1.19em;letter-spacing:-.035em}
+#resetLevels{margin-left:auto;padding:.6em .25em .6em .7em;font-size:.88em;gap:.42em;color:#b7cbd5}
+#resetLevels:hover{color:var(--mint)}
+#resetLevels svg{width:1.16em;height:1.16em}
+.mixerLevels{border-block:1px solid var(--stroke);background:linear-gradient(105deg,#76ecc30c,#8ab9d404);margin-bottom:1.25em}
+.channel{display:grid;align-items:center;grid-template-columns:2.55em 10.6em minmax(0,1fr) 3.15em;gap:.94em;padding:.92em .94em}
+.channel+.channel{border-top:1px solid #a5c4d51c}
+.channel label{font-weight:700}
+.channel small{font-weight:500;font-size:.79em;color:#aec3ce}
+.channel output{text-align:right;font:bold 1.09em/1 Arial;color:var(--mint)}
+.muteChannel{width:2.55em;height:2.55em;background:#75e7b218;border-radius:50%;color:var(--mint)}
+.muteChannel[aria-pressed=true]{background:#a8bcc31a;color:#aec1c9}
+.muteChannel[aria-pressed=true]~output{color:#aec1c9}
+.muteChannel:hover{background:#6ee7b238}
+#mixer input[type=range]{height:2.55em;cursor:pointer;touch-action:pan-y}
+#mixer .config{padding:.25em .4em;gap:1.12em}
+#tabs [data-tab=mixer]{gap:.38em}
+#tabs [data-tab=mixer] svg{width:1.12em;height:1.12em}
+#quick [data-do=menu]{width:auto;padding:0 .85em;gap:.43em;background:#80ffc314;color:var(--mint)}
+#quick [data-do=menu] span:last-child{font-size:.94em}
+@media(max-width:1300px) and (min-width:931px){
+  #route{left:48%}
+}
+@media(max-width:1250px) and (min-width:931px){
+  #quick [data-do=side]{width:2.8em;padding:0}
+  #quick .carLabel{display:none}
+  #quick [data-do=menu]{padding-inline:.65em}
+}
+@media(max-width:620px){
+  #quick [data-do=pause],#tabs [data-tab=mixer] svg{display:none}
+  #quick [data-do=menu]{padding-inline:.58em}
+  #tabs button[data-tab=trip]{flex:1.4}
+  #tabs [data-tab=keys]{flex:1.1}
+  .channel{padding:.79em .39em;gap:.38em .72em;grid-template-columns:2.55em 1fr 3.4em}
+  .channel label{grid-column:2/4;display:flex;align-items:center;flex-wrap:wrap;gap:0 .72em}
+  .channel small{margin:0}
+  .channel .muteChannel{grid-row:1/3}
+  #mixer input[type=range]{height:1.94em}
+}
+@media(max-width:388px){
+  #quick [data-do=menu] span:last-child{display:none}
+  #quick [data-do=menu]{width:2.52em;padding:0}
+}
+</style>
+</head>
+<body style="--opening:url('drive/art/BlueHour.webp');--panorama:url('drive/art/Homeward.webp');--scene-outer:url('drive/art/outer.webp');--scene-seongsu:url('drive/art/seongsu.webp');--scene-sinseol:url('drive/art/sinseol.webp');--scene-sinjeong:url('drive/art/sinjeong.webp');--scene-kkachi:url('drive/art/kkachi.webp')">
+<main id="scene">
+  <canvas id="world" aria-label="서울 지하철 2호선 운전실에서 보는 실시간 3D 주행 화면"></canvas>
+  <section id="hud" aria-label="운행 정보" hidden>
+    <header id="top">
+      <div id="next">
+        <button class="roundel" data-do="routes" aria-label="2호선 노선 선택" title="노선 선택 (L)">2</button>
+        <div>
+          <div class="eyebrow"><span id="nextKind">다음 역</span><span class="dot">·</span><span id="code">215</span></div>
+          <div class="dest"><strong id="station">잠실나루</strong><span id="metres"><b id="remaining">1,800</b> <span id="unit">m</span></span></div>
+        </div>
+        <div id="timing" class="glass" aria-label="도착 예정 시각과 시간표 차이">
+          <span data-icon="clock"></span><time id="scheduled"></time><span id="margin"></span><button data-do="routes" id="routePick" title="노선 선택 (L)"><span data-icon="route"></span>노선 선택</button>
+        </div>
+      </div>
+      <div id="route" aria-label="운행 경로"></div>
+      <nav id="quick" class="glass" aria-label="빠른 설정">
+        <button data-do="rate" title="주행 배속 (T)" aria-label="주행 배속"><span id="rate">1×</span></button>
+        <button data-do="view" data-icon="view" aria-label="운전 시점 변경" title="운전 시점 변경 (V)" aria-keyshortcuts="V"></button>
+        <button data-do="side" aria-label="객실 보기" title="객실 보기 (Q)" aria-keyshortcuts="Q" aria-pressed="false"><span data-icon="saloon"></span><span class="carLabel">객실</span></button>
+        <button data-do="audio" data-icon="sound" aria-label="소리" aria-pressed="true" title="소리 (M)"></button>
+        <button data-do="full" data-icon="full" aria-label="전체 화면" title="전체 화면 (F)"></button>
+        <button data-do="pause" data-icon="pause" aria-label="일시정지" title="일시정지 (P)" aria-keyshortcuts="P"></button>
+        <i></i>
+        <button data-do="menu" aria-label="메뉴" title="운행 메뉴 (Esc)" aria-haspopup="dialog" aria-controls="menu" aria-keyshortcuts="Escape"><span data-icon="menu"></span><span>메뉴</span></button>
+      </nav>
+    </header>
+    <div id="miniMap">
+      <button id="mapExpand" title="전체 노선 지도 (N)" aria-label="전체 노선 지도 열기" aria-haspopup="dialog">
+        <canvas id="miniChart" aria-hidden="true"></canvas><span class="north">N</span>
+        <small>© OpenStreetMap</small><i data-icon="full"></i>
+      </button>
+      <button id="mapFold" class="glass" title="미니맵 접기" aria-label="미니맵 접기 또는 펼치기" aria-expanded="true" aria-controls="mapExpand"><span data-icon="fold"></span><span data-icon="map"></span></button>
+    </div>
+    <aside id="nowPlaying" aria-label="배경음악">
+      <button id="albumOpen" aria-label="겨울 플레이리스트 열기" aria-describedby="songName songKo" aria-haspopup="dialog" aria-controls="musicDialog" title="플레이리스트 (J)">
+        <span class="turntable" aria-hidden="true">
+          <span class="vinyl"><span class="pressing"><img id="miniJacket" alt=""></span></span>
+          <svg class="playMeter" viewBox="0 0 100 100" fill="none">
+            <circle cx="50" cy="50" r="48"></circle>
+            <circle id="playedArc" cx="50" cy="50" r="48" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"></circle>
+          </svg>
+        </span>
+        <span class="songTag">
+          <b id="songName" lang="en">Snowfall on Christmas Eve</b>
+          <small><span class="equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="songKo">첫눈 내리는 크리스마스</span></small>
+        </span>
+      </button>
+      <div class="miniTransport">
+        <button id="miniPrev" aria-label="이전 곡" title="이전 곡" data-icon="prev"></button>
+        <button id="miniPlay" aria-label="음악 재생" data-icon="play"></button>
+        <button id="miniSkip" aria-label="다음 곡" title="다음 곡" data-icon="next"></button>
+        <button id="miniQueue" aria-label="재생 목록 열기" aria-controls="musicDialog" aria-haspopup="dialog" title="재생 목록 (J)" data-icon="queue"></button>
+      </div>
+    </aside>
+    <div id="toast" class="glass" role="status" aria-live="polite"></div>
+    <button id="doorCam" data-do="doorCamera" aria-label="출입문 화면 확대" title="객실 크게 보기 · Q 키로 복귀" hidden>
+      <span class="camTag">객실 <b>CAM</b></span><span data-icon="full"></span>
+      <span class="camStatus"><span data-icon="door"></span><span id="camLabel"></span></span>
+    </button>
+    <aside id="notice" class="glass" hidden>
+      <span id="noteIcon"></span>
+      <div><strong id="noteTitle"></strong><small id="noteHelp"></small><b id="stopMark" hidden></b></div>
+      <button class="primary" id="action" data-do="door" hidden>문 열기</button>
+      <div id="progress"></div>
+    </aside>
+    <div id="lower">
+      <section id="telemetry" aria-label="속도와 제어 상태">
+        <div id="comfort" aria-label="구간 승객 만족도">
+          <span data-icon="wave"></span><span>승차감</span><b id="satisfaction"></b><span id="motion"></span>
+          <i><i id="comfortFill"></i></i>
+        </div>
+        <div id="driveMode"><span id="pilotLamp"></span><span id="pilot">정차 보조</span><i></i><span id="area">강변 고가</span></div>
+        <div id="speedBox">
+          <svg id="dial" viewBox="0 0 180 144" aria-hidden="true"></svg>
+          <div class="reading"><strong id="speed">0</strong><span>km/h</span></div>
+          <span id="limit" aria-label="제한 속도">80</span></div>
+        <div class="notch"><b id="gear">N</b><div id="marks"></div><span id="force">중립</span></div>
+      </section>
+      <div id="controls" aria-label="열차 조작">
+        <div class="row auxiliary">
+          <button class="glass" data-do="door" id="doorBtn" aria-label="출입문 조작" title="출입문 조작 (D)"><span data-icon="door"></span><span id="doorText">출입문</span><kbd>D</kbd></button>
+          <button class="glass" id="auto" data-do="auto" aria-pressed="false" title="자동 운전 전환 (A)"><span id="autoGlyph" data-icon="play"></span><span id="autoTxt">자동 운전</span><kbd>A</kbd></button>
+        </div>
+        <div class="row driving">
+          <button class="glass" data-do="brake" id="brake" title="제동을 한 단계 높입니다. 길게 눌러 연속 조작"><kbd>S</kbd><span>제동</span></button>
+          <button class="glass" data-do="neutral" title="중립 (스페이스)"><kbd data-icon="space" aria-label="스페이스"></kbd><span>중립</span></button>
+          <button class="primary" data-do="power" id="power" title="가속을 한 단계 높입니다. 길게 눌러 연속 조작"><kbd>W</kbd><span id="powerTxt">출발</span></button>
+        </div>
+      </div>
+    </div>
+    <aside id="firstDrive" aria-label="첫 운전 가이드" hidden>
+      <div class="lessonTop">
+        <span data-icon="station"></span>첫 운전 가이드
+        <span class="lessonLine" aria-hidden="true"><i></i><i></i><i></i></span>
+        <button id="endLesson" data-do="skipGuide"><span>건너뛰기</span><span data-icon="close"></span></button>
+      </div>
+      <div class="lessonCopy" role="status" aria-live="polite" aria-atomic="true">
+        <strong id="lessonTitle"></strong>
+        <p id="lessonTip"></p>
+      </div>
+      <div id="lessonStart">
+        <button data-do="driveNow" class="primary" aria-keyshortcuts="W"><kbd>W</kbd>직접 출발<span data-icon="arrow"></span></button>
+        <button data-do="rideNow" class="minor" aria-keyshortcuts="A"><kbd>A</kbd>자동 운전<span data-icon="play"></span></button>
+      </div>
+    </aside>
+    <button id="straight" data-do="straight" class="glass" title="정면으로 (C)" hidden><span data-icon="center"></span>정면</button>
+  </section>
+  <button id="restore" data-do="hud" class="glass" aria-label="운행 정보 표시" title="운행 정보 표시 (H)" hidden data-icon="hud"></button>
+</main>
+<section id="loading">
+  <div class="panorama" aria-hidden="true"></div>
+  <div class="load-flakes" aria-hidden="true"></div>
+  <div class="load-block">
+    <div class="load-brand" lang="en"><i></i>Seoul Subway Simulator</div>
+    <h1 aria-label="서울 2호선">서울 <span>2</span>호선</h1>
+    <div class="load-route"><strong id="loadLine"></strong><span id="loadFrom"></span><span id="loadArrow" data-icon="arrow" hidden></span><span id="loadTo" hidden></span></div>
+  </div>
+  <div class="load-status">
+    <div class="track" id="loadTrack" role="progressbar" aria-label="운행 준비" aria-valuenow="0">
+      <div id="loadPercent">
+        <svg viewBox="0 0 76 18" aria-hidden="true" fill="currentColor">
+          <path d="M0 3h27v12H0zm30 0h33q4 0 6 2l6 8q1 2-1 2H30zM5 1h13v2H5zm31 0h14v2H36z"/>
+          <path fill="#0b2532" d="M0 6h5v4H0zm8 0h6v4H8zm9 0h6v4h-6zm17 0h6v4h-6zm9 0h6v4h-6zm9 0h6v4h-6zm10 0h4l4 5h-8z"/>
+          <path d="M2 14h8v3H2zm15 0h8v3h-8zm17 0h8v3h-8zm25 0h8v3h-8z"/>
+        </svg>
+      </div>
+    </div>
+    <div id="loadMsg" role="status">운행 정보 불러오는 중</div>
+    <span class="load-value" aria-hidden="true"><b id="loadNumber">0</b>%</span>
+  </div>
+</section>
+<dialog id="mapDialog" aria-labelledby="whereNow">
+  <div class="chartTop">
+    <span class="roundel">2</span><div class="mapFrom"><b id="whereNow"></b><span id="routeStep"></span></div>
+    <button id="findStation" class="minor" aria-label="역 찾기" title="역 찾기 (/)" aria-controls="stationLookup" aria-expanded="false"><span data-icon="search"></span><span>역 찾기</span><kbd>/</kbd></button>
+    <label id="lookupBox" hidden><span data-icon="search"></span><input id="stationQuery" type="text" inputmode="search" maxlength="48" autocapitalize="off" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-label="역 이름 또는 역 번호" aria-controls="stationOptions" placeholder="역 이름 · 초성 · 역 번호"></label>
+    <button id="endSearch" class="minor" aria-label="검색 닫기" title="검색 닫기 (Esc)" hidden data-icon="close"></button>
+    <button id="mapClose" class="minor" aria-label="지도 닫기" data-icon="close" autofocus></button>
+  </div>
+  <div class="chartBody"><canvas id="lineChart" tabindex="0" aria-label="서울 2호선과 현재 열차 위치. 역을 선택하거나 좌우 방향키로 운행 순서에 따라 역을 살펴보세요."></canvas><span class="north">N</span>
+    <div id="stationLookup" hidden>
+      <p id="lookupCount" role="status"></p>
+      <div id="stationOptions" role="listbox" aria-label="검색한 역"></div>
+    </div>
+    <aside id="stationDetail" hidden aria-live="polite">
+      <div><span id="stationNumber"></span><div><b id="selectedName"></b><small id="selectedEnglish"></small></div>
+      <button id="deselect" data-icon="close" aria-label="역 정보 닫기"></button></div>
+      <p id="stationFacts"></p><p id="stationSchedule"></p>
+      <div class="mapActions">
+        <button id="mapNear" title="역 주변 지도 확대"><span data-icon="map"></span>역 주변</button>
+        <button id="mapDepart">출발역으로 선택<span data-icon="arrow"></span></button>
+      </div>
+    </aside>
+    <nav aria-label="지도 조정"><button id="zoomIn" title="확대" aria-label="지도 확대" data-icon="plus"></button><button id="zoomOut" title="축소" aria-label="지도 축소" data-icon="minus"></button><button id="mapHome" title="내 위치 또는 전체 구간" aria-label="내 위치 또는 전체 구간" data-icon="center"></button></nav>
+  </div>
+  <div class="chartKey"><button type="button" id="mapTrain" title="내 열차 위치로 이동" aria-label="내 열차 위치로 이동"><i aria-hidden="true"></i>내 열차</button><span>운행 구간</span><span id="exitKey" hidden>출입구</span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></div>
+</dialog>
+<dialog id="musicDialog" aria-labelledby="playlistTitle">
+  <div class="radioTitle">
+    <span class="roundel">2</span>
+    <div><small>SEOUL LINE 2 &nbsp; / &nbsp; WINTER MIX</small><h2 id="playlistTitle">겨울 플레이리스트</h2></div>
+    <button id="albumClose" class="minor" aria-label="플레이리스트 닫기" data-icon="close" title="닫기 (J)" autofocus></button>
+  </div>
+  <div class="radioBody">
+    <section class="record" aria-label="선택한 곡">
+      <div class="jacketBox">
+        <span class="vinyl" aria-hidden="true"><span class="pressing"><img id="albumLabel" alt=""></span></span>
+        <img id="jacket" alt="">
+      </div>
+      <section class="recordInfo" aria-live="polite" aria-atomic="true">
+        <div class="trackMeta"><span id="songNumber">01 / 10</span><span id="myStyle"></span></div>
+        <h3 id="mySong" lang="en"></h3><p id="mySongKo"></p>
+      </section>
+      <div class="seekLine">
+        <input type="range" id="seekSong" min="0" max="1000" step="1" value="0" aria-label="곡 재생 위치">
+        <time id="heard">0:00</time><time id="songLength"></time>
+      </div>
+      <div class="musicTransport">
+        <button id="randomOrder" data-icon="shuffle" title="무작위 재생" aria-label="무작위 재생" aria-pressed="false"></button>
+        <button id="prevSong" data-icon="prev" title="이전 곡" aria-label="이전 곡"></button>
+        <button id="playSong" data-icon="play" aria-label="음악 재생"></button>
+        <button id="nextSong" data-icon="next" title="다음 곡" aria-label="다음 곡"></button>
+        <button id="loopSong" data-icon="loop" title="한 곡 반복" aria-label="한 곡 반복" aria-pressed="false"></button>
+      </div>
+      <label class="musicLevel" for="albumLevel"><span data-icon="sound"></span>음악 음량<input id="albumLevel" min="0" max="100" type="range"><output id="levelValue" for="albumLevel"></output></label>
+    </section>
+    <section class="trackList">
+      <div class="trackTitle"><span data-icon="queue"></span><h3>재생 목록</h3><span id="albumLength"></span></div>
+      <div id="songs"></div>
+    </section>
+  </div>
+  <div class="musicHint"><span id="musicStatus" role="status"></span><span>운행 일시정지</span></div>
+</dialog>
+<dialog id="menu" aria-labelledby="menuTitle">
+  <div class="panorama" aria-hidden="true"></div>
+  <header>
+    <div class="heading">
+      <div class="line-name"><span class="roundel">2</span> 서울 지하철 <span id="serviceLabel">내선순환</span></div>
+      <h2 id="menuTitle">운행 일시정지</h2>
+    </div>
+    <button id="dismiss" class="minor" data-do="resume" aria-label="닫기" data-icon="close" title="닫기 (Esc)"></button>
+  </header>
+  <nav id="tabs" aria-label="운행 메뉴">
+    <button data-tab="trip" aria-pressed="true">운행 구간</button>
+    <button data-tab="boarding">객실</button>
+    <button data-tab="result">기록</button>
+    <button data-tab="mixer"><span data-icon="mixer"></span>소리</button>
+    <button data-tab="settings">설정</button>
+    <button data-tab="keys">조작법</button>
+    <button data-tab="about">자료</button>
+  </nav>
+  <div id="sheets" tabindex="-1">
+    <section id="trip">
+      <div class="summary"><span data-icon="station"></span><b id="place">강변</b><time id="now">19:00:00</time></div>
+      <div class="line-choices">
+        <label><span>운행 노선</span><select id="service"></select></label>
+        <label><span>출발역</span><select id="origin"></select></label>
+        <button id="launch" class="primary" data-start="0"><span data-icon="play"></span>새 운행</button>
+      </div>
+      <div class="line-description"><b id="driveLength"></b><span id="consist"></span></div>
+      <div id="map"></div>
+      <p class="footnote" id="courseHint">역을 누르면 그 역에서 새 운행을 시작합니다.</p>
+      <div class="quick-start">
+        <h3>장면 바로 가기 <span>자동 운전으로 시작</span></h3>
+        <div class="examples">
+          <button data-start="636" style="--still:url('drive/art/Bridge.webp')"><span data-icon="play"></span>잠실철교</button>
+          <button data-start="2226" style="--still:url('drive/art/Tunnel.webp')"><span data-icon="play"></span>터널 진입</button>
+          <button data-start="2560" style="--still:url('drive/art/Jamsil.webp')"><span data-icon="play"></span>잠실역 진입</button>
+        </div>
+      </div>
+    </section>
+    <section id="boarding" hidden>
+      <div class="summary"><span data-icon="door"></span><b>객실에서 보는 승강장</b><span>객실 시점 · 1배속</span></div>
+      <div class="cast" style="--cast:url('drive/art/Cast.webp')">
+        <button data-start="1798.8" data-boarding style="--focus:11.5%" aria-label="잠실나루 출입문 보기">
+          <span></span><b>잠실나루</b><small>토트백</small><i data-icon="play"></i>
+        </button>
+        <button data-start="2798.8" data-boarding style="--focus:50%" aria-label="잠실 출입문 보기">
+          <span></span><b>잠실</b><small>배낭</small><i data-icon="play"></i>
+        </button>
+        <button data-start="3998.8" data-boarding style="--focus:90%" aria-label="잠실새내 출입문 보기">
+          <span></span><b>잠실새내</b><small>휴대폰</small><i data-icon="play"></i>
+        </button>
+      </div>
+      <p class="footnote">역을 선택하면 문이 열리는 모습을 볼 수 있습니다.<br>주행 중 Q를 누르면 객실을 자유롭게 둘러볼 수 있습니다.</p>
+    </section>
+    <section id="mixer" hidden>
+      <div class="summary">
+        <h3>음량 조절</h3>
+        <button type="button" id="resetLevels"><span data-icon="restart"></span>기본 음량</button>
+      </div>
+      <div class="mixerLevels">
+        <div class="channel">
+          <button type="button" class="muteChannel" data-mute="volume" aria-label="전체 음량 음소거" aria-pressed="false" data-icon="sound"></button>
+          <label for="volume">전체 음량<small>안내방송 포함</small></label>
+          <input id="volume" type="range" min="0" max="100" value="74">
+          <output for="volume">74%</output>
+        </div>
+        <div class="channel">
+          <button type="button" class="muteChannel" data-mute="effectsLevel" aria-label="효과음 음소거" aria-pressed="false" data-icon="sound"></button>
+          <label for="effectsLevel">효과음<small>주행 · 제동 · 출입문</small></label>
+          <input id="effectsLevel" type="range" min="0" max="100" value="100">
+          <output for="effectsLevel">100%</output>
+        </div>
+        <div class="channel">
+          <button type="button" class="muteChannel" data-mute="musicLevel" aria-label="배경음악 음소거" aria-pressed="false" data-icon="sound"></button>
+          <label for="musicLevel">배경음악<small>플레이리스트와 연동</small></label>
+          <input id="musicLevel" type="range" min="0" max="100" value="42">
+          <output for="musicLevel">42%</output>
+        </div>
+      </div>
+      <div class="config">
+        <label for="speak">한국어 안내방송<small>Supertonic 3 · AI 합성 음성</small></label><input type="checkbox" id="speak" checked>
+        <label for="autoMusic">출발할 때 음악 재생<small>주행 중 J 키로 플레이리스트 열기</small></label><input type="checkbox" id="autoMusic" checked>
+        <label for="showMusic">음악 플레이어 표시</label><input type="checkbox" id="showMusic" checked>
+      </div>
+    </section>
+    <section id="settings" hidden>
+      <div class="config">
+        <label for="assist">정차 보조<small>속도 조절, 역 제동, 출입문 개폐 보조</small></label><input type="checkbox" id="assist" checked>
+        <label for="dwell">시간표에 맞춰 정차<small>해제하면 자동으로 문을 닫을 때 남은 대기 시간을 건너뜁니다.</small></label><input type="checkbox" id="dwell" checked>
+        <label for="quality">그래픽 품질</label>
+        <select id="quality"><option value="0">성능 우선</option><option value="1" selected>표준</option><option value="2">고화질</option><option value="3">최고 화질 · 4K</option></select>
+        <label for="camera">운전 시점</label>
+        <select id="camera"><option value="0">운전실</option><option value="1">전면 풍경</option><option value="2">계기판</option><option value="3" disabled hidden>객실 보기 중</option></select>
+        <label for="framing">운전실 앞창<small>G 키로 주행 중에도 변경할 수 있습니다.</small></label>
+        <select id="framing"><option value="0">표준 시야</option><option value="1" selected>넓은 시야</option><option value="2">창틀 전체</option></select>
+        <label for="doorMonitor">직접 운전 중 객실 화면<small>정차하면 출입문을 작게 보여줍니다. 화면을 누르면 확대됩니다.</small></label><input type="checkbox" id="doorMonitor" checked>
+        <label for="autoLook">자동 운전 중 승강장 보기<small>정차하면 문이 열리는 쪽을 보고 출발할 때 복귀합니다.</small></label><input type="checkbox" id="autoLook" checked>
+        <label for="snow">눈 내리는 날<small>눈과 빗방울을 모두 끄면 맑은 날씨로 바뀝니다.</small></label><input type="checkbox" id="snow" checked>
+        <label for="drops">유리 빗방울</label><input type="checkbox" id="drops">
+        <label for="minimap">미니맵<small>N 키로 전체 노선도를 열 수 있습니다.</small></label><input type="checkbox" id="minimap" checked>
+        <label for="shake">흔들림과 모션 블러</label><input type="checkbox" id="shake" checked>
+      </div>
+      <div class="toolrow">
+        <button data-do="hide"><span data-icon="hud"></span>운행 정보 숨기기</button>
+        <button data-do="full"><span data-icon="full"></span>전체 화면</button>
+      </div>
+    </section>
+    <section id="keys" hidden>
+      <button id="replayGuide" data-do="replayGuide" class="minor"><span data-icon="restart"></span><span>첫 운전 가이드 다시 보기</span></button>
+      <p>처음에는 <b>자동 운전</b>으로 경로를 살펴보세요. 주행 중 가속, 중립, 제동을 누르면 직접 운전할 수 있습니다.</p>
+      <div class="guide">
+        <div><kbd>W</kbd><kbd>S</kbd></div><div>가속 · 제동 <small>길게 눌러 여러 단계 조절</small></div>
+        <kbd>Space</kbd><div>중립 <small>타력 주행</small></div>
+        <kbd>E</kbd><div>비상 제동 <small>중립으로 해제</small></div>
+        <kbd>D</kbd><div>문 열기 · 닫기 또는 정차 위치 복구</div>
+        <div><kbd>A</kbd><kbd>T</kbd></div><div>자동 운전 · 배속 전환</div>
+        <div><kbd>V</kbd><kbd>C</kbd></div><div>운전 시점 전환 · 정면으로</div>
+        <kbd>G</kbd><div>운전실 앞창 <small>넓은 시야 · 창틀 전체 · 표준 시야</small></div>
+        <kbd>Q</kbd><div>객실 보기 · 이전 시점으로 복귀</div>
+        <kbd>드래그</kbd><div>시선 이동 <small>휠로 확대 · 축소</small></div>
+        <div><kbd>B</kbd><kbd>R</kbd></div><div>빗방울 · 와이퍼</div>
+        <div><kbd>M</kbd><kbd>F</kbd></div><div>음소거 · 전체 화면</div>
+        <div><kbd>J</kbd></div><div>음악 플레이리스트 열기 · 닫기</div>
+        <div><kbd>N</kbd></div><div>전체 노선 지도 · 지도 닫기</div>
+        <div><kbd>L</kbd></div><div>노선 및 출발역 선택</div>
+        <div><kbd>H</kbd><kbd>Esc</kbd></div><div>운행 정보 숨기기 · 메뉴 열기</div>
+      </div>
+      <p class="footnote">직접 운전할 때는 역마다 다시 출발합니다. 정차 보조를 끄면 정지점에서 2.5 m 안에 멈춘 후 출입문도 직접 조작하세요.</p>
+    </section>
+    <section id="about" hidden>
+      <h3>서울 2호선 · 본선과 두 지선</h3>
+      <p>평일 열차 시각표와 역간 거리를 바탕으로 만든 운전 게임입니다. 역 위치와 선로 경로에 공개 공간 자료를 사용했습니다. 차량과 승강장 구조, 선형과 경사, 지형과 건물 외관, 운전과 신호 표현에는 추정과 연출이 포함됩니다.</p>
+      <h3>노선과 지도</h3>
+      <p>지도는 게임 속 열차의 중앙과 진행 방향을 표시합니다. 역 주변의 건물과 번호가 있는 출입구는 지도 제작 당시 자료에서 일부만 표시하며, 현재 개방 여부와 다를 수 있습니다.</p>
+      <p>서울교통공사 · 서울 열린데이터광장 · 공공데이터포털<br>국토교통부 브이월드 · 행정안전부 도로명주소 건물<br>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> · ODbL · Geofabrik</p>
+      <p class="legal">Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA&#59; all rights reserved.</p>
+      <h3>장면과 소리</h3>
+      <p>Poly Haven · Kloppenheim 06 Pure Sky, Gravel Stones<br>ambientCG · Concrete046, Metal032 · CC0<br>승객 원형 3종 · Tripo Studio<br>배경음악 · Gemini 생성곡 10곡<br>앨범 재킷과 배경 아트 · OpenAI ImageGen<br>안내방송 · Supertonic 3 · F3 (AI 합성)<br>서체 · Noto Sans CJK KR (OFL 1.1)</p>
+      <details><summary>서체 라이선스</summary><pre id="fontLicense">This Font Software is licensed under the SIL Open Font License,
+Version 1.1.
+
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font
+creation efforts of academic and linguistic communities, and to
+provide a free and open framework in which fonts may be shared and
+improved in partnership with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply to
+any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software
+components as distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to,
+deleting, or substituting -- in part or in whole -- any of the
+components of the Original Version, by changing formats or by porting
+the Font Software to a new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION &amp; CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed,
+modify, redistribute, and sell modified and unmodified copies of the
+Font Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components, in
+Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the
+corresponding Copyright Holder. This restriction only applies to the
+primary font name as presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created using
+the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+</pre></details>
+      <details><summary>gl-matrix · MIT</summary><pre>Copyright (c) 2015-2025, Brandon Jones, Colin MacKenzie IV.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.</pre></details>
+    </section>
+    <section id="result" hidden>
+      <div id="runTitle"></div>
+      <div id="breakdown"></div>
+      <div id="reward"></div>
+      <div id="report"></div>
+      <details id="rules"><summary aria-label="채점 기준" title="채점 기준"><span data-icon="book"></span><span class="rule-label">채점 기준</span></summary>
+        <div class="rule-body">
+        <p id="gradeGuide"></p>
+        <p>정차 정확도 40%, 승차감 30%, 정시성 30%로 역마다 100점 만점입니다. 제한 속도 초과와 비상 제동은 추가 감점되며 위치 복구 시 최대 30점입니다.</p>
+        <p>직접 운전으로 정차 오차 <b id="cmRule"></b> 이내를 유지하면 두 번째 역부터 2점, 4점, 6점을 추가합니다. 정차 보조가 개입한 역은 보너스가 절반입니다. 자동 운전이나 위치 복구를 사용하면 연속 기록이 끊깁니다.</p>
+        <p>급가속, 급제동과 갑작스러운 가속도 변화는 구간별 승객 만족도를 낮춥니다. Q로 승객과 가방의 움직임을 볼 수 있습니다.</p>
+        <p>평일 <span id="ruleTrain">2392</span> 열차의 역별 도착 시각을 기준으로 <b id="timeRule"></b>까지 정시입니다. 그보다 이르거나 늦으면 초당 3점씩 정시성 점수가 줄어듭니다.</p>
+        </div>
+      </details>
+    </section>
+  </div>
+  <footer>
+    <button class="minor" data-do="restart" id="restart"><span data-icon="restart"></span>처음부터</button>
+    <button class="minor" id="planTrip" title="운행 기록으로 (L)" hidden><span data-icon="flag"></span>기록으로</button>
+    <button class="primary" data-do="resume" id="resume"><span data-icon="play"></span>운행 계속</button>
+    <button class="primary" id="nextTrip" data-do="continueTrip" hidden>다음 운행<span id="nextGoal"></span><span data-icon="arrow"></span></button>
+  </footer>
+</dialog>
+<script src="play.js?v=a218a60e4720"></script>
+</body>
+</html>

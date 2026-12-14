@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#06131c">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self'; img-src 'self'; style-src 'unsafe-inline'; font-src 'self'; base-uri 'none'">
+<title>서울 2호선 | 겨울 저녁, 서울을 달리다</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="서울 2호선 | 겨울 저녁, 서울을 달리다">
+<meta property="og:type" content="video.other">
+<meta property="og:image" content="https://freeboxwork.github.io/seoul-line-2/media/poster.jpg">
+<meta property="og:video" content="https://freeboxwork.github.io/seoul-line-2/media/trailer.mp4">
+<meta property="og:video:type" content="video/mp4">
+<meta name="description" content="눈 내리는 잠실철교에서 지하 승강장까지. 서울 2호선 운전 게임의 실제 플레이 영상입니다.">
+<style>
+@font-face{font-family:Rail;src:url(drive/data/RailKRBold.woff2) format('woff2');font-weight:700;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 34% 5%,#142c35,transparent 70%),#071018;color:#f7fbff;font:16px/1.5 system-ui,'Malgun Gothic',sans-serif;min-height:100svh;display:grid;place-items:center;padding:clamp(16px,3vw,48px)}
+main{width:min(100%,1450px,calc((100svh - 182px)*16/9));min-width:min(100%,560px)}
+header,footer,a{display:flex;align-items:center;gap:.8em}header,footer{justify-content:space-between;flex-wrap:wrap}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}a:focus-visible{outline:3px solid #92ffcf;outline-offset:5px}
+h1{margin:0;font:700 clamp(18px,2vw,28px)/1.2 Rail,sans-serif;letter-spacing:-.035em}
+b{display:grid;place-content:center;border-radius:50%;background:#87fab9;color:#0d2824;width:1.8em;height:1.8em;font:bold 1.34em/1 Arial}
+.go{background:#98ffc6;color:#06241e;padding:.72em 1.2em;clip-path:polygon(0 0,100% 0,100% 76%,92% 100%,0 100%);font:700 .96em Rail,sans-serif}
+video{width:100%;aspect-ratio:16/9;display:block;background:#03090e;box-shadow:0 18px 60px #03060a88;margin:1.18em 0}
+footer{font-size:clamp(12px,1.2vw,15px);color:#afc4cf}footer a{color:#9cf9c8}
+@media(max-width:500px){body{padding:14px}header{font-size:14px}h1{font-size:17px}.go{padding:.7em 1em}footer{justify-content:flex-start;gap:14px}footer>span{width:100%}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<a href="./"><b>2</b><h1>서울 2호선</h1></a>
+<a class="go" href="./">운전 시작 <span aria-hidden="true">→</span></a>
+</header>
+<video controls playsinline preload="metadata" poster="media/poster.jpg" aria-label="서울 2호선 게임 플레이 영상">
+  <source src="media/trailer.mp4" type="video/mp4">
+  <track src="media/trailer.ko.vtt" label="한국어" kind="captions" srclang="ko">
+  <a href="media/trailer.mp4">MP4로 보기</a>
+</video>
+<footer><span>겨울 저녁, 서울을 달리다　·　실제 게임 화면　·　00:54</span><a href="media/trailer.mp4" download>영상 저장 ↓</a><a href="https://github.com/freeboxwork/seoul-line-2">GitHub ↗</a></footer>
+</main>
+</body>
+</html>

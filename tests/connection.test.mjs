@@ -1,0 +1,127 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import network from '../drive/data/network.json' with {type:'json'};
+import short from '../drive/data/route.json' with {type:'json'};
+import streets from '../drive/data/streets.json' with {type:'json'};
+import speech from '../assets/drive/speech/announcements.json' with {type:'json'};
+import {Run,stamp} from '../drive/src/sim.js';
+import {connectingTrip} from '../drive/src/services.js';
+import {mapAlignment} from '../drive/src/line-map.js';
+import {mapCalls} from '../drive/src/stop-search.js';
+import {noticeLength} from '../drive/src/audio.js';
+
+const routes=[short,...network.services];
+const end=(run)=>{
+  run.setAuto(true);
+  for(let i=0;i<12000&&!run.complete;i++)run.tick(.25);
+  assert.ok(run.complete);
+  assert.equal(run.target,run.stops[run.finishIndex])
+};
+function continueAt(run){
+  const next=connectingTrip(routes,run);
+  assert.ok(next);
+  assert.equal(next.from.id,run.target.id);
+  run.useRoute(routes[next.service],next.from.s,next.short);
+  assert.equal(run.here,next.from);
+  assert.equal(run.stops[run.finishIndex],next.to);
+  assert.equal(run.time,stamp(next.from.departure));
+  assert.equal(run.stopsMade.length,0);
+  assert.equal(run.total,0);
+  assert.equal(run.open,0);
+  assert.equal(run.state,'ready');
+  return next
+}
+
+test('four-stop sections continue through Gangnam, around Seongsu and back to Gangbyeon',()=>{
+ const run=new Run(short);
+ run.rate=4;run.realDwell=true;
+ const visited=[];
+ for(let trip=0;trip<11;trip++){
+   const first=run.startIndex,final=run.finishIndex;
+   const legs=run.stops.slice(first,final+1);
+   assert.equal(run.firstDisplayed,Math.max(0,final-4));
+   assert.equal(legs.length,5);
+   if(trip===1){
+     assert.deepEqual(legs.map(o=>o.name),['종합운동장','삼성','선릉','역삼','강남']);
+     assert.equal(run.time,stamp('19:08:30'));
+   }
+   const model=mapAlignment(streets.axis,run.route);
+   const course=model.fromStop(first,final);
+   assert.deepEqual(course[0],model.locate(legs[0].s));
+   assert.deepEqual(course.at(-1),model.locate(legs.at(-1).s));
+   assert.deepEqual(new Set(mapCalls(run).keys()),new Set(legs.map(o=>o.id)));
+   end(run);
+   assert.deepEqual(run.stopsMade.map(o=>o.id),legs.slice(1).map(o=>o.id));
+   assert.equal(run.firstDisplayed,first);
+   visited.push(...run.stopsMade.map(o=>o.id));
+   const next=continueAt(run);
+   assert.equal(next.service,1);
+   assert.equal(run.rate,4);
+   assert.ok(next.short&&run.realDwell);
+ }
+ assert.equal(new Set(visited.slice(0,43)).size,43);
+ assert.equal(visited[42],214);
+ assert.equal(visited[43],215)
+});
+test('a staged lap finishes at the published terminus, and a replay retains its end',()=>{
+ const run=new Run(routes[1]);
+ run.rate=4;
+ run.useRoute(routes[1],routes[1].stations[40].s,true);
+ end(run);
+ assert.equal(run.stopsMade.length,3);
+ assert.equal(run.target.id,211);
+ const leg=continueAt(run);
+ assert.equal(run.startIndex,0);
+ assert.equal(run.finishIndex,4);
+ end(run);
+ run.useRoute(routes[leg.service],leg.from.s,leg.short);
+ assert.equal(run.finishIndex,4);
+ assert.equal(run.startIndex,0);
+ run.useRoute(routes[1]);
+ assert.equal(run.finishIndex,43);
+ assert.equal(run.shortTrip,false)
+});
+test('a loop retains direction and both branch returns use the connecting departure',()=>{
+ const run=new Run(short);
+ for(const [from,to] of [[1,1],[2,2],[3,4],[4,3],[5,6],[6,5]]){
+   run.useRoute(routes[from],routes[from].stations.at(-2).s);
+   run.rate=4;
+   end(run);
+   const leg=continueAt(run);
+   assert.equal(leg.service,to);
+   assert.equal(leg.short,false);
+   assert.equal(run.finishIndex,routes[to].stations.length-1);
+   assert.equal(run.startIndex,0);
+   assert.equal(run.target,routes[to].stations[1])
+ }
+});
+test('all 106 approaches finish the correct PA sentences before the doors are open, at 1×, 2× and 4×',()=>{
+ let count=0;
+ const heard=new Set();
+ for(const route of routes){
+   const run=new Run(route);
+   run.rate=4;
+   let from=null;
+   run.events=e=>{
+     if(e==='announce')from=run.elapsed;
+     if(e!=='arrival'&&e!=='dwell')return;
+     const id=String(run.target.pa||run.target.id);
+     assert.notEqual(from,null);
+     if(e==='dwell'){heard.add(id);count++}
+     assert.equal(speech.clips[id]?.station,run.target.name);
+     assert.equal(speech.clips[id].side,run.target.side===-1?'왼쪽':'오른쪽');
+     const clip=speech.clips[id];
+     for(const rate of [1,2,4]){
+       const duration=noticeLength({duration:clip.seconds},id,rate);
+       assert.equal(duration,rate===4&&clip.transfer?clip.cut:clip.seconds);
+       const headroom=(run.elapsed-from)/rate-.744-duration;
+       assert.ok(headroom>(e==='arrival'?.35:.85),route.key+' '+id+' '+e+' @ '+rate)
+     }
+     if(e==='dwell')from=null
+   };
+   end(run)
+ }
+ assert.equal(count,106);
+ assert.equal(heard.size,53);
+ assert.ok(speech.clips.close.seconds<1.55)
+});

@@ -4,70 +4,120 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#06131c">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self'; img-src 'self'; style-src 'unsafe-inline'; font-src 'self'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-p2sdtJvs4qdQSqkQBeEXQO5aNCabtZ381/22J4aMa0A='; media-src 'self'; img-src 'self'; style-src 'unsafe-inline'; font-src 'self'; base-uri 'none'">
 <title>서울 2호선 | 겨울 저녁, 서울을 달리다</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta property="og:title" content="서울 2호선 | 겨울 저녁, 서울을 달리다">
-<meta property="og:description" content="늘 타던 2호선, 오늘은 운전석에서. 눈 내리는 한강과 따뜻한 객실을 담은 75초.">
+<meta property="og:description" content="한강의 노을에서 잠실의 지하 승강장까지. 운전석에서 바라본 겨울의 서울을 75초에 담았습니다.">
 <meta property="og:video:width" content="1920">
 <meta property="og:video:height" content="1080">
 <meta property="og:type" content="video.other">
-<meta property="og:image" content="https://freeboxwork.github.io/seoul-line-2/media/poster.jpg?v=winter75">
-<meta property="og:video" content="https://freeboxwork.github.io/seoul-line-2/media/trailer.mp4?v=winter75">
+<meta property="og:image" content="https://freeboxwork.github.io/seoul-line-2/media/poster.jpg?v=firstsnow">
+<meta property="og:video" content="https://freeboxwork.github.io/seoul-line-2/media/trailer.mp4?v=firstsnow">
 <meta property="og:video:type" content="video/mp4">
-<meta name="description" content="눈 내리는 잠실철교를 직접 달리고, 자동 운전을 켜고 창밖을 바라보세요. 겨울 음악과 PC판 안내방송을 담은 서울 2호선 운전 시뮬레이터 영상입니다.">
+<meta name="description" content="노을 진 잠실철교부터 눈 내리는 지상 선로와 잠실역 터널까지 달려 보세요. 겨울 음악과 PC판 안내방송을 담은 서울 2호선 운전 시뮬레이터 영상입니다.">
 <style>
 @font-face{font-family:Rail;src:url(drive/data/RailKRBold.woff2) format('woff2');font-weight:700;font-display:swap}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 9% 20%,#59473f65,transparent 59%),radial-gradient(ellipse at 70% 100%,#143239,transparent 75%),#080f16;color:#f7fbff;font:16px/1.5 system-ui,'Malgun Gothic',sans-serif;min-height:100svh;display:grid;place-items:center;padding:clamp(12px,3svh,30px) clamp(16px,3vw,48px)}
-main{width:min(100%,1450px,calc((100svh - 176px)*16/9));min-width:min(100%,560px)}
-header,footer,a{display:flex;align-items:center;gap:.8em}header,footer{justify-content:space-between;flex-wrap:wrap}
-a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}a:focus-visible{outline:3px solid #92ffcf;outline-offset:5px}
-h1{margin:0;font:700 clamp(18px,2vw,28px)/1.2 Rail,sans-serif;letter-spacing:-.035em}
-b{display:grid;place-content:center;border-radius:50%;background:#87fab9;color:#0d2824;width:1.8em;height:1.8em;font:bold 1.34em/1 Arial}
-.go{background:#a7f3cc;color:#06241e;padding:.72em 1.2em;border-radius:999px;font:700 .96em Rail,sans-serif}
-.go:hover{background:#caffdf;text-decoration:none}
-header small{font-weight:500;color:#dfd9cb;font-size:.8em;letter-spacing:-.03em}
-footer time{font-variant-numeric:tabular-nums;color:#ffe4bb}
-video::cue{color:#fffdf6;background-color:#020b14bf}
-@media(max-width:770px){header small{display:none}footer{gap:.6rem 1.15rem}footer span{width:100%}}
-video{width:100%;aspect-ratio:16/9;display:block;background:#03090e;box-shadow:0 18px 60px #03060a88,0 0 0 1px #ece9cd24;border-radius:6px;margin:1em 0}
-footer{font-size:clamp(12px,1.2vw,15px);color:#afc4cf}footer a{color:#9cf9c8}
-@media(max-width:500px){body{padding:14px}header{font-size:14px}h1{font-size:17px}.go{padding:.72em .97em}b{width:1.6em;height:1.6em}header a{gap:.53em}footer span{line-height:1.8;word-break:keep-all}footer{justify-content:flex-start;gap:14px}footer>span{width:100%}}
-@media(max-width:425px){footer span i{display:none}}
-@media(max-height:535px) and (orientation:landscape){
- body{padding:5px 10px}
- main{width:min(100%,calc((100svh - 81px)*16/9));min-width:0}
- header,footer{gap:8px;flex-wrap:nowrap}
- header,header .go{font-size:13px}
- .go{padding:.5em 1em}
- header small,footer span i{display:none}
- header b{width:1.65em;height:1.65em}
- h1{font-size:17px}
- video{margin:8px 0}
- footer{font-size:11px;justify-content:space-between}
- footer>span{width:auto}
- footer a{white-space:nowrap}
+html{color-scheme:dark}
+body{margin:0;color:#fff9ec;background:radial-gradient(ellipse at 93% 27%,#673f3759,transparent 59%),radial-gradient(ellipse at 15% 85%,#19345269,transparent 63%),#07111f;font:16px/1.5 system-ui,'Malgun Gothic',sans-serif;min-height:100svh;display:grid;place-items:center;padding:clamp(13px,2.8svh,34px) clamp(18px,3.5vw,72px)}
+main{width:min(100%,1536px,calc((100svh - 238px)*16/9));min-width:min(100%,580px)}
+header,footer,a,.brand{display:flex;align-items:center;gap:.78em}
+header,footer{justify-content:space-between;flex-wrap:wrap}
+a{color:inherit;text-decoration:none}
+a:focus-visible{outline:3px solid #9affd1;outline-offset:5px}
+a:hover{color:#fff}
+h1{margin:0;font:700 clamp(18px,1.85vw,26px)/1.22 Rail,sans-serif;letter-spacing:-.035em}
+b{display:grid;place-content:center;border-radius:50%;background:#95ecc3;color:#112a33;width:1.68em;height:1.68em;font:bold 1.28em/1 Arial;box-shadow:0 0 20px #61c5a32b}
+.go{background:#a8f1cd;color:#0a2727;padding:.72em 1.25em;border-radius:2em;font:700 .94em/1.2 Rail,sans-serif;transition:background .24s}
+.go:hover{background:#ddffeb;color:#0b2423}
+.go span{font:700 1.1em/1 system-ui}
+header small{color:#f1d4ac;font-size:.87em;letter-spacing:-.015em;border-left:1px solid #eeeee63d;margin-left:.32em;padding-left:1.18em}
+video{width:100%;aspect-ratio:16/9;display:block;background:#03090e;box-shadow:0 22px 65px #01040d61,0 0 0 1px #ecd9ad35;border-radius:8px;margin:1.14em 0 .84em}
+video::cue{color:#fffaf0;background-color:#020b14c9}
+nav{display:flex;position:relative;justify-content:space-between;align-items:center;gap:clamp(6px,2vw,40px)}
+nav:before{content:"";position:absolute;left:8px;right:8px;top:11px;height:1px;background:linear-gradient(90deg,#93e8bd94,#c6dce549,#fce5b889);pointer-events:none}
+nav a{position:relative;justify-content:center;gap:.78em;padding:1.44em 0 .55em;color:#c7d5e1;font:700 clamp(13px,1.22vw,17px)/1.15 Rail,sans-serif;white-space:nowrap}
+nav a:before{content:"";height:7px;width:7px;border-radius:50%;position:absolute;left:50%;top:6px;background:#0b1b2a;border:2px solid #7897a4;box-shadow:0 0 0 4px #0b1724;transition:box-shadow .25s}
+nav a:first-child:before{left:4px}
+nav a:last-child:before{left:auto;right:4px}
+nav [aria-current]{color:#fff9ed}
+nav a:focus-visible:before,nav a:hover:before,nav [aria-current]:before{border-color:#ffda93;background:#fff1c5;box-shadow:0 0 0 4px #383129,0 0 16px #ffd694ad}
+time{font:500 .84em/1 system-ui;font-variant-numeric:tabular-nums;color:#91a8bb}
+nav [aria-current] time{color:#f9d394}
+footer{margin-top:.8em;border-top:1px solid #acc4d02b;padding-top:.93em;gap:1.5em;font-size:clamp(12px,1vw,14px);color:#b4c6d7}
+footer>span{margin-right:auto}footer a{color:#a8eccb}footer time{font-size:1em;color:#d8e5ec}footer i{font-style:normal}
+@media(max-width:695px){
+  main{width:100%;min-width:0}body{display:flex;padding:16px;align-items:center}header{font-size:14px;gap:.4em}header small{display:none}
+  nav a{flex-direction:column;font-size:14px;gap:.48em;padding-top:1.68em;min-width:2.9em}nav a:before{left:calc(50% - 5.5px)}nav a:first-child:before,nav a:last-child:before{left:calc(50% - 5.5px)}
+  nav:before{left:7%;right:7%}nav{gap:5px}footer{gap:.6rem 1.3rem}footer>span{width:100%}
+  footer i{display:none}.go{padding:.72em .96em}
 }
-@media(max-height:340px) and (orientation:landscape){
- main{width:min(100%,calc((100svh - 70px)*16/9))}
- footer span{display:none}
- video{margin:5px 0}
+@media(max-width:396px){
+  body{padding:12px}h1{font-size:16px}header a{gap:.5em}nav a{font-size:13px}.go{font-size:12px}
 }
+@media(max-height:570px) and (orientation:landscape){
+  body{display:grid;padding:6px 12px}main{width:min(100%,calc((100svh - 122px)*16/9));min-width:0}
+  header,footer{gap:7px;flex-wrap:nowrap}header,header .go{font-size:12px}
+  .go{padding:.48em .87em}header small,footer span i{display:none}h1{font-size:16px}
+  header b{width:1.54em;height:1.54em}video{margin:7px 0 1px}
+  nav{gap:6px}nav a{font-size:12px;padding:1.55em 0 .3em;gap:.5em;flex-direction:row}nav a:before{height:5px;width:5px;top:7px}
+  footer{font-size:11px;margin-top:.4em;padding-top:.4em;gap:1em}footer>span{width:auto}footer a{white-space:nowrap}
+}
+@media(max-height:380px) and (orientation:landscape){
+  nav time,footer span{display:none}main{width:min(100%,calc((100svh - 108px)*16/9))}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <main>
 <header>
-<a href="./"><b>2</b><h1>서울 2호선</h1><small>운전 시뮬레이터</small></a>
+<a class="brand" href="./"><b aria-hidden="true">2</b><h1>서울 2호선</h1><small>겨울 저녁, 서울을 달리다</small></a>
 <a class="go" href="./">무료로 운전하기 <span aria-hidden="true">→</span></a>
 </header>
-<video controls playsinline preload="metadata" poster="media/poster.jpg?v=winter75" aria-label="서울 2호선 게임 플레이 영상">
-  <source src="media/trailer.mp4?v=winter75" type="video/mp4">
-  <track src="media/trailer.ko.vtt?v=winter75" label="한국어" kind="captions" srclang="ko">
-  <a href="media/trailer.mp4?v=winter75">MP4로 보기</a>
+<video controls playsinline preload="metadata" poster="media/poster.jpg?v=firstsnow" aria-label="서울 2호선 게임 플레이 영상">
+  <source src="media/trailer.mp4?v=firstsnow" type="video/mp4">
+  <track src="media/trailer.ko.vtt?v=firstsnow" label="한국어" kind="captions" srclang="ko">
+  <a href="media/trailer.mp4?v=firstsnow">MP4로 보기</a>
 </video>
-<footer><span><time datetime="PT1M15S">01:15</time><i style="font-style:normal">　·　1080p 60fps</i>　·　PC판 게임 화면 · AI 합성 안내방송</span><a href="media/trailer.mp4?v=winter75" download="Seoul-Line-2-Winter.mp4">영상 저장 ↓</a><a href="https://github.com/freeboxwork/seoul-line-2">GitHub ↗</a></footer>
+<nav aria-label="영상 장면 선택">
+<a href="#t=0" aria-current="time"><time datetime="PT0S">00:00</time>잠실철교</a>
+<a href="#t=21"><time datetime="PT21S">00:21</time>잠실나루</a>
+<a href="#t=35"><time datetime="PT35S">00:35</time>터널 진입</a>
+<a href="#t=47"><time datetime="PT47S">00:47</time>잠실 도착</a>
+<a href="#t=63"><time datetime="PT63S">01:03</time>한강 노을</a>
+</nav>
+<footer><span><time datetime="PT1M15S">01:15</time><i>　·　1080p 60fps</i>　·　PC판 게임 화면 · AI 합성 안내방송</span><a href="media/trailer.mp4?v=firstsnow" download="Seoul-Line-2-Winter.mp4">영상 저장 ↓</a><a href="https://github.com/freeboxwork/seoul-line-2">GitHub ↗</a></footer>
 </main>
+<script>(() => {
+  const video = document.querySelector("video");
+  const marks = [...document.querySelectorAll("nav a")];
+  const at = mark => Number(mark.hash.slice(3));
+  function highlight() {
+    const active = marks.filter(m => at(m) <= video.currentTime).pop();
+    for (const mark of marks) {
+      if (mark === active) mark.setAttribute("aria-current", "time");
+      else mark.removeAttribute("aria-current");
+    }
+  }
+  function seekHash() {
+    const chosen = marks.find(m => m.hash === location.hash);
+    if (chosen) video.currentTime = at(chosen);
+    highlight();
+  }
+  for (const mark of marks) mark.addEventListener("click", event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    video.currentTime = at(mark);
+    video.play().catch(() => video.focus());
+    highlight();
+    if (location.protocol !== "file:") history.replaceState(null, "", mark.hash);
+  });
+  video.addEventListener("timeupdate", highlight);
+  window.addEventListener("hashchange", seekHash);
+  if (video.readyState >= 1) seekHash();
+  else video.addEventListener("loadedmetadata", seekHash, {once:true});
+})();</script>
 </body>
 </html>

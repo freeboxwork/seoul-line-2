@@ -75,7 +75,7 @@ try{
  assert.ok(!urls.has('trailer.mp4'));
  assert.deepEqual(errors,[]);
  console.log('Real drive, route map, interval jump, door, two tracks, on-demand PA, no external requests OK');
- await p.goto(new URL('trailer.html?v=winter75',site).href);
+ await p.goto(new URL('trailer.html?v=firstsnow',site).href);
  await p.waitForSelector('video');
  const result=await p.evaluate(async()=>{
    const v=document.querySelector('video');v.muted=true;v.textTracks[0].mode='showing';
@@ -104,13 +104,30 @@ try{
  assert.deepEqual(timing[0],['이번 역은 잠실, 잠실역입니다.','내리실 문은 오른쪽입니다.',
     '8호선으로 갈아타실 고객께서는','이번 역에서 내리시기 바랍니다.','출입문 닫습니다.','','']);
  assert.equal(timing[1],'ko');
- assert.ok(timing[2].endsWith('media/trailer.mp4?v=winter75'));
- assert.equal(timing[3],'?v=winter75');
+ assert.ok(timing[2].endsWith('media/trailer.mp4?v=firstsnow'));
+ assert.equal(timing[3],'?v=firstsnow');
+ // Chapter links let visitors jump directly to the actual tunnel run-in.
+ assert.equal(await p.locator('nav a').count(),5);
+ for(const t of [35,47,63,21,0]){
+    await click('nav a[href="#t='+t+'"]');
+    await p.waitForFunction(start=>{
+       const v=document.querySelector('video');
+       return !v.paused && !v.seeking && v.currentTime>=start && v.currentTime<start+3
+         && document.querySelector('nav [aria-current="time"]')?.hash==='#t='+start;
+    },t);
+    assert.ok(p.url().endsWith('#t='+t))
+ }
+ await p.goto(new URL('trailer.html?v=firstsnow#t=35',site).href);
+ await p.waitForFunction(()=>{
+   const v=document.querySelector('video');
+   return !v.seeking && v.currentTime>=35 && v.currentTime<38;
+ });
+ assert.equal(await p.locator('nav [aria-current="time"]').getAttribute('href'),'#t=35');
  assert.equal(await p.locator('a.go').getAttribute('href'),'./');
  assert.equal(await p.locator('a[download]').evaluate(a=>a.href),timing[2]);
  assert.ok(urls.has('trailer.ko.vtt')&&urls.has('trailer.mp4'));
  await p.setViewportSize({width:360,height:740});
  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  assert.deepEqual(errors,[]);
- console.log('Trailer playback, seek, metadata, captions, mobile width OK',result.join(', '))
+ console.log('Trailer playback, five chapters, seek, metadata, captions, mobile width OK',result.join(', '))
 }finally{await browser.close()}

@@ -3,6 +3,8 @@ import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
 import {mkdirSync} from 'node:fs';
 import {join} from 'node:path';
+import {createHash} from 'node:crypto';
+import speech from '../assets/drive/speech/announcements.json' with {type:'json'};
 const site=new URL(process.argv[2]||'http://127.0.0.1:4176/');
 const channel=process.env.CHANNEL||'chrome';
 const browser=await chromium.launch({channel,headless:true,args:['--enable-gpu']});
@@ -10,7 +12,7 @@ const out=process.env.CAPTURE_SITE;
 if(out)mkdirSync(out,{recursive:true});
 try{
  const p=await browser.newPage({viewport:{width:1920,height:1080}});
- const errors=[],urls=new Set();
+ const errors=[],urls=new Set(),pa=new Map();
  p.setDefaultTimeout(90000);
  const click=s=>p.locator(s).click();
  const shot=async name=>{
@@ -24,7 +26,9 @@ try{
  p.on('response',r=>{
     if(!r.url().startsWith('http'))return;
     const url=new URL(r.url());
-    urls.add(url.pathname.split('/').at(-1));
+    const file=url.pathname.split('/').at(-1);
+    urls.add(file);
+    if(file.startsWith('pa')&&file.endsWith('.mp3'))pa.set(file.slice(2,-4),r);
     if(!url.href.startsWith(site.href)||r.status()>=400)errors.push(r.status()+' '+url.href)
  });
  await p.goto(site.href,{waitUntil:'domcontentloaded'});
@@ -36,7 +40,12 @@ try{
  console.log(channel,'ready',urls.size,'requests before first input');
  await click('#endLesson');
  await click('#quick [data-do=menu]');await click('[data-tab=mixer]');
+ assert.match(await p.locator('label[for=speak]').innerText(),/Fish Audio · AI 합성 음성/);
  await shot('Line2-Audio');
+ await click('[data-tab=about]');
+ assert.match(await p.locator('#about').innerText(),/Fish Audio 강희선 지하철 안내방송 모델 \(AI 합성\)/);
+ await p.locator('#about p').filter({hasText:'Fish Audio'}).scrollIntoViewIfNeeded();
+ await shot('Line2-Credits');
  await click('#resume');await click('#auto');
  await p.waitForSelector('#nowPlaying.on');
  await p.waitForFunction(()=>Number(document.getElementById('speed').textContent)>=3);
@@ -72,6 +81,11 @@ try{
    assert.ok(urls.has(path),path+' missing · '+JSON.stringify(errors))
  }
  assert.equal([...urls].filter(f=>f.startsWith('song')&&f.endsWith('.mp3')).length,2);
+ for(const [id,response] of pa){
+   const hash=speech.clips[id].sha256;
+   assert.equal(new URL(response.url()).searchParams.get('v'),hash.slice(0,12),id);
+   assert.equal(createHash('sha256').update(await response.body()).digest('hex'),hash,id);
+ }
  assert.ok(!urls.has('trailer.mp4'));
  assert.deepEqual(errors,[]);
  console.log('Real drive, route map, interval jump, door, two tracks, on-demand PA, no external requests OK');

@@ -7,7 +7,10 @@ export async function loadAssets(progress){
  let done=0;
  for(const file of files){
     const dot=file.lastIndexOf('.'),name=file.slice(0,dot),ext=file.slice(dot+1);
-    const url=new URL('drive/data/'+file,document.baseURI).href;
+    const asset=new URL('drive/data/'+file,document.baseURI);
+    // A new recording must not play from an older, same-named browser cache.
+    if(__PA_REVISIONS__[file])asset.searchParams.set('v',__PA_REVISIONS__[file]);
+    const url=asset.href;
     const response=async()=>{
        const res=await fetch(url);
        if(!res.ok)throw Error(file+' · HTTP '+res.status);

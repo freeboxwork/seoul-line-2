@@ -1,545 +1,548 @@
 {
-  "model": "Supertonic 3",
-  "voice": "F3",
+  "engine": "Fish Audio",
+  "voice": "ea3a7261951c41938acc73b085f86114",
+  "model": "s3-pro-free",
   "aiGenerated": true,
+  "sampleRate": 24000,
+  "bitrate": 48000,
   "clips": {
     "201": {
       "station": "시청",
       "side": "왼쪽",
       "speech": "이번 역은, 시청, 시청역입니다. 내리실 문은, 왼쪽입니다.",
       "transfer": "일 호선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 6.4590000000000005,
-      "cut": 5.192,
-      "seconds": 10.5587,
-      "sha256": "b37c589ca1e381cebd63cd3f745f3b2d8e6f1c33de4d1b7807ce328dce8fe27e"
+      "cut": 6.429,
+      "seconds": 11.583,
+      "bytes": 70076,
+      "sha256": "e3312cbe7da9993a2d0a96ec109f881e889225ef0d32957b2eb60180a1e0a985"
     },
     "202": {
       "station": "을지로입구",
       "side": "오른쪽",
       "speech": "이번 역은, 을지로입구, 을지로입구역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "",
-      "budget": 7.4270000000000005,
       "cut": null,
-      "seconds": 6.2364,
-      "sha256": "ace05553474bbe06c835daab6393fb6a47aa3196f20df5fa5ea9670fa46329bd"
+      "seconds": 7.397,
+      "bytes": 45020,
+      "sha256": "d3f2c44ed5cc4a3514995cdc309e62050a1a784917627a304a3598a96b56383d"
     },
     "203": {
       "station": "을지로3가",
       "side": "오른쪽",
       "speech": "이번 역은, 을지로삼가, 을지로삼가역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "삼 호선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 7.696000000000001,
-      "cut": 6.574,
-      "seconds": 12.0222,
-      "sha256": "360d008c916fe7370fc7aa2946ffc79db5dd748734768d3716e93c08d70c180c"
+      "cut": 7.666,
+      "seconds": 12.886,
+      "bytes": 77852,
+      "sha256": "1c3e88ef1e2e360e62dbe43125f8b7409c1cea807844812c4a025b78e3ff2f78"
     },
     "204": {
       "station": "을지로4가",
       "side": "오른쪽",
       "speech": "이번 역은, 을지로사가, 을지로사가역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "오 호선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 7.367,
-      "cut": 6.473,
-      "seconds": 11.9519,
-      "sha256": "e22928707e061ef7b60f27e1572cec87157f2d514d4b4844d812543c98a61f4a"
+      "cut": 7.337,
+      "seconds": 12.46,
+      "bytes": 75404,
+      "sha256": "88342a42605bdf73ffb23f76fd36a4a16383b2ece56294693a1e8986cd06ffcb"
     },
     "205": {
       "station": "동대문역사문화공원",
       "side": "오른쪽",
       "speech": "이번 역은, 동대문역사문화공원, 동대문역사문화공원역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "사 호선과 오 호선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 8.902,
-      "cut": 7.822,
-      "seconds": 14.3677,
-      "sha256": "5868cea020c372c01ad04858049518c70341ff661ebd920cf62688fbc2e40d03"
+      "cut": 8.872,
+      "seconds": 15.034,
+      "bytes": 90812,
+      "sha256": "46305a72e939e36387668c933b1405e2a3106359a363c5591f583d106232c91a"
     },
     "206": {
       "station": "신당",
       "side": "오른쪽",
       "speech": "이번 역은, 신당, 신당역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "육 호선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 6.507000000000001,
-      "cut": 5.508,
-      "seconds": 10.8797,
-      "sha256": "4f80adf797118ee47a8d48b60feb7fb20192794339c95ded80bd969f14f2985c"
+      "cut": 6.477,
+      "seconds": 11.693,
+      "bytes": 70796,
+      "sha256": "5ca1636593f2ec70c5106cce81356998554a22cd318da2e54564f45b8e8554aa"
     },
     "207": {
       "station": "상왕십리",
       "side": "오른쪽",
       "speech": "이번 역은, 상왕십리, 상왕십리역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "",
-      "budget": 7.454000000000001,
       "cut": null,
-      "seconds": 5.8246,
-      "sha256": "d94acaac0d022ee9514ab6e45cf3caa5e2d2bca39a519328f20231f82549eb8c"
+      "seconds": 7.424,
+      "bytes": 45164,
+      "sha256": "d32de2e7beccb90f4ca20477044889380ba6dc3be89b4ecde5297f4bb842fb62"
     },
     "208": {
       "station": "왕십리",
       "side": "오른쪽",
       "speech": "이번 역은, 왕십리, 왕십리역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "오 호선, 경의 중앙선과 수인 분당선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 6.9110000000000005,
-      "cut": 5.821,
-      "seconds": 12.9936,
-      "sha256": "26d6cec10fefed6b16f0f0e6715c3a91857d0fa0a8547afcc6114d1f0165a0d2"
+      "cut": 6.881,
+      "seconds": 15.139,
+      "bytes": 91388,
+      "sha256": "31b18d41c698381c6d775c97dccfacc883d1d9444891d5a6556e4ab58fb174bf"
     },
     "209": {
       "station": "한양대",
       "side": "오른쪽",
       "speech": "이번 역은, 한양대, 한양대역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "",
-      "budget": 6.804,
       "cut": null,
-      "seconds": 5.4767,
-      "sha256": "ff1233f53419217e3ae5173d4bf962c80ab5283e78583b36d540efc20d3f277c"
+      "seconds": 6.774,
+      "bytes": 41276,
+      "sha256": "75ff1e473a7a715ed5f6f1e7c631b7d1f5fcc3f9aba72cb19450dc2091eed33a"
     },
     "210": {
       "station": "뚝섬",
       "side": "오른쪽",
       "speech": "이번 역은, 뚝섬, 뚝섬역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "",
-      "budget": 6.333,
       "cut": null,
-      "seconds": 5.4271,
-      "sha256": "ef1793409bf21c358a9176245635f9ba5552738f58e3ff3b82926cca8f68f119"
+      "seconds": 6.303,
+      "bytes": 38396,
+      "sha256": "a9bdd08876977fb0daed959d4e5240c16833cd04673dc669040a680b1a7b37d3"
     },
     "211": {
       "station": "성수",
       "side": "오른쪽",
       "speech": "이번 역은, 성수, 성수역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "성수 지선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 6.473,
-      "cut": 5.123,
-      "seconds": 10.648,
-      "sha256": "2096a3c59d59347320a820ff845a605b2a4212b0acd3bb2ae7cdb3faa626a035"
+      "cut": 6.443,
+      "seconds": 11.956,
+      "bytes": 72380,
+      "sha256": "0bb9ea11ff0a37413c2ea542d7eae89fefea73cab4fcfecf548097958a0fb5f9"
     },
     "212": {
       "station": "건대입구",
       "side": "오른쪽",
       "speech": "이번 역은, 건대입구, 건대입구역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "칠 호선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 7.1000000000000005,
-      "cut": 6.069,
-      "seconds": 11.403,
-      "sha256": "3d71280d8b51e788dcca99ff6a20373f370b4663f39fd7ca19f8d53639023773"
+      "cut": 7.07,
+      "seconds": 12.269,
+      "bytes": 74252,
+      "sha256": "3da91396d99d7e601763a64d6cd6ef7a941cf4b0248d0699359357080d3e9519"
     },
     "213": {
       "station": "구의",
       "side": "오른쪽",
       "speech": "이번 역은, 구의, 구의역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "",
-      "budget": 6.381,
       "cut": null,
-      "seconds": 5.2367,
-      "sha256": "7a0fd5b8130ad317b980470c4246e9d9f22fc1f74de0735815e94eec04650936"
+      "seconds": 6.351,
+      "bytes": 38684,
+      "sha256": "20103d0dbb94d9714772c98d356bd8aaa94820968e83063232fe7563cec5671f"
     },
     "214": {
       "station": "강변",
       "side": "오른쪽",
       "speech": "이번 역은, 강변, 강변역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "",
-      "budget": 6.2860000000000005,
       "cut": null,
-      "seconds": 5.2365,
-      "sha256": "9d69518831c3a38bcc3cf407552c69f79aa94350ea8826aff41a8b5647f3829c"
+      "seconds": 6.256,
+      "bytes": 38108,
+      "sha256": "6f4e36350ae73267acaf63b0a9123880f5988f1693131209e9ffd4db11ac00eb"
     },
     "215": {
       "station": "잠실나루",
       "side": "오른쪽",
       "speech": "이번 역은, 잠실나루, 잠실나루역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "",
-      "budget": 7.0200000000000005,
       "cut": null,
-      "seconds": 6.1502,
-      "sha256": "2bdbf0a602522d896297622d5558b50e08dc59fee0b4f1bcd8a3c114d2bbdb0b"
+      "seconds": 6.99,
+      "bytes": 42572,
+      "sha256": "b018a8175d22d3ccf9fe5eeee71bf8311791e74283f7c748ba8f03f53f48128b"
     },
     "216": {
       "station": "잠실",
       "side": "오른쪽",
       "speech": "이번 역은, 잠실, 잠실역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "팔 호선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 6.574,
-      "cut": 5.648,
-      "seconds": 11.0031,
-      "sha256": "5a1beca431c87625318ef2d326cf3c7bf9cb24a0d437738cdbe98a48268afc58"
+      "cut": 6.544,
+      "seconds": 11.72,
+      "bytes": 70940,
+      "sha256": "476358351b22361c0f19774aac0328c5e7900df07ca406580842d893c557db26"
     },
     "217": {
       "station": "잠실새내",
       "side": "오른쪽",
       "speech": "이번 역은, 잠실새내, 잠실새내역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "",
-      "budget": 7.156000000000001,
       "cut": null,
-      "seconds": 6.16,
-      "sha256": "0b4b0cacd167599d3ae9ba916c6098f1660fbc29bc029d28f280886235bd22d4"
+      "seconds": 7.126,
+      "bytes": 43292,
+      "sha256": "4110fe14fc62588f3ff5643e3ed2ab53b12a6662d6d6204ea10b412a28d6ac9d"
     },
     "218": {
       "station": "종합운동장",
       "side": "오른쪽",
       "speech": "이번 역은, 종합운동장, 종합운동장역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "구 호선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 7.651000000000001,
-      "cut": 6.41,
-      "seconds": 11.7329,
-      "sha256": "7b8591b8243eed936d6dc8f6d5287b645068f0a5f8d61be82e84aa5773bf22ff"
+      "cut": 7.621,
+      "seconds": 12.915,
+      "bytes": 78140,
+      "sha256": "9696ba03169f649bc560845babe2dab7e735f40f17467243aa0eabc62ea9bc5e"
     },
     "219": {
       "station": "삼성",
       "side": "왼쪽",
       "speech": "이번 역은, 삼성, 삼성역입니다. 내리실 문은, 왼쪽입니다.",
       "transfer": "",
-      "budget": 6.184,
       "cut": null,
-      "seconds": 5.1813,
-      "sha256": "d4242e999f27960a2aabe2c2154f9a0e768efbd3f3472efe5208ecbe316affcc"
+      "seconds": 6.154,
+      "bytes": 37532,
+      "sha256": "2b814113e4c7c23f32de638f54b14679dad9f852b7e543b4eec136bb954147d3"
     },
     "220": {
       "station": "선릉",
       "side": "오른쪽",
       "speech": "이번 역은, 선릉, 선릉역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "수인 분당선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 6.606,
-      "cut": 5.44,
-      "seconds": 11.45,
-      "sha256": "c24e6d26bed597f1b0c56658520f9e0a98859909dbb65590f8ae008c2e033dec"
+      "cut": 6.576,
+      "seconds": 12.228,
+      "bytes": 73964,
+      "sha256": "9b1d50032239014c642f7833c175b1af6ca33a022a109ff6772381a0a3452025"
     },
     "221": {
       "station": "역삼",
       "side": "오른쪽",
       "speech": "이번 역은, 역삼, 역삼역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "",
-      "budget": 6.338,
       "cut": null,
-      "seconds": 5.4545,
-      "sha256": "fee8a43358766730b9ebc948d7bdc6d2d2e2c37300bb05f3c4e036c10b8c8a10"
+      "seconds": 6.308,
+      "bytes": 38396,
+      "sha256": "6d523cb8155f102c83219ad098f55576cb01e1ae3352df74b612ba4d0d19940b"
     },
     "222": {
       "station": "강남",
       "side": "오른쪽",
       "speech": "이번 역은, 강남, 강남역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "신분당선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 6.409,
-      "cut": 5.605,
-      "seconds": 11.1468,
-      "sha256": "e01b7d8cd7ba54dce79e075f0cd48b4505491a5e31c608e3a49671da1c452a28"
+      "cut": 6.379,
+      "seconds": 11.829,
+      "bytes": 71516,
+      "sha256": "8c51b40a69c8ca6e1445d39ad603af5998ca51f345f4f3a784f384e6af0147c5"
     },
     "223": {
       "station": "교대",
       "side": "오른쪽",
       "speech": "이번 역은, 교대, 교대역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "삼 호선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 6.477,
-      "cut": 5.153,
-      "seconds": 10.538,
-      "sha256": "a1b381b162735ebe7818923356c5e1d45ba7ca65e2f3a3584249c42e808926ce"
+      "cut": 6.447,
+      "seconds": 11.667,
+      "bytes": 70652,
+      "sha256": "df52b0de29cf191fe5102c60665b00eb2ca55f946c184b9a4be15280c5f6b348"
     },
     "224": {
       "station": "서초",
       "side": "오른쪽",
       "speech": "이번 역은, 서초, 서초역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "",
-      "budget": 5.931,
       "cut": null,
-      "seconds": 5.1895,
-      "sha256": "eeaa91dc30f3d55883db476598457d919c388e4c6b4b0207beab55aeadb4f39e"
+      "seconds": 5.901,
+      "bytes": 35948,
+      "sha256": "54078c03969672615d3799f136161ceaf8d4752ccafe8a1d2f4bebadc2b0756e"
     },
     "225": {
       "station": "방배",
       "side": "오른쪽",
       "speech": "이번 역은, 방배, 방배역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "",
-      "budget": 6.227,
       "cut": null,
-      "seconds": 5.044,
-      "sha256": "2e7122abf771600394d30e8995ec91d6da99a907999aab2e0416ac6a29b22423"
+      "seconds": 6.197,
+      "bytes": 37820,
+      "sha256": "24560c14bd602a34e59ef3963ddc452d640914a45759054a546d209008ef1644"
     },
     "226": {
       "station": "사당",
       "side": "오른쪽",
       "speech": "이번 역은, 사당, 사당역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "사 호선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 6.393000000000001,
-      "cut": 5.452,
-      "seconds": 10.754,
-      "sha256": "a8de0822c133d6816a1298ea4add1402f8d348e6a331dc4ea0894b3225256915"
+      "cut": 6.363,
+      "seconds": 11.539,
+      "bytes": 69788,
+      "sha256": "d8479fb79de9c06dc098bdd85f47a04965097610589639425cc9c7595716b6f4"
     },
     "227": {
       "station": "낙성대",
       "side": "오른쪽",
       "speech": "이번 역은, 낙성대, 낙성대역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "",
-      "budget": 6.7090000000000005,
       "cut": null,
-      "seconds": 5.7789,
-      "sha256": "17df418c1d5f76563aed81a12c6a87ccd4f469d4602c262745c4f394bc3d5df4"
+      "seconds": 6.679,
+      "bytes": 40700,
+      "sha256": "118e3503f6c6f13add3c1a98f3a9d2f7409e4a99c1fcad7bf61887cf1a3aa766"
     },
     "228": {
       "station": "서울대입구",
       "side": "왼쪽",
       "speech": "이번 역은, 서울대입구, 서울대입구역입니다. 내리실 문은, 왼쪽입니다.",
       "transfer": "",
-      "budget": 7.519,
       "cut": null,
-      "seconds": 5.9318,
-      "sha256": "81e99f454fdf2ef876eb2fe7e0970fd3c9110651ae34e8c657987a1f24e212f8"
+      "seconds": 7.489,
+      "bytes": 45596,
+      "sha256": "90c4f78ed45c8a99de58e7a68c22cf2c96d297f2f67caf9ca4730ffafefb77d5"
     },
     "229": {
       "station": "봉천",
       "side": "왼쪽",
       "speech": "이번 역은, 봉천, 봉천역입니다. 내리실 문은, 왼쪽입니다.",
       "transfer": "",
-      "budget": 6.239,
       "cut": null,
-      "seconds": 5.2528,
-      "sha256": "8a4be600d1f930a76a511f939d3148273dd575cc5b9335c5777e941ae5dbc37d"
+      "seconds": 6.209,
+      "bytes": 37820,
+      "sha256": "4b1540a907824befa014329a9368673eb47c344df8abc94857ebb4455acd1ef9"
     },
     "230": {
       "station": "신림",
       "side": "왼쪽",
       "speech": "이번 역은, 신림, 신림역입니다. 내리실 문은, 왼쪽입니다.",
       "transfer": "신림선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 6.455,
-      "cut": 5.309,
-      "seconds": 10.7909,
-      "sha256": "89df3fd833ed0a719f0bc172fb71c306b280a4c0bb4cde4a9dfd3a25b8beda7d"
+      "cut": 6.425,
+      "seconds": 11.619,
+      "bytes": 70364,
+      "sha256": "c9fad6f338a2bb3ee91b63ffda7304d36af3c2ee34a085400be8ee3ed68d6301"
     },
     "231": {
       "station": "신대방",
       "side": "오른쪽",
       "speech": "이번 역은, 신대방, 신대방역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "",
-      "budget": 6.4350000000000005,
       "cut": null,
-      "seconds": 5.4643,
-      "sha256": "a893400b63237305b01331dccd00ae4fffe6589072787a5caa3bf9a08f0e486c"
+      "seconds": 6.405,
+      "bytes": 38972,
+      "sha256": "b325ed5a0dc2460443ab836eb7a3a3d4fdf958b68beb12d5d37e45b79e100d0a"
     },
     "232": {
       "station": "구로디지털단지",
       "side": "오른쪽",
       "speech": "이번 역은, 구로디지털단지, 구로디지털단지역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "",
-      "budget": 8.149,
       "cut": null,
-      "seconds": 6.8512,
-      "sha256": "e81dbc88d9b136b8bb80d8b903b1a6c1b1c090989bb0fdefb27deeb60f0d2472"
+      "seconds": 8.119,
+      "bytes": 49340,
+      "sha256": "589fecf4f98d516f7acfdc0ecbf42442a9ba910485cf4b148188c1ed73bb3d7c"
     },
     "233": {
       "station": "대림",
       "side": "오른쪽",
       "speech": "이번 역은, 대림, 대림역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "칠 호선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 6.367,
-      "cut": 5.382,
-      "seconds": 10.6413,
-      "sha256": "77d4eefa961bc8d136f57b57ee20075bfea807932e58b6b2e6160ae002fd77f0"
+      "cut": 6.337,
+      "seconds": 11.536,
+      "bytes": 69788,
+      "sha256": "0168690e5c0f8881c974ecd3d0385e0afa09231937c1d0860e71b31cce811e65"
     },
     "234": {
       "station": "신도림",
       "side": "왼쪽",
       "speech": "이번 역은, 신도림, 신도림역입니다. 내리실 문은, 왼쪽입니다.",
       "transfer": "일 호선과 신정 지선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 6.640000000000001,
-      "cut": 5.898,
-      "seconds": 12.2915,
-      "sha256": "180315ef6e50feefad5251dcb567e213bf9e439455db6e7ea47d2c79e818979b"
+      "cut": 6.61,
+      "seconds": 12.814,
+      "bytes": 77420,
+      "sha256": "73298696ffc6a3b607ef0c04ab03cb06faebc65a8dba6334194e7a968aa2da0a"
     },
     "235": {
       "station": "문래",
       "side": "오른쪽",
       "speech": "이번 역은, 문래, 문래역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "",
-      "budget": 6.172000000000001,
       "cut": null,
-      "seconds": 5.3165,
-      "sha256": "d32a74466611c9860a146d821cbe994dbf415b2a97a4bb893dea2330aebeee75"
+      "seconds": 6.142,
+      "bytes": 37388,
+      "sha256": "1473054d3ff5692f435d89da5b7a9a3040eed59430fbcf5ee13e0269ba7ca0f2"
     },
     "236": {
       "station": "영등포구청",
       "side": "오른쪽",
       "speech": "이번 역은, 영등포구청, 영등포구청역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "오 호선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 7.758,
-      "cut": 6.531,
-      "seconds": 11.742,
-      "sha256": "f6d32df522b89f8ddfcb726b2a181fafa013f9e348b06445f43f4723252478e6"
+      "cut": 7.728,
+      "seconds": 12.852,
+      "bytes": 77708,
+      "sha256": "5aa6ad09e75e0f929b5c1d61f073874b089e247832012db37e78ef8bda4f59a7"
     },
     "237": {
       "station": "당산",
       "side": "오른쪽",
       "speech": "이번 역은, 당산, 당산역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "구 호선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 6.655,
-      "cut": 5.607,
-      "seconds": 10.7147,
-      "sha256": "57230e419ce50cc4d524f63f643bd0fa75bffa45f85f04aa9e597cbf1cdc8158"
+      "cut": 6.625,
+      "seconds": 11.919,
+      "bytes": 72092,
+      "sha256": "458a18c6130a6c8c11f7df55e9f429e0a6e790674d8ba3970f82033a32be8cc8"
     },
     "238": {
       "station": "합정",
       "side": "오른쪽",
       "speech": "이번 역은, 합정, 합정역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "육 호선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 6.4910000000000005,
-      "cut": 5.441,
-      "seconds": 10.658,
-      "sha256": "b520a41ae5b15159fc477a371c8daeee7a51b8d2140ca30e14a1d51388e86d6a"
+      "cut": 6.461,
+      "seconds": 11.677,
+      "bytes": 70652,
+      "sha256": "ae9692b2c9f3d72e35c4b1932d3f942020cd7ef1d68acf9048f3a8de2535560e"
     },
     "239": {
       "station": "홍대입구",
       "side": "왼쪽",
       "speech": "이번 역은, 홍대입구, 홍대입구역입니다. 내리실 문은, 왼쪽입니다.",
       "transfer": "경의 중앙선과 공항 철도로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 7.3,
-      "cut": 5.722,
-      "seconds": 12.338,
-      "sha256": "76e23f368b79f856416205d1a8ea85c8f596fa045a4152194a331fc036ca51a9"
+      "cut": 7.27,
+      "seconds": 13.983,
+      "bytes": 84476,
+      "sha256": "a123a851dbe5626ee5b1c203e6d49250af56d94966286d8f7037eb0a1a30c678"
     },
     "240": {
       "station": "신촌",
       "side": "오른쪽",
       "speech": "이번 역은, 신촌, 신촌역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "",
-      "budget": 6.432,
       "cut": null,
-      "seconds": 5.2937,
-      "sha256": "21185adbd87577f951e6aa61f2e20d7212c2a5538bb53aa27482218dba4ed25c"
+      "seconds": 6.402,
+      "bytes": 38972,
+      "sha256": "ef23ee65b83f6299f4ea14c94a0f8656d5d7cb61a3872dd193d705f9c0e37e3c"
     },
     "241": {
       "station": "이대",
       "side": "왼쪽",
       "speech": "이번 역은, 이대, 이대역입니다. 내리실 문은, 왼쪽입니다.",
       "transfer": "",
-      "budget": 6.024,
       "cut": null,
-      "seconds": 4.8941,
-      "sha256": "30551d84aa773613f6bbd46ad64f9bcb0feb44ba88e2a07a014718b432d76401"
+      "seconds": 5.994,
+      "bytes": 36524,
+      "sha256": "7c3d83e50469270746cf0818ff960a412b5563a0ef467dba42904f289223ca38"
     },
     "242": {
       "station": "아현",
       "side": "오른쪽",
       "speech": "이번 역은, 아현, 아현역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "",
-      "budget": 6.175,
       "cut": null,
-      "seconds": 5.1798,
-      "sha256": "8eeffee321a8c75acb581971776739370ad88fd82bcf57027debab42ff8b95f8"
+      "seconds": 6.145,
+      "bytes": 37532,
+      "sha256": "8aeafe54739734428e6fe74c8c5b01a2c8f8928426c6a985a9ae9368c8d9f24a"
     },
     "243": {
       "station": "충정로",
       "side": "왼쪽",
       "speech": "이번 역은, 충정로, 충정로역입니다. 내리실 문은, 왼쪽입니다.",
       "transfer": "오 호선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 6.9270000000000005,
-      "cut": 5.64,
-      "seconds": 10.8391,
-      "sha256": "5e1a8a158fa4adc88603e68ac9dc5a371b13fb21321da44415808c5e065f4143"
+      "cut": 6.897,
+      "seconds": 12.021,
+      "bytes": 72668,
+      "sha256": "f78de36035d7166fe35e16ad0e3e8e4b3f6efcfd38d9c33b0e31bfcf5b945555"
     },
     "2111": {
       "station": "용답",
       "side": "오른쪽",
       "speech": "이번 역은, 용답, 용답역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "",
-      "budget": 6.266,
       "cut": null,
-      "seconds": 5.402,
-      "sha256": "add066eb593962cc3f1b75a59f3d77e62b807ca7bde32db439da57192c6d5229"
+      "seconds": 6.236,
+      "bytes": 37964,
+      "sha256": "dbd993b82313fc3403e01723cf98198dc0247b958cbc29ce23e1262d79997f89"
     },
     "2112": {
       "station": "신답",
       "side": "오른쪽",
       "speech": "이번 역은, 신답, 신답역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "",
-      "budget": 6.186,
       "cut": null,
-      "seconds": 5.2882,
-      "sha256": "facdba1e9523df57b9d17ab983d6c230be04e762adfa24318957b3fdab16141a"
+      "seconds": 6.156,
+      "bytes": 37532,
+      "sha256": "c911feaac4f68daba2afaa54db66386bcfc0b2300b06234e80b57d51cb8f5dd5"
     },
     "2113": {
       "station": "용두",
       "side": "오른쪽",
       "speech": "이번 역은, 용두, 용두역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "",
-      "budget": 6.328,
       "cut": null,
-      "seconds": 5.3035,
-      "sha256": "b1f90a0d1a1f6f6f3c2e61a7d33a437ce42cdbc76a10902cd68abdbea77e8869"
+      "seconds": 6.298,
+      "bytes": 38396,
+      "sha256": "6b11f131415c928e6db6f40e3203c7553ed2e0057e80e8ac14e4a82ca3676b5a"
     },
     "2114": {
       "station": "신설동",
       "side": "오른쪽",
       "speech": "이번 역은, 이 열차의 마지막 역인 신설동, 신설동역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "일 호선과 우이신설선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 8.674999999999999,
-      "cut": 7.831,
-      "seconds": 14.378,
-      "sha256": "cc6162bf7bdd2798f94b90806fed847602431724f7f6c17cb1f7bfb92f9c1396"
+      "cut": 8.645,
+      "seconds": 15.091,
+      "bytes": 91100,
+      "sha256": "4cd5cff53add677da323931ad0a4d4e95ef38e84ab3387cb8fb384024b07381e"
     },
     "2341": {
       "station": "도림천",
       "side": "오른쪽",
       "speech": "이번 역은, 도림천, 도림천역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "",
-      "budget": 6.613,
       "cut": null,
-      "seconds": 5.7233,
-      "sha256": "02ea6306fa676d12b92c123d5201bb029a304df756e80ad2a1cbc9f5672b9a22"
+      "seconds": 6.583,
+      "bytes": 40124,
+      "sha256": "cb02d51cb542825cb208bb99c3c5fb3b6de62fb53dcf9d104b711e0bc9bf34a2"
     },
     "2342": {
       "station": "양천구청",
       "side": "오른쪽",
       "speech": "이번 역은, 양천구청, 양천구청역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "",
-      "budget": 7.2410000000000005,
       "cut": null,
-      "seconds": 6.1187,
-      "sha256": "8aa94d8906495167774b2668ddc83e44e22740646905d6d4922df7e241e1d5ac"
+      "seconds": 7.211,
+      "bytes": 43868,
+      "sha256": "1dfaa9a698cd37708e08cd27f91257b21f12bf3e6a8e86212d0e98df17579770"
     },
     "2343": {
       "station": "신정네거리",
       "side": "오른쪽",
       "speech": "이번 역은, 신정네거리, 신정네거리역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "",
-      "budget": 7.1160000000000005,
       "cut": null,
-      "seconds": 6.2611,
-      "sha256": "973ef79508b292140ab8b0781ca6f10d34cac22966caf9a6f29c15d14823e261"
+      "seconds": 7.086,
+      "bytes": 43148,
+      "sha256": "76c275e98f483b6b036f80cd4563dbd7282369ed1589904a36f8d2cd9508b89b"
     },
     "2344": {
       "station": "까치산",
       "side": "오른쪽",
       "speech": "이번 역은, 이 열차의 마지막 역인 까치산, 까치산역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "오 호선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 8.527,
-      "cut": 7.725,
-      "seconds": 13.0367,
-      "sha256": "e09cba4f97a23efe6f75c5af9f5276bc0770fb7e9a4f4d0688c27193c9d2bebb"
+      "cut": 8.497,
+      "seconds": 13.621,
+      "bytes": 82316,
+      "sha256": "c933ad68a4a043f3279ff1cccbf6e1c0263fc51241d3cde84ee212c22b206136"
     },
     "211end": {
       "station": "성수",
       "side": "왼쪽",
       "speech": "이번 역은, 이 열차의 마지막 역인 성수, 성수역입니다. 내리실 문은, 왼쪽입니다.",
       "transfer": "순환선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 8.107999999999999,
-      "cut": 7.349,
-      "seconds": 12.506,
-      "sha256": "ab462dab83b29e6aa9a8fd78f95c9f9dc604b47ef8f069005e7f7ae781a90cfb"
+      "cut": 8.078,
+      "seconds": 13.443,
+      "bytes": 81308,
+      "sha256": "b7a08ee6979715a0c39418c09069b30a86d145a85d7408912249781a58889b18"
     },
     "234end": {
       "station": "신도림",
       "side": "왼쪽",
       "speech": "이번 역은, 이 열차의 마지막 역인 신도림, 신도림역입니다. 내리실 문은, 왼쪽입니다.",
       "transfer": "일 호선과 순환선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 8.517999999999999,
-      "cut": 7.653,
-      "seconds": 14.0431,
-      "sha256": "c56073e3f925f0750af198224e2cd82a6b07884c16bbeec2f50928df4ca6b792"
+      "cut": 8.488,
+      "seconds": 14.459,
+      "bytes": 87356,
+      "sha256": "39be40f80388b10bee0bca8e91f0878f997b8df57902a24ae823f87325b1bf7f"
     },
     "close": {
       "speech": "출입문 닫습니다.",
       "transfer": "",
-      "budget": 1.51,
       "cut": null,
-      "seconds": 1.3107,
-      "sha256": "b9f819bf87c9da40ba121f0c3eba5d3fe9dd031d92637fa84fbfe275fcf13bf7"
+      "seconds": 1.477,
+      "bytes": 9452,
+      "sha256": "b00ed86ca07046dae0b28050bb93b6bfd9797833d6786ffefe38243f3cc4ea2e"
     }
   }
 }

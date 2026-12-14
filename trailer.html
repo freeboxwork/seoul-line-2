@@ -8,38 +8,66 @@
 <title>서울 2호선 | 겨울 저녁, 서울을 달리다</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta property="og:title" content="서울 2호선 | 겨울 저녁, 서울을 달리다">
+<meta property="og:description" content="늘 타던 2호선, 오늘은 운전석에서. 눈 내리는 한강과 따뜻한 객실을 담은 75초.">
+<meta property="og:video:width" content="1920">
+<meta property="og:video:height" content="1080">
 <meta property="og:type" content="video.other">
-<meta property="og:image" content="https://freeboxwork.github.io/seoul-line-2/media/poster.jpg">
-<meta property="og:video" content="https://freeboxwork.github.io/seoul-line-2/media/trailer.mp4">
+<meta property="og:image" content="https://freeboxwork.github.io/seoul-line-2/media/poster.jpg?v=winter75">
+<meta property="og:video" content="https://freeboxwork.github.io/seoul-line-2/media/trailer.mp4?v=winter75">
 <meta property="og:video:type" content="video/mp4">
-<meta name="description" content="눈 내리는 잠실철교에서 지하 승강장까지. 서울 2호선 운전 게임의 실제 플레이 영상입니다.">
+<meta name="description" content="눈 내리는 잠실철교를 직접 달리고, 자동 운전을 켜고 창밖을 바라보세요. 겨울 음악과 PC판 안내방송을 담은 서울 2호선 운전 시뮬레이터 영상입니다.">
 <style>
 @font-face{font-family:Rail;src:url(drive/data/RailKRBold.woff2) format('woff2');font-weight:700;font-display:swap}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 34% 5%,#142c35,transparent 70%),#071018;color:#f7fbff;font:16px/1.5 system-ui,'Malgun Gothic',sans-serif;min-height:100svh;display:grid;place-items:center;padding:clamp(16px,3vw,48px)}
-main{width:min(100%,1450px,calc((100svh - 182px)*16/9));min-width:min(100%,560px)}
+body{margin:0;background:radial-gradient(ellipse at 9% 20%,#59473f65,transparent 59%),radial-gradient(ellipse at 70% 100%,#143239,transparent 75%),#080f16;color:#f7fbff;font:16px/1.5 system-ui,'Malgun Gothic',sans-serif;min-height:100svh;display:grid;place-items:center;padding:clamp(12px,3svh,30px) clamp(16px,3vw,48px)}
+main{width:min(100%,1450px,calc((100svh - 176px)*16/9));min-width:min(100%,560px)}
 header,footer,a{display:flex;align-items:center;gap:.8em}header,footer{justify-content:space-between;flex-wrap:wrap}
 a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}a:focus-visible{outline:3px solid #92ffcf;outline-offset:5px}
 h1{margin:0;font:700 clamp(18px,2vw,28px)/1.2 Rail,sans-serif;letter-spacing:-.035em}
 b{display:grid;place-content:center;border-radius:50%;background:#87fab9;color:#0d2824;width:1.8em;height:1.8em;font:bold 1.34em/1 Arial}
-.go{background:#98ffc6;color:#06241e;padding:.72em 1.2em;clip-path:polygon(0 0,100% 0,100% 76%,92% 100%,0 100%);font:700 .96em Rail,sans-serif}
-video{width:100%;aspect-ratio:16/9;display:block;background:#03090e;box-shadow:0 18px 60px #03060a88;margin:1.18em 0}
+.go{background:#a7f3cc;color:#06241e;padding:.72em 1.2em;border-radius:999px;font:700 .96em Rail,sans-serif}
+.go:hover{background:#caffdf;text-decoration:none}
+header small{font-weight:500;color:#dfd9cb;font-size:.8em;letter-spacing:-.03em}
+footer time{font-variant-numeric:tabular-nums;color:#ffe4bb}
+video::cue{color:#fffdf6;background-color:#020b14bf}
+@media(max-width:770px){header small{display:none}footer{gap:.6rem 1.15rem}footer span{width:100%}}
+video{width:100%;aspect-ratio:16/9;display:block;background:#03090e;box-shadow:0 18px 60px #03060a88,0 0 0 1px #ece9cd24;border-radius:6px;margin:1em 0}
 footer{font-size:clamp(12px,1.2vw,15px);color:#afc4cf}footer a{color:#9cf9c8}
-@media(max-width:500px){body{padding:14px}header{font-size:14px}h1{font-size:17px}.go{padding:.7em 1em}footer{justify-content:flex-start;gap:14px}footer>span{width:100%}}
+@media(max-width:500px){body{padding:14px}header{font-size:14px}h1{font-size:17px}.go{padding:.72em .97em}b{width:1.6em;height:1.6em}header a{gap:.53em}footer span{line-height:1.8;word-break:keep-all}footer{justify-content:flex-start;gap:14px}footer>span{width:100%}}
+@media(max-width:425px){footer span i{display:none}}
+@media(max-height:535px) and (orientation:landscape){
+ body{padding:5px 10px}
+ main{width:min(100%,calc((100svh - 81px)*16/9));min-width:0}
+ header,footer{gap:8px;flex-wrap:nowrap}
+ header,header .go{font-size:13px}
+ .go{padding:.5em 1em}
+ header small,footer span i{display:none}
+ header b{width:1.65em;height:1.65em}
+ h1{font-size:17px}
+ video{margin:8px 0}
+ footer{font-size:11px;justify-content:space-between}
+ footer>span{width:auto}
+ footer a{white-space:nowrap}
+}
+@media(max-height:340px) and (orientation:landscape){
+ main{width:min(100%,calc((100svh - 70px)*16/9))}
+ footer span{display:none}
+ video{margin:5px 0}
+}
 </style>
 </head>
 <body>
 <main>
 <header>
-<a href="./"><b>2</b><h1>서울 2호선</h1></a>
-<a class="go" href="./">운전 시작 <span aria-hidden="true">→</span></a>
+<a href="./"><b>2</b><h1>서울 2호선</h1><small>운전 시뮬레이터</small></a>
+<a class="go" href="./">무료로 운전하기 <span aria-hidden="true">→</span></a>
 </header>
-<video controls playsinline preload="metadata" poster="media/poster.jpg" aria-label="서울 2호선 게임 플레이 영상">
-  <source src="media/trailer.mp4" type="video/mp4">
-  <track src="media/trailer.ko.vtt" label="한국어" kind="captions" srclang="ko">
-  <a href="media/trailer.mp4">MP4로 보기</a>
+<video controls playsinline preload="metadata" poster="media/poster.jpg?v=winter75" aria-label="서울 2호선 게임 플레이 영상">
+  <source src="media/trailer.mp4?v=winter75" type="video/mp4">
+  <track src="media/trailer.ko.vtt?v=winter75" label="한국어" kind="captions" srclang="ko">
+  <a href="media/trailer.mp4?v=winter75">MP4로 보기</a>
 </video>
-<footer><span>겨울 저녁, 서울을 달리다　·　실제 게임 화면　·　00:54</span><a href="media/trailer.mp4" download>영상 저장 ↓</a><a href="https://github.com/freeboxwork/seoul-line-2">GitHub ↗</a></footer>
+<footer><span><time datetime="PT1M15S">01:15</time><i style="font-style:normal">　·　1080p 60fps</i>　·　PC판 게임 화면 · AI 합성 안내방송</span><a href="media/trailer.mp4?v=winter75" download="Seoul-Line-2-Winter.mp4">영상 저장 ↓</a><a href="https://github.com/freeboxwork/seoul-line-2">GitHub ↗</a></footer>
 </main>
 </body>
 </html>

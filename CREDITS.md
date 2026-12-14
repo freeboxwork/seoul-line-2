@@ -1,6 +1,6 @@
 # 제작 자료와 크레딧
 
-[플레이](https://freeboxwork.github.io/seoul-line-2/) · [제작 기록](README.md#astra-63-제작-기록) · [영상](https://freeboxwork.github.io/seoul-line-2/trailer.html)
+[플레이](https://freeboxwork.github.io/seoul-line-2/) · [제작 기록](README.md#astra-63-제작-기록) · [영상](https://freeboxwork.github.io/seoul-line-2/trailer.html?v=winter75)
 
 서울 2호선의 운전과 풍경을 체험하는 개인 비상업 프로젝트입니다. 기관과 노선 명칭은 대상을 설명하기 위해 사용했습니다. 게임의 연출, 안내 음성, 운행 결과는 어느 교통기관의 공식 자료나 인증을 뜻하지 않습니다.
 
@@ -35,10 +35,14 @@
 | [ambientCG](https://ambientcg.com/index.php) | [Concrete046](https://ambientcg.com/view?id=Concrete046), [Metal032](https://ambientcg.com/view?id=Metal032) · CC0 |
 | OpenAI ImageGen | 로딩 화면, 노선별 결과 이미지와 앨범 재킷 |
 | [Gemini 음악 생성](https://support.google.com/gemini/answer/16901237?hl=ko) | [겨울 연주곡 10곡](drive/data/music.json). 첫 곡은 영상에도 사용 |
-| [Supertone Supertonic 3](https://huggingface.co/Supertone/supertonic-3) | 기본 음성 F3로 합성한 [한국어 문구 54개](assets/drive/speech/announcements.json). 게임과 영상 모두 합성 음성을 사용 |
+| [Supertone Supertonic 3](https://huggingface.co/Supertone/supertonic-3) | 공개 웹 게임에서 재생하는 [한국어 안내 54개](assets/drive/speech/announcements.json)를 기본 음성 F3로 합성 |
 | Web Audio API | 주행 · 교행 · 제동 · 출입문 · 와이퍼 · 안내 차임과 공간 잔향 |
 
-방송은 [합성 스크립트](scripts/generate-pa.py)와 [모델 이용 조건](https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE)을 참고하세요. 이 저장소에는 재생용 파일만 들어 있습니다. 모델 가중치와 합성 프로그램은 게임 실행에 필요하지 않습니다. 재합성할 때에는 `supertonic==1.3.1`과 FFmpeg를 준비하고 별도 작업 사본에서 실행합니다. 기존의 정상 파일은 건너뜁니다. 다시 만든 경우 음량, 발음, 방송 길이를 확인하고 `npm run build`와 `npm test`를 실행하세요.
+공개 웹 게임의 방송은 [합성 스크립트](scripts/generate-pa.py)와 [모델 이용 조건](https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE)을 참고하세요. 이 저장소에는 재생용 파일만 들어 있습니다. 모델 가중치와 합성 프로그램은 게임 실행에 필요하지 않습니다. 재합성할 때에는 `supertonic==1.3.1`과 FFmpeg를 준비하고 별도 작업 사본에서 실행합니다. 기존의 정상 파일은 건너뜁니다. 다시 만든 경우 음량, 발음, 방송 길이를 확인하고 `npm run build`와 `npm test`를 실행하세요.
+
+## 영상에 담긴 소리
+
+[겨울 저녁, 서울을 달리다](trailer.html)는 개인용 PC판의 게임 화면과 음향으로 제작했습니다. 잠실역 도착, 환승, 문 닫힘 안내는 PC판에서 재생되는 AI 합성 음성입니다. 차내 방송 효과와 차임, 주행음, 배경음악을 함께 담았으며 웹 게임과는 음색이 다릅니다. 이 영상에는 교통기관의 공식 녹음이나 성우의 실제 녹음이 사용되지 않았습니다. PC판의 개별 음성 파일은 포함하지 않습니다.
 
 ## 서체와 라이브러리
 

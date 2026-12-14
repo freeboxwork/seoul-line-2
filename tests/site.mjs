@@ -75,19 +75,40 @@ try{
  assert.ok(!urls.has('trailer.mp4'));
  assert.deepEqual(errors,[]);
  console.log('Real drive, route map, interval jump, door, two tracks, on-demand PA, no external requests OK');
- await p.goto(new URL('trailer.html',site).href);
+ await p.goto(new URL('trailer.html?v=winter75',site).href);
  await p.waitForSelector('video');
  const result=await p.evaluate(async()=>{
    const v=document.querySelector('video');v.muted=true;v.textTracks[0].mode='showing';
-   await v.play();v.currentTime=21.75;
+   await v.play();v.currentTime=40.56;
    await new Promise(resolve=>v.addEventListener('seeked',resolve,{once:true}));
    return [v.duration,v.videoWidth,v.videoHeight,v.paused]
  });
- assert.ok(Math.abs(result[0]-54.5)<.06);
+ assert.ok(Math.abs(result[0]-75)<.06);
  assert.deepEqual(result.slice(1),[1920,1080,false]);
- await p.waitForFunction(()=>document.querySelector('video').textTracks[0].cues?.length>=8);
+ await p.waitForFunction(()=>document.querySelector('video').textTracks[0].cues?.length===16);
  await shot('Trailer-Playing');
- await p.locator('video').evaluate(v=>v.pause());
+ const timing=await p.locator('video').evaluate(async v=>{
+    v.pause();
+    const track=v.textTracks[0];
+    const preview=[];
+    for(const t of [40.49,44.69,47.38,50.55,60.03,68.5,74.24]){
+       await new Promise((ok,fail)=>{
+          v.addEventListener('seeked',ok,{once:true});
+          v.addEventListener('error',fail,{once:true});
+          v.currentTime=t
+       });
+       preview.push(Array.from(track.activeCues,c=>c.text).join(' '))
+    }
+    return [preview,track.language,v.currentSrc,new URL(v.poster).search]
+ });
+ assert.deepEqual(timing[0],['이번 역은 잠실, 잠실역입니다.','내리실 문은 오른쪽입니다.',
+    '8호선으로 갈아타실 고객께서는','이번 역에서 내리시기 바랍니다.','출입문 닫습니다.','','']);
+ assert.equal(timing[1],'ko');
+ assert.ok(timing[2].endsWith('media/trailer.mp4?v=winter75'));
+ assert.equal(timing[3],'?v=winter75');
+ assert.equal(await p.locator('a.go').getAttribute('href'),'./');
+ assert.equal(await p.locator('a[download]').evaluate(a=>a.href),timing[2]);
+ assert.ok(urls.has('trailer.ko.vtt')&&urls.has('trailer.mp4'));
  await p.setViewportSize({width:360,height:740});
  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  assert.deepEqual(errors,[]);

@@ -42,9 +42,18 @@ try{
  await p.waitForFunction(()=>Number(document.getElementById('speed').textContent)>=3);
  await p.keyboard.press('j');
  await p.waitForSelector('#musicDialog[open]');
+ // The selection changes immediately, while the first network request can
+ // still be pending. Let the media clock advance before switching again.
+ const playing=name=>p.waitForFunction(expected=>
+   document.getElementById('songName').textContent===expected &&
+   document.getElementById('musicDialog').classList.contains('on') &&
+   document.getElementById('seekSong').valueAsNumber>2,name);
+ await playing('Snowfall on Christmas Eve');
  await click('#nextSong');
- await p.waitForFunction(()=>document.getElementById('songName').textContent==='Snow on the Subway Glass'&&document.getElementById('musicDialog').classList.contains('on'));
- await click('#prevSong');await p.keyboard.press('Escape');
+ await playing('Snow on the Subway Glass');
+ await click('#prevSong');
+ await playing('Snowfall on Christmas Eve');
+ await p.keyboard.press('Escape');
  await p.keyboard.press('n');await p.waitForSelector('#mapDialog[open]');
  await click('#mapTrain');await p.keyboard.press('Escape');
  await click('#quick [data-do=menu]');await click('[data-start="636"]');

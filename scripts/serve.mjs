@@ -13,7 +13,7 @@ createServer((req,res)=>{
  let name;
  try{name=decodeURIComponent(new URL(req.url,'http://127.0.0.1/').pathname).slice(1)||'index.html'}
  catch{return empty(400)}
- if(!/^(?:index\.html|trailer\.html|play\.js|favicon\.svg|drive\/src\/ui\.css|media\/trailer\.ko\.vtt|(?:media|drive\/(?:data|art))\/[a-zA-Z0-9_-]+\.[a-z0-9]+)$/.test(name))return empty(404);
+ if(!/^(?:index\.html|play\.js|favicon\.svg|drive\/src\/ui\.css|media\/trailer\.ko\.vtt|(?:media|drive\/(?:data|art))\/[a-zA-Z0-9_-]+\.[a-z0-9]+)$/.test(name))return empty(404);
  const path=resolve(base,name);
  if(!path.startsWith(resolve(base)+sep))return empty(404);
  const file=statSync(path,{throwIfNoEntry:false});

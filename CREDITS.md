@@ -52,4 +52,4 @@
 - 행렬과 벡터 계산은 [gl-matrix](https://github.com/toji/gl-matrix)를 사용합니다. [MIT 라이선스](assets/gl-matrix-LICENSE.md)를 포함합니다.
 - 빌드는 esbuild, 브라우저 검증은 Playwright Core, 영상 인코딩은 FFmpeg와 H.264 · AAC를 사용했습니다.
 
-자료마다 이용 조건이 다릅니다. 공개된 코드와 게임을 살펴보실 수 있으며, 개별 자료를 추출하거나 다른 프로젝트에 사용할 때는 원 출처의 조건을 확인해 주세요.
+게임 고유의 코드와 에셋에는 [서울 2호선 라이선스](LICENSE.md)가 적용됩니다. 별도 라이선스가 있는 데이터와 자료는 위에 명시한 각 출처의 조건을 따릅니다.

@@ -38,13 +38,13 @@
 | [Supertone Supertonic 3](https://huggingface.co/Supertone/supertonic-3) | 이 소스에서 재생하는 [한국어 안내 54개](assets/drive/speech/announcements.json)를 기본 음성 F3로 합성 |
 | Web Audio API | 주행 · 교행 · 제동 · 출입문 · 와이퍼 · 안내 차임과 공간 잔향 |
 
-이 소스의 방송 제작 과정은 [합성 스크립트](scripts/generate-pa.py)와 [모델 이용 조건](https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE)을 참고하세요. 게임에는 미리 합성한 MP3를 사용합니다. 모델 가중치와 합성 프로그램은 게임 실행에 필요하지 않습니다. 재합성할 때에는 `supertonic==1.3.1`과 FFmpeg를 준비하고 별도 작업 사본에서 실행합니다. 기존의 정상 파일은 건너뜁니다. 다시 만든 경우 음량, 발음, 방송 길이를 확인하고 `npm run build`와 `npm test`를 실행하세요.
+이 소스의 방송 제작 과정은 [합성 스크립트](scripts/generate-pa.py)와 [모델 이용 조건](https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE)을 참고하세요. 게임에는 미리 합성한 MP3를 사용합니다. 모델 가중치와 합성 프로그램은 게임 실행에 필요하지 않습니다. 원작자에게 수정 허가를 받아 재합성할 때에는 `supertonic==1.3.1`과 FFmpeg를 준비하고 별도 작업 사본에서 실행합니다. 기존의 정상 파일은 건너뜁니다. 다시 만든 경우 음량, 발음, 방송 길이를 확인하고 `npm run build`와 `npm test`를 실행하세요.
 
 ## 겨울 주행 편의 화면과 소리
 
 [겨울 저녁, 서울을 달리다](https://freeboxwork.github.io/seoul-line-2/trailer.html?v=firstsnow)는 PC판에서 촬영한 주행 장면을 Remotion 4.0.549로 편집한 영상입니다. 타이틀의 손글씨와 엔딩 · 포스터의 한강 원화는 내장 ImageGen으로 만들었습니다. 안내 문구에는 고운바탕과 Noto Sans KR을 사용했습니다.
 
-웹 플레이 버전과 영상은 Fish Audio의 강희선 지하철 안내방송 모델로 합성한 음성을 사용합니다. 성우가 이 게임을 위해 녹음한 음성이나 교통기관의 공식 방송은 포함하지 않습니다. 공유용 소스에는 Supertonic 3의 F3 안내방송이 들어 있으며, 영상은 위 링크에서 볼 수 있습니다.
+웹 플레이 버전과 영상은 Fish Audio의 강희선 지하철 안내방송 모델로 합성한 음성을 사용합니다. 성우가 이 게임을 위해 녹음한 음성이나 교통기관의 공식 방송은 포함하지 않습니다. 로컬 테스트용 소스에는 Supertonic 3의 F3 안내방송이 들어 있으며, 영상은 위 링크에서 볼 수 있습니다.
 
 ## 서체와 라이브러리
 
@@ -52,4 +52,4 @@
 - 행렬과 벡터 계산은 [gl-matrix](https://github.com/toji/gl-matrix)를 사용합니다. [MIT 라이선스](assets/gl-matrix-LICENSE.md)를 포함합니다.
 - 빌드는 esbuild, 브라우저 검증은 Playwright Core, 영상 인코딩은 FFmpeg와 H.264 · AAC를 사용했습니다.
 
-자료마다 이용 조건이 다릅니다. 공개된 코드와 게임을 살펴보실 수 있으며, 개별 자료를 추출하거나 다른 프로젝트에 사용할 때는 원 출처의 조건을 확인해 주세요.
+게임 고유의 코드와 에셋에는 [서울 2호선 라이선스](LICENSE.md)가 적용됩니다. 별도 라이선스가 있는 데이터와 자료는 위에 명시한 각 출처의 조건을 따릅니다.

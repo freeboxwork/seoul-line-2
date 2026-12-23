@@ -1,12 +1,22 @@
 # 서울 2호선 운전 시뮬레이터
 
-**[브라우저에서 운전하기](https://freeboxwork.github.io/seoul-line-2/)**　·　[겨울 저녁, 서울을 달리다 · 1분 15초](https://freeboxwork.github.io/seoul-line-2/trailer.html?v=firstsnow)　·　[소스 ZIP](https://github.com/freeboxwork/seoul-line-2/archive/refs/heads/source.zip)　·　[제작 기록](#astra-63-제작-기록)
+**[브라우저에서 운전하기](https://freeboxwork.github.io/seoul-line-2/)**　·　[겨울 저녁, 서울을 달리다 · 1분 15초](https://freeboxwork.github.io/seoul-line-2/trailer.html?v=firstsnow)　·　[로컬 테스트용 ZIP](https://github.com/freeboxwork/seoul-line-2/archive/refs/heads/source.zip)　·　[제작 기록](#astra-63-제작-기록)
 
 눈 내리는 저녁 7시, 강변역을 출발합니다. 잠실철교에서 반대편 열차와 마주치고 잠실나루를 지나면 선로가 지하로 이어집니다. 직접 제동을 조절해 정지선에 맞춰 보세요. 자동 운전을 켜고 객실에서 겨울 음악을 들으며 서울을 한 바퀴 돌아도 좋습니다.
 
 [![2호선 운전석에서 마주한 한강의 겨울 노을 · 75초 영상 보기](media/poster.jpg)](https://freeboxwork.github.io/seoul-line-2/trailer.html?v=firstsnow)
 
 개인이 만든 비상업용 웹 게임입니다. 서울교통공사와 무관한 비공식 프로젝트로, 실제 운전 훈련이나 운행 시각 조회에 사용할 수 없습니다.
+
+## 이용 조건
+
+[공식 웹판](https://freeboxwork.github.io/seoul-line-2/)을 플레이하고 링크를 공유할 수 있습니다. 내려받은 게임은 **개인 기기에서 원본 그대로 비상업적 로컬 테스트**에만 사용할 수 있습니다.
+
+- 절차적 생성이나 열차 제동 계산 같은 기술과 아이디어는 직접 구현해 사용할 수 있습니다.
+- 게임의 **무단 수정·재배포를 금지합니다.** 게임 고유의 코드, 완성된 맵, 역사와 전동차 모델, 배치 데이터, 음원 등 에셋을 복사하거나 추출해 재사용할 수 없습니다.
+- 재배포하려면 [Threads @seunghyonkim_0829](https://www.threads.com/@seunghyonkim_0829) 또는 [nextiproject@gmail.com](mailto:nextiproject@gmail.com)으로 **사전 서면 허가**를 받고, 게임 안의 타이틀 또는 제작진 화면에 **서울 2호선 · 원작자 @seunghyonkim_0829**를 표시해야 합니다. 수정에는 별도 허가가 필요합니다.
+
+[라이선스 전문 · Korean / English](LICENSE.md)에서 전체 조건과 영문 표기 문구를 확인하세요. OpenStreetMap 기반 데이터와 글꼴, 라이브러리 등은 [자료별 이용 조건](CREDITS.md)을 따릅니다.
 
 ## 첫 운행
 
@@ -67,7 +77,7 @@
 
 ## ASTRA 6.3 제작 기록
 
-**[바로 플레이](https://freeboxwork.github.io/seoul-line-2/) · [소개 영상](https://freeboxwork.github.io/seoul-line-2/trailer.html?v=firstsnow) · [소스 ZIP](https://github.com/freeboxwork/seoul-line-2/archive/refs/heads/source.zip) · [실행 방법](#로컬-실행과-검증)**
+**[바로 플레이](https://freeboxwork.github.io/seoul-line-2/) · [소개 영상](https://freeboxwork.github.io/seoul-line-2/trailer.html?v=firstsnow) · [로컬 테스트용 ZIP](https://github.com/freeboxwork/seoul-line-2/archive/refs/heads/source.zip) · [실행 방법](#로컬-실행과-검증)**
 
 사용자가 운전 구간, 사실감의 기준, 겨울 분위기와 조작 방식을 정하고 플레이 화면을 보며 피드백을 제공했습니다. ASTRA 6.3의 작업 범위는 공개 자료 가공, 3D 장면과 게임 로직 구현, 화면과 소리의 통합, 테스트, 소개 영상 제작과 웹 배포까지입니다. 승객 원형 · 음악 · 이미지 · 음성에는 별도 제작 도구를 사용했습니다. 도구별 역할과 자료의 출처는 [제작 자료와 크레딧](CREDITS.md)에 정리했습니다.
 
@@ -102,7 +112,7 @@
 
 [Web Audio 엔진](drive/src/audio.js)이 전동기와 인버터 음색, 선로의 구름 소리, 바람과 터널 잔향을 겹칩니다. [주행·제동 효과](drive/src/running-gear.js)는 속도와 이동 거리, 제동 상태에 맞춰 차축 충격, 제동 마찰과 공기 배출음을 바꿉니다. 교행음은 화면 속 맞은편 열차와 같은 위치 값을 사용합니다.
 
-역과 종착 안내 53개, 문 닫힘 방송 1개를 미리 만들었습니다. 이곳에서 내려받는 **공유용 소스**(`source`)에는 Supertonic 3의 기본 음성 F3가 들어 있습니다. **웹 플레이 버전**(`main`)과 소개 영상에는 Fish Audio의 AI 합성 음성을 사용했습니다. 두 버전은 같은 대본을 쓰고, 음성 길이에 따라 환승 안내를 끊는 시점을 따로 정했습니다.
+역과 종착 안내 53개, 문 닫힘 방송 1개를 미리 만들었습니다. 이곳에서 내려받는 **로컬 테스트용 소스**(`source`)에는 Supertonic 3의 기본 음성 F3가 들어 있습니다. **웹 플레이 버전**(`main`)과 소개 영상에는 Fish Audio의 AI 합성 음성을 사용했습니다. 두 버전은 같은 대본을 쓰고, 음성 길이에 따라 환승 안내를 끊는 시점을 따로 정했습니다.
 
 다음 역의 파일을 미리 준비하고 디코딩한 역 방송은 두 개까지만 유지합니다. 안내방송은 객실 스피커의 음역과 짧은 반사음을 적용한 별도 경로로 보냅니다. 4배속에서는 환승 안내 앞의 쉼에서 끝내 목소리의 속도와 음높이를 유지합니다.
 
@@ -137,13 +147,13 @@
 
 그래픽 가속을 켠 WebGL 2 지원 브라우저를 사용하세요. 성능이 부족하면 **메뉴 → 설정 → 그래픽 품질 → 성능 우선**으로 바꿉니다. 최고 화질에서는 4K 해상도를 선택할 수 있으며 실제 렌더링 해상도는 화면과 기기의 영향을 받습니다.
 
-[소스 ZIP](https://github.com/freeboxwork/seoul-line-2/archive/refs/heads/source.zip)을 풀거나 `git clone --depth 1 --single-branch --branch source https://github.com/freeboxwork/seoul-line-2.git`으로 공유용 소스를 받으세요. 미리 빌드한 게임과 F3 음성 파일이 들어 있습니다. Node.js 22.13 이상을 설치한 뒤 프로젝트 폴더에서 아래 명령을 실행하고 [로컬 게임](http://127.0.0.1:4176/)을 엽니다. 웹판은 데이터 파일을 가져오므로 HTTP 서버로 실행합니다.
+[로컬 테스트용 ZIP](https://github.com/freeboxwork/seoul-line-2/archive/refs/heads/source.zip)을 풀거나 `git clone --depth 1 --single-branch --branch source https://github.com/freeboxwork/seoul-line-2.git`으로 로컬 테스트용 소스를 받으세요. 미리 빌드한 게임과 F3 음성 파일이 들어 있습니다. Node.js 22.13 이상을 설치한 뒤 프로젝트 폴더에서 아래 명령을 실행하고 [로컬 게임](http://127.0.0.1:4176/)을 엽니다. 웹판은 데이터 파일을 가져오므로 HTTP 서버로 실행합니다.
 
 ```sh
 npm start
 ```
 
-소스를 수정했다면 아래 순서로 다시 빌드하고 테스트합니다. 배포용 번들에는 촬영용 제어 기능이 들어가지 않습니다.
+원본 소스의 로컬 빌드와 테스트는 아래 순서로 진행합니다. 배포용 번들에는 촬영용 제어 기능이 들어가지 않습니다.
 
 ```sh
 npm ci
@@ -171,7 +181,7 @@ npm run test:site
 | [drive/data](drive/data) | 가공한 노선·지도, 웹용 메시와 텍스처, 음악, 안내방송 |
 | [drive/art](drive/art) | 로딩, 운행 결과, 장면 선택용 이미지 |
 | [안내방송 대본](assets/drive/speech/announcements.json) | 역별 문구와 문 방향, 합성 길이, 환승 안내 구간 |
-| [scripts](scripts) | esbuild 번들 생성, 로컬 서버, 선택적인 안내방송 재생성 |
+| [scripts](scripts) | esbuild 번들 생성, 로컬 서버, 안내방송 제작 도구 |
 | [tests](tests) | 시뮬레이션과 브라우저 검사 |
 | [media](media) | 실제 플레이 화면, 포스터, 자막 |
 

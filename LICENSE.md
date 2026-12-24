@@ -38,7 +38,7 @@ freeboxwork의 사전 서면 허락 없이 다음 행위를 할 수 없습니다
 
 ### 적용 범위와 예외
 
-[공식 사이트](https://freeboxwork.github.io/seoul-line-2/)에서 플레이하거나 공식 링크를 공유할 수 있습니다.
+[공식 사이트](https://freeboxwork.github.io/seoul-line-2/)에서 플레이하거나 공식 링크를 공유할 수 있습니다. 위 제한은 공식 게임의 공유 기능으로 만든 사진과 배지 카드를 공유하는 데 적용되지 않습니다.
 
 OpenStreetMap 기반의 선로·지도 등 ODbL 적용 데이터베이스, 글꼴, 라이브러리, 음원 등 별도 라이선스가 있는 자료에는 각각의 조건이 적용됩니다. [자료별 출처와 이용 조건](CREDITS.md)을 참고하세요.
 
@@ -78,7 +78,7 @@ Redistribution is limited to the scope of the written permission. Modification r
 
 ### Scope and exceptions
 
-You may play on the [official site](https://freeboxwork.github.io/seoul-line-2/) and share its link.
+You may play on the [official site](https://freeboxwork.github.io/seoul-line-2/) and share its link. These restrictions do not apply to sharing photos and badge cards created with the official game's sharing features.
 
 The OpenStreetMap-derived rail and map databases covered by the ODbL, fonts, libraries, recordings and other separately licensed materials remain subject to their own terms. See the [credits and notices](CREDITS.md).
 

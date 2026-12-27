@@ -1,6 +1,7 @@
 import {doorText,carCount,routeLabel,routeName,codeOf,windowStart,departureFor,connectingTrip} from './services.js';
 import {clock,clamp,formatMetres,label} from './sim.js';
-import {centimetres,preciseCm,onTimeSeconds} from './evaluation.js';
+import {centimetres,preciseCm,onTimeSeconds,stopReading} from './evaluation.js';
+import {leverDisplay} from './lever.js';
 import {firstDrive} from './first-drive.js';
 import {speedDial,rankFor,gradeGuide,medal} from './instruments.js';
 export const $=id=>document.getElementById(id);
@@ -20,6 +21,8 @@ export function routeImage(panel,route){
  else panel.style.setProperty('--panorama','var(--scene-'+key+')')
 }
 const icons={
+ sun:'M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.45 1.45m11.3 11.3 1.45 1.45m0-14.2-1.45 1.45m-11.3 11.3L4.9 19.1',
+ external:'M6 18 18 6M7 6h11v11',
  feedback:'M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-5 3v-3H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM7.5 9h9M7.5 13H13',
  search:'M17.25 10.25a7 7 0 11-14 0 7 7 0 0114 0M15.45 15.45l5.3 5.3',
  plus:'M4 12h16M12 4v16',
@@ -85,23 +88,24 @@ function cue(s){
  const {state,auto,assist,timer,target}=s;
  const last=s.stopsMade.at(-1),guided=auto||assist;
  const manual=!guided;
- const report=last?(last.recovered?'복구 전 ':'')+position(last.cm):'';
- if(state==='ready'&&s.idx>1)return ['check',s.here.name+' 출발 준비','W 또는 출발 버튼을 눌러 주세요'];
+ const report=last?(last.recovered?'복구 전 ':'')+position(last.cm).replace(/ 전$/,' 미달'):'';
+ if(state==='ready'&&s.idx>1)return ['check',s.here.name+' 출발 준비','레버를 오른쪽 P1으로 옮겨 주세요.'];
  if(state==='missed')return ['alert','정지점을 지났습니다',target.name+'역에 다시 정차할 수 있습니다.','위치 복구',0,true];
  if(state==='aligned')return ['center',target.name+' 도착',report,manual?'문 열기':''];
  if(state==='opening')return ['door',doorText(target)+' 문이 열립니다',report,'',s.open];
  if(state==='dwell'){
-    if(s.idx===s.finishIndex)return ['check',target.name+' 도착',report];
+    if(s.idx===s.finishIndex&&!s.continuing)return ['check',target.name+' 도착',report];
     let next=guided?Math.ceil(s.dwellGoal-timer):Math.ceil(3-timer);
     return ['door',target.name+' 정차 중',guided?'문 닫기까지 '+Math.max(1,next)+'초 · '+report:next>0?'승하차 중 · '+next+'초 후 문 닫기 가능':report+' · 문 닫기 가능',
         !auto&&timer>=3?'문 닫기':'',clamp(timer/(guided?s.dwellGoal:3))]
  }
  if(state==='closing')return ['door','문이 닫힙니다',auto?'자동으로 출발합니다.':'문이 닫히면 출발해 주세요.','',1-s.open];
  if(state!=='run')return;
- if(s.request===-8)return ['alert','비상 제동','중립을 눌러 해제하세요.','',0,true];
+ if(s.request===-8)return ['alert','비상 제동','레버에서 중립(N)을 눌러 해제하세요.','',0,true];
  if(s.left< -2.5)return ['alert','정지점 통과','열차를 정지하고 있습니다.','',0,true];
- if(s.v<.013&&timer>2&&s.left>.29&&!auto)return ['arrow','앞으로 '+measure(s.left),'가속 버튼으로 조금 더 이동하세요.'];
+ if(s.v<.013&&timer>2&&s.left>.29&&!auto)return ['arrow','앞으로 '+measure(s.left),'레버를 P1으로 옮겨 조금 더 이동하세요.'];
  if(s.overspeed&&s.kph>s.limit+2.8&&!auto)return ['alert','제한 속도 '+s.limit+' km/h','제동으로 속도를 줄여 주세요.','',0,true];
+ if(s.willPass)return;
  if(s.left<24.9){
    const hint=s.assisting||auto?'정차 제어 중':s.left<2.5?'정차 범위 안입니다':'제동을 조금씩 조절하세요.';
    return ['center',target.name+' · '+diff(-s.left),hint,'',clamp(1-s.left/25),s.left<0]
@@ -112,7 +116,7 @@ function cue(s){
 export function interfaceFor(sim,opt,sound,routes){
  $('dial').innerHTML=speedDial();
  put('gradeGuide',gradeGuide);
- const guide=firstDrive(sim,opt);
+ const guide=firstDrive(sim,opt),displayLever=leverDisplay();
  let lastSpeed=-1;
  let toastId=0,previous='',restoreTimer=0,clean=false;
  $('route').innerHTML='<div id="pathTrack"><div></div></div>'+'<div class="node"><span></span></div>'.repeat(5)+'<i id="marker"></i>';
@@ -128,12 +132,19 @@ export function interfaceFor(sim,opt,sound,routes){
     const route=isLoop?'성수 출발 · 한 바퀴':first.name+' → '+last.name;
     put('driveLength',route+'  '+((last.s-first.s)/1000).toFixed(1)+' km');
     const n=stops.length-1-+origin.value;
-    put('consist',n+'회 정차  ·  '+carCount(r)+'량  ·  '+(r.train||2392)+' 열차');
+    const through=sim.nonstop&&sim.continuous&&carCount(r)===10;
+    const plan=through?'계속 통과':sim.nonstop?'종점만 정차':n+'회 정차';
+    const hint=through?'본선에서는 계속 달립니다. 지선은 종점에 정차한 뒤 돌아옵니다.':
+      sim.continuous?'자동 운전(A)을 켜면 다음 구간까지 계속 운행합니다.':
+      sim.nonstop?'중간역에서는 정차 보조와 출입문이 작동하지 않습니다.':'';
+    const locked=sim.state==='run'&&sim.passLocked!==null;
+    put('modeHint',(locked?sim.target.name+'역 '+(sim.willPass?'통과':'정차')+' 확정 · 변경은 다음 역부터 적용됩니다. ': '')+hint);
+    put('consist',plan+'  ·  '+carCount(r)+'량  ·  '+(r.train||2392)+' 열차');
     $('launch').dataset.start=first.s;$('launch').dataset.service=index;
     $('map').innerHTML=stops.slice(base,base+5).map((o,i)=>{
        const a=i+base;
        return '<button '+(a===stops.length-1?'disabled':'data-start="'+o.s+'" data-service="'+index+'"')+
-         (o===first?' class="current"':'')+'><span></span><span>'+codeOf(o)+'</span><b>'+o.name+'</b><small>'+o.level+'</small><time>'+(o===first?o.departure:o.arrival)+'</time></button>'
+         (o===first?' class="current"':'')+'><span></span><span>'+codeOf(o)+'</span><b>'+o.name+'</b><small>'+o.level+'</small><time>'+(o===first?o.departure:sim.nonstop&&a>+origin.value?(through||o!==last?'통과':'정차'):o.arrival)+'</time></button>'
     }).join('');
     put('courseHint',(stops.length>5?'출발역 목록에서 전 구간을 선택할 수 있습니다. ':'')+'역을 누르면 그 역에서 새로 출발합니다.')
  }
@@ -143,6 +154,9 @@ export function interfaceFor(sim,opt,sound,routes){
     origin.value=Math.min(station,origin.length-1);preview()
  }
  selector.addEventListener('change',()=>choose(+selector.value));
+ for(const mode of ['nonstop','continuous'])$(mode).addEventListener('input',e=>{
+    sim[mode]=e.target.checked;preview()
+ });
  origin.addEventListener('change',preview);
  choose(0);
  $('marks').innerHTML='<i></i>'.repeat(12);
@@ -168,19 +182,19 @@ export function interfaceFor(sim,opt,sound,routes){
    const hold=waiting||s.complete;
    const control=auto||s.assisting?s.notch:s.request;
    const base=s.firstDisplayed;
-   const key=[service(),idx,state,auto,s.assist,s.rate,control,s.assisting,s.limit,s.zone,sound.enabled,opt.view,!!document.fullscreenElement,!!s.overspeed,s.timer>=3].join('/');
+   const key=[service(),idx,state,auto,s.assist,s.rate,control,s.assisting,s.limit,s.zone,sound.enabled,opt.view,!!document.fullscreenElement,!!s.overspeed,s.timer>=3,s.willPass,s.continuous].join('/');
    if(key!==previous){
      previous=key;
      $('hud').classList.toggle('side-view',opt.view===3);
      put('code',codeOf(target));put('station',target.name);
      $('next').classList.toggle('long',target.name.length>5);
      $('routePick').hidden=state!=='ready';
-     put('nextKind',hold?'이번 역':'다음 역');
+     put('nextKind',hold?'이번 역':s.willPass?'통과역':'다음 역');
      put('rate',s.rate+'×');quick('rate').dataset.fast=s.rate>1;
      put('limit',s.limit);put('pilot',auto?'자동 운전':s.assisting?'자동 제동':s.assist?'정차 보조':'수동 운전');
-     put('area',s.zone);
+     put('area',(s.continuous?'∞ ':'')+s.zone);
      $('limitPointer').setAttribute('transform','rotate('+(s.limit*2.4-120)+' 90 90)');
-     $('controls').dataset.active=hold?'':control>0?'power':control<0?'brake':'neutral';
+     displayLever(control,hold||state==='missed',opt.view===3);
      put('gear',label(control));put('force',hold?'정차':control===-8?'비상':control===0?'중립':control>0?'가속':'제동');
      for(let j=0;j<12;j++){
         const t=j-7;
@@ -205,21 +219,31 @@ export function interfaceFor(sim,opt,sound,routes){
      const validDoor=state==='missed'||state==='aligned'||state==='dwell'&&!auto&&s.timer>=3;
      $('doorBtn').classList.toggle('ready',validDoor);
      put('doorText',state==='aligned'?'문 열기':state==='dwell'?'문 닫기':state==='missed'?'복구':'출입문');
-     for(let button of document.querySelectorAll('.driving button'))button.disabled=hold||state==='missed';
+     $('doorBtn').title=inside?'출입문 조작':'출입문 조작 (D)';
+     $('auto').title=inside?'자동 운전 전환':'자동 운전 전환 (A)';
      $('speedBox').classList.toggle('excess',s.overspeed)
    }
    const stop=hold?s.stopsMade.at(-1):null;
    const delta=stop?stop.late:Math.floor(s.time)-s.due;
-   put('scheduled',target.arrival);
-   put('margin',stop?timing(delta):delta<0?countdown(-delta):delta===0?'도착 예정':delta+'초 경과');
-   $('timing').classList.toggle('warn',stop?!onTime(delta):delta>onTimeSeconds);
+   put('scheduled',clock(s.willPass?s.time:s.due));
+   put('margin',s.willPass?'무정차 통과':stop?timing(delta):delta<0?countdown(-delta):delta===0?'도착 예정':delta+'초 경과');
+   $('timing').classList.toggle('warn',!s.willPass&&(stop?!onTime(delta):delta>onTimeSeconds));
    const satisfaction=stop?.comfort??(state==='ready'?100:s.ride.satisfaction);
    const harsh=state==='run'&&s.ride.alertTime>0;
    put('satisfaction',satisfaction+'%');
    put('motion',harsh?(s.ride.harsh===0?'덜컹임':s.ride.harsh>0?'급가속':'급제동'):'');
    $('comfort').classList.toggle('warn',harsh||satisfaction<80);
    $('comfortFill').style.width=satisfaction+'%';
-   const close=hold||Math.abs(s.left)<=2.5;
+   const offset=stopReading(s),meter=$('stopOffset');
+   meter.hidden=!offset;
+   if(offset){
+     meter.classList.toggle('sideGlance',Math.abs(opt.yaw)>42);
+     put('offsetSide',offset.side);put('offsetNumber',offset.number);put('offsetUnit',offset.unit);
+     put('offsetLabel',offset.caption);
+     meter.classList.toggle('wide',Math.abs(offset.cm)>preciseCm);
+     meter.style.setProperty('--pin',clamp(50+offset.cm/5,1,99)+'%')
+   }
+   const close=hold||!s.willPass&&Math.abs(s.left)<=2.5;
    const cm=centimetres(-s.left);
    const speed=Math.min(100,Math.round(kph*10)/10);
    if(speed!==lastSpeed){
@@ -321,6 +345,7 @@ export function interfaceFor(sim,opt,sound,routes){
     put('menuTitle',done?'운행 완료':'운행 일시정지');put('now',clock(s.time));
     put('place',s.waiting||done?s.target.name+' 정차':s.here.name+' → '+s.target.name+' · '+measure(s.left));
     put('serviceLabel',routeLabel(s.route));routeImage($('menu'),s.route);
+    $('nonstop').checked=s.nonstop;$('continuous').checked=s.continuous;
     choose(service(),s.waiting||done?s.idx:s.idx-1);
     $('tabs').hidden=done;$('dismiss').hidden=done;
     $('restart').hidden=done;
@@ -329,6 +354,7 @@ export function interfaceFor(sim,opt,sound,routes){
     tab(done?'result':'trip');
     $('assist').checked=s.assist;$('dwell').checked=s.realDwell;$('drops').checked=opt.rain;$('snow').checked=opt.snow;
     $('doorMonitor').checked=opt.doorMonitor;
+    $('season').value=opt.season;$('koreaTime').checked=opt.koreaTime;
     $('autoLook').checked=opt.autoLook;$('minimap').checked=opt.minimap;
     $('framing').value=opt.framing;
     $('quality').value=opt.quality;$('camera').value=opt.view;$('shake').checked=opt.shake;
@@ -359,7 +385,9 @@ export function interfaceFor(sim,opt,sound,routes){
     sim.paused=false;sound.pause(false);previous='';update()
  }
  function camera(){
-    toast(modes[opt.view]);update()
+    if(opt.view===3)toast(matchMedia('(pointer:coarse)').matches?'객실 · 드래그로 둘러보기':'객실 · WASD 이동 · 드래그로 둘러보기 · Q 복귀',3600);
+    else toast(modes[opt.view]);
+    update()
  }
  function plan(index,station){
     // Map choices are proposals. Starting the new run is an explicit input.

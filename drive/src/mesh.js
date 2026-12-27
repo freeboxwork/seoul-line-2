@@ -165,17 +165,21 @@ export function frustum(m){
    return true
  }
 }
-export function makeVAO(gl,v,i,packed=false,transparent=0,ranges=null){
+export function makeVAO(gl,v,i,packed=false,transparent=0,ranges=null,skinned=false){
  const vao=gl.createVertexArray(),vbo=gl.createBuffer(),ibo=gl.createBuffer();
  gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,v,gl.STATIC_DRAW);
  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,i,gl.STATIC_DRAW);
  const attr=(num,size,type,offset,normalized=false)=>{
-    gl.enableVertexAttribArray(num);gl.vertexAttribPointer(num,size,type,normalized,packed?20:32,offset)
+    gl.enableVertexAttribArray(num);gl.vertexAttribPointer(num,size,type,normalized,skinned?40:packed?20:32,offset)
  };
  attr(0,3,gl.FLOAT,0);
  if(!packed)attr(1,3,gl.FLOAT,12);
  attr(2,4,gl.UNSIGNED_BYTE,packed?12:24);
  attr(3,4,gl.UNSIGNED_BYTE,packed?16:28,true);
+ if(skinned){
+   attr(4,4,gl.UNSIGNED_BYTE,32);
+   attr(5,4,gl.UNSIGNED_BYTE,36,true)
+ }
  gl.bindVertexArray(null);
  const count=i.length,bytes=i.byteLength+v.byteLength;
  return {vao,count,bytes,transparent,draw(blend=false,visible=null){

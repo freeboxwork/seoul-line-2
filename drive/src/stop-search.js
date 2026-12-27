@@ -60,8 +60,11 @@ export function stationFinder(dialog,stations,sim,select){
        number.textContent=codeOf(st);name.textContent=st.name;
        const call=calls.get(st.id);
        if(st.id===sim.target.id){
-          when.textContent=sim.waiting?'이번 역':'다음 역';item.className='onward'
-       }else if(call)when.textContent=call===sim.stops[sim.startIndex]?call.departure:call.arrival;
+          when.textContent=sim.waiting?'이번 역':sim.willPass?'통과역':'다음 역';item.className='onward'
+       }else if(call){
+          const info=sim.callInfo(call);
+          when.textContent=info.pass?.endsWith(' 통과')?'통과':info.pass||info.arrival||info.departure
+       }
        else when.textContent=st.id>2340?'신정지선':st.id>2110?'성수지선':'본선';
        item.append(number,name,when);list.append(item)
     }

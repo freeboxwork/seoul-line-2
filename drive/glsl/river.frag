@@ -50,6 +50,7 @@ vec3 hanRiver(vec3 P,vec3 V,float dist){
     vec3 depthTint=mix(vec3(.058,.157,.181),vec3(.137,.274,.291),patchiness);
     // Diffuse blue skylight and suspended sediment soften the low sun.
     float shimmer=sat(.26+.58*fresnel+.12*horizon);
+    depthTint*=mix(vec3(.19,.21,.32),vec3(1.),daylight);
     vec3 c=mix(depthTint,reflection*vec3(.821,.897,.944),shimmer);
     c+=vec3(.023,.033,.035)*(gust-.46)+slope.y*vec3(.09,.14,.14);
     vec3 halfWay=normalize(V+sun);
@@ -59,7 +60,7 @@ vec3 hanRiver(vec3 P,vec3 V,float dist){
     float scatter=pow(sat(dot(R,sun)),41.);
     vec3 warm=vec3(1.,.689,.384);
     float sunlight=cityShadow(P,vec3(0,1,0));
-    c+=warm*(min(1.31,sunGlitter)*.84+scatter*.229)*(.23+.77*sunlight)*(1.-.83*reflectedBuilding)*(.56+.44*wind);
+    c+=warm*daylight*(min(1.31,sunGlitter)*.84+scatter*.229)*(.23+.77*sunlight)*(1.-.83*reflectedBuilding)*(.56+.44*wind);
     float mist=1.-exp(-dist*(.000304+.000124*snow));
     return mix(c,airLight(-V)*vec3(.888,.944,.991),mist);
 }

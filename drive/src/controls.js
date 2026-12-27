@@ -1,11 +1,16 @@
-import {doorText} from './services.js';
+import {leverInput} from './lever.js';
+import {spawn,walkStep} from './walk.js';
+import {passengerFlow} from './passengers.js';
+import {doorText,doorSide} from './services.js';
 import {$} from './ui.js';
 import {clamp} from './sim.js';
+import {saveScenery} from './daylight.js';
 
 export function controls(sim,opt,sound,ui,wipe,refresh,switchRoute){
  const canvas=$('world'),menu=$('menu');
  const keys={
    KeyW:'power',ArrowUp:'power',KeyS:'brake',ArrowDown:'brake',Space:'neutral',KeyE:'emergency',
+   KeyZ:'releaseBrake',KeyX:'reducePower',
    KeyA:'auto',KeyD:'door',KeyV:'view',KeyT:'rate',KeyR:'wiper',KeyB:'drops',
    KeyJ:'music',KeyN:'chart',KeyL:'routes',KeyC:'straight',KeyQ:'side',KeyG:'framing',KeyH:'hud',KeyM:'audio',KeyF:'full',Escape:'pause',KeyP:'pause'
  };
@@ -14,6 +19,7 @@ export function controls(sim,opt,sound,ui,wipe,refresh,switchRoute){
  const gesture=()=>{if(!sim.paused)sound.start()};
  const straighten=()=>{opt.yaw=0;opt.pitch=0;opt.zoom=1};
  function windshield(n){
+    stopMoving();
     straighten();previous=null;opt.looking=false;opt.view=0;opt.framing=n;
     $('camera').value='0';$('framing').value=n;
     if(!menu.open)ui.toast('운전실 · '+$('framing').selectedOptions[0].textContent)
@@ -21,15 +27,17 @@ export function controls(sim,opt,sound,ui,wipe,refresh,switchRoute){
  let previous=null;
  function sideView(on,automatic){
    if(on&&opt.view!==3){
+      stopMoving();opt.walk=spawn();
       previous={view:opt.view,yaw:opt.yaw,pitch:opt.pitch,zoom:opt.zoom};
       straighten();opt.view=3;opt.looking=automatic
    }else if(!on&&opt.view===3){
-      if(previous)Object.assign(opt,previous);else{opt.view=0;straighten()}
+      stopMoving();if(previous)Object.assign(opt,previous);else{opt.view=0;straighten()}
       previous=null;opt.looking=false
    }else return;
    if(!automatic)ui.camera()
  }
  function release(){
+   cancelLever();
    if(held)held.classList.remove('press');
    held=null;activeKey=null;clearTimeout(holdTimer)
  }
@@ -41,8 +49,8 @@ export function controls(sim,opt,sound,ui,wipe,refresh,switchRoute){
  }
  function begin(s=0,board=false,service=0,short=false,depart=false){
    const automatic=sim.auto;
-   release();ui.resume();ui.hide(false);
-   switchRoute(service,s,short);
+   stopMoving();ui.resume();ui.hide(false);
+   switchRoute(service,s,short,board);
    straighten();previous=null;opt.looking=false;opt.view=0;opt.stroke=0;opt.rainAge=24;
    if(board){sim.rate=1;sideView(true,true)}
    if(depart){
@@ -53,7 +61,7 @@ export function controls(sim,opt,sound,ui,wipe,refresh,switchRoute){
    ui.toast(board?sim.target.name+' · '+doorText(sim.target)+' 출입문':sim.preview?sim.zone+' · 자동 운전':sim.here.name+'에서 출발합니다.')
  }
  function pause(){
-   release();
+   stopMoving();
    if(sim.complete)return;
    if(menu.open){ui.resume();refresh()}
    else ui.menu()
@@ -61,10 +69,16 @@ export function controls(sim,opt,sound,ui,wipe,refresh,switchRoute){
  function rain(on){
    opt.rain=on;opt.rainAge=24;
    if(on){opt.snow=false;$('snow').checked=false}
+   saveScenery(opt);
    if(!menu.open)ui.toast(on?'빗방울 켜짐 · R 와이퍼':'빗방울 꺼짐')
  }
+ const handles={
+   power:()=>sim.stepNotch(1),brake:()=>sim.stepNotch(-1),
+   releaseBrake:()=>sim.easeNotch(-1),reducePower:()=>sim.easeNotch(1)
+ };
  function action(name){
    if(name==='menu')name='pause';
+   if(name==='neutral'||name==='emergency'||name==='auto')release();
    if(name==='replayGuide'){
      if(!menu.open||sim.complete)return;
      if(opt.view===3)sideView(false,true);
@@ -84,13 +98,12 @@ export function controls(sim,opt,sound,ui,wipe,refresh,switchRoute){
    if(sim.paused&&!['resume','restart','pause','hide','full'].includes(name))return;
    if(name!=='audio'&&name!=='pause'&&name!=='music')gesture();
    if(name==='auto'||name==='power')ui.music.begin();
-   switch(name){
-     case 'power':sim.stepNotch(1);break;
-     case 'brake':sim.stepNotch(-1);break;
+   if(Object.hasOwn(handles,name))handles[name]();
+   else switch(name){
      case 'neutral':sim.command(0);break;
      case 'emergency':sim.command(-8);break;
      case 'door':sim.door();break;
-     case 'auto':sim.setAuto();break;
+     case 'auto':if(sim.request!==-8)sim.setAuto();break;
      case 'hud':ui.hide();break;
      case 'rate':
        sim.rate=sim.rate===4?1:sim.rate*2;
@@ -99,20 +112,20 @@ export function controls(sim,opt,sound,ui,wipe,refresh,switchRoute){
        ui.music.toggleMute();
        ui.toast(sound.enabled?(sound.failed?'소리를 사용할 수 없습니다.':'소리 켜짐'):'소리 꺼짐');break;
      case 'view':
-       straighten();previous=null;opt.looking=false;opt.view=opt.view===3?0:(opt.view+1)%3;ui.camera();break;
+       stopMoving();straighten();previous=null;opt.looking=false;opt.view=opt.view===3?0:(opt.view+1)%3;ui.camera();break;
      case 'side':sideView(opt.view!==3,false);break;
      case 'doorCamera':
        if(!sim.auto&&sim.waiting&&opt.doorMonitor)sideView(true,true);
        break;
      case 'framing':windshield((opt.framing+1)%3);break;
      case 'straight':
-       straighten();previous=null;opt.looking=false;if(opt.view===3)opt.view=0;break;
+       stopMoving();straighten();previous=null;opt.looking=false;if(opt.view===3)opt.view=0;break;
      case 'wiper':if(opt.view===0||opt.view===2)wipe();else ui.toast('운전실에서 와이퍼를 사용할 수 있습니다.');break;
      case 'drops':rain(!opt.rain);break;
      case 'full':toggleFull();break;
      case 'pause':pause();break;
-     case 'music':release();ui.music.open();break;
-     case 'chart':release();ui.openMap();break;
+     case 'music':stopMoving();ui.music.open();break;
+     case 'chart':stopMoving();ui.openMap();break;
      case 'routes':pause();$('service').focus({preventScroll:true});break;
      case 'resume':if(sim.complete)begin(sim.stops[sim.startIndex].s,false,ui.service(),sim.shortTrip);else pause();break;
      case 'restart':begin(0,false,ui.service());break;
@@ -127,50 +140,75 @@ export function controls(sim,opt,sound,ui,wipe,refresh,switchRoute){
    action(dir);
    const repeat=()=>{
       if(!held||sim.paused||sim.waiting||sim.complete||sim.state==='missed'){release();return}
-      if(dir==='power'?sim.request<4:sim.request> -7)sim.stepNotch(dir==='power'?1:-1);
+     const before=sim.request;
+     handles[dir]();
+     if(before===sim.request){release();return}
       holdTimer=setTimeout(repeat,161)
    };
    holdTimer=setTimeout(repeat,328)
  }
- const resolveButton=name=>document.querySelector('[data-do="'+name+'"]');
- const repeatable=key=>key==='power'||key==='brake';
- document.addEventListener('pointerdown',e=>{
-    let btn=e.target.closest('button[data-do]');
-    if(e.button!==0||!btn||btn.disabled)return;
-    if(repeatable(btn.dataset.do)){
-       btn.setPointerCapture(e.pointerId);
-       startRepeat(btn,btn.dataset.do,e.pointerId)
-    }
+ const repeatable=key=>Object.hasOwn(handles,key);
+ const cancelLever=leverInput(sim,release,n=>{
+   gesture();
+   if(n>0)ui.music.begin();
+   sim.command(n);ui.update()
  });
- for(const id of ['pointerup','pointercancel','lostpointercapture'])document.addEventListener(id,e=>{
-   if(e.pointerId===activeKey)release()
- });
+ const walking=new Set(),directions=['KeyW','KeyA','KeyS','KeyD'];
+ function stopMoving(){
+   walking.clear();release();drag=null
+ }
+ function walk(dt){
+   if(!walking.size)return;
+   if(opt.view!==3||sim.paused||document.hidden){walking.clear();return}
+   const down=code=>walking.has(code)?1:0;
+   opt.walk=walkStep(opt.walk,opt.yaw,down('KeyW')-down('KeyS'),down('KeyD')-down('KeyA'),dt,passengerFlow(sim,opt.walk))
+ }
+ function takeControl(){
+   // Expand the door monitor without teleporting back to the aisle.
+   if(opt.looking){
+     const side=doorSide(sim.target);
+     opt.walk={x:0,z:.019-.713*side};
+     opt.looking=false;
+     move(opt.yaw+90*side-180,opt.pitch-.58);
+     if(drag){drag.yaw+=90*side-180;drag.pitch-=.58}
+   }
+ }
  document.addEventListener('click',e=>{
     let btn=e.target.closest('button');
     if(!btn||btn.disabled)return;
     const {do:key,tab,start}=btn.dataset;
-    if(key&&!(repeatable(key)&&e.detail>0))action(key);
+    // Blur before opening a dialog. Otherwise closing it restores focus
+    // to the tapped HUD button and the next Space activates it again.
+    if(e.detail>0&&!btn.closest('dialog'))btn.blur();
+    if(key)action(key);
     else if(tab)ui.tab(tab);
     else if(start!==undefined)begin(+start,btn.hasAttribute('data-boarding'),+(btn.dataset.service||0));
-    if(e.detail>0&&!btn.closest('dialog'))btn.blur()
  });
  document.addEventListener('keydown',e=>{
    if(e.metaKey||e.altKey||e.ctrlKey)return;
-   if($('mapDialog').open||$('musicDialog').open||e.defaultPrevented)return;
+   if($('updates').open||$('mapDialog').open||$('musicDialog').open||e.defaultPrevented)return;
    if(menu.open){
      if(e.code==='KeyP'&&!sim.complete&&!e.repeat)pause();
      if(e.code==='KeyM'&&!e.repeat){e.preventDefault();ui.music.toggleMute()}
      if(e.code==='KeyL'&&sim.complete&&!e.repeat){e.preventDefault();ui.planTrip()}
      return
    }
+   if(opt.view===3&&directions.includes(e.code)){
+     e.preventDefault();
+     if(!e.repeat&&!sim.paused){gesture();takeControl();walking.add(e.code)}
+     return
+   }
    const k=keys[e.code];
    if(!k)return;
-   if(e.code==='Space'&&document.activeElement?.matches('button:focus-visible'))return;
+   // Explicit keyboard navigation still activates buttons, except that
+   // the emergency latch must always be releasable with Space.
+   if(e.code==='Space'&&sim.request!==-8&&document.activeElement?.matches('button:focus-visible'))return;
    e.preventDefault();if(e.repeat)return;
-   if(repeatable(k))startRepeat(resolveButton(k),k,e.code);
-   else action(k)
+   if(repeatable(k))startRepeat($('lever'),k,e.code);
+   else{if(k==='neutral'||k==='emergency'||k==='auto')release();action(k)}
  });
  document.addEventListener('keyup',e=>{
+    walking.delete(e.code);
     if(e.code===activeKey)release()
  });
  menu.addEventListener('cancel',e=>{
@@ -187,12 +225,22 @@ export function controls(sim,opt,sound,ui,wipe,refresh,switchRoute){
    assist:input=>sim.assist=input.checked,
    dwell:input=>sim.realDwell=input.checked,
    quality:input=>{opt.quality=+input.value;opt.scale=1;opt.adaptive=false},
-   camera:input=>{straighten();previous=null;opt.looking=false;opt.view=+input.value},
+   camera:input=>{stopMoving();straighten();previous=null;opt.looking=false;opt.view=+input.value;opt.walk=spawn()},
    framing:input=>windshield(+input.value),
    doorMonitor:input=>{opt.doorMonitor=input.checked},
    autoLook:input=>{opt.autoLook=input.checked;if(sim.auto&&!opt.autoLook&&opt.looking)sideView(false,true);$('camera').value=opt.view},
    drops:input=>rain(input.checked),
-   snow:input=>{opt.snow=input.checked;if(opt.snow){opt.rain=false;$('drops').checked=false}},
+   season:input=>{
+     opt.season=input.value;
+     opt.snow=$('snow').checked=opt.season==='winter'&&!opt.rain;
+     saveScenery(opt)
+   },
+   koreaTime:input=>{opt.koreaTime=input.checked;saveScenery(opt)},
+   snow:input=>{
+     opt.snow=input.checked;
+     if(opt.snow){opt.rain=false;$('drops').checked=false;opt.season=$('season').value='winter'}
+     saveScenery(opt)
+   },
    minimap:input=>{opt.minimap=input.checked},
    shake:input=>opt.shake=input.checked
  }))$(el).addEventListener('input',e=>{set(e.target);refresh()});
@@ -226,9 +274,11 @@ export function controls(sim,opt,sound,ui,wipe,refresh,switchRoute){
     e.preventDefault();
     opt.zoom=clamp(opt.zoom*(1+clamp(e.deltaY*.0012,-.17,.18)),.584,1.192)
  },{passive:false});
- window.addEventListener('blur',()=>{release();drag=null});
+ window.addEventListener('blur',stopMoving);
+ // Dialogs opened from the map, music player or toolbar also cancel held keys.
+ document.addEventListener('focusin',e=>{if(e.target.closest('dialog[open]'))stopMoving()});
  document.addEventListener('visibilitychange',()=>{
-    release();drag=null;
+    stopMoving();
     if(document.hidden&&!menu.open&&!sim.paused&&sim.state!=='ready'&&!sim.complete)pause();
     else if(document.hidden)sound.pause(true);
     else if(!menu.open&&!sim.paused)sound.pause(false);
@@ -236,5 +286,5 @@ export function controls(sim,opt,sound,ui,wipe,refresh,switchRoute){
  });
  window.addEventListener('resize',refresh);
  document.addEventListener('fullscreenchange',refresh);
- return {release,begin,pause,sideView}
+ return {release:stopMoving,begin,pause,sideView,walk}
 }

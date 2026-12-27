@@ -3,7 +3,22 @@
 // of the direction of travel and stable on curved or sloped track.
 uniform vec3 carriage;
 uniform vec4 saloonMessage;
+uniform sampler2D wallPrints;
 uniform float doorLamp;
+
+// The roof shields people from the outdoor cascaded shadow map. Use the
+// same long fixtures as the seats with a broad bounce from the aisle.
+vec3 passengerLight(vec3 pos,vec3 normal,vec3 view,vec3 albedo){
+ mat3 local=transpose(mat3(-along,cross(across,along),across));
+ vec3 p=local*(pos-carriage),n=local*normal;
+ vec2 l=normalize(vec2(2.28-p.y,-.61-p.z)),r=normalize(vec2(2.28-p.y,.61-p.z));
+ float strip=.5*(sat(.46+.54*dot(n.yz,l))+sat(.46+.54*dot(n.yz,r)));
+ float fill=sat(.5+.5*dot(n,normalize(vec3(.48,.18,-p.z))));
+ float low=1.-smoothstep(.02,.68,p.y);
+ vec3 lit=vec3(.505,.497,.48)+vec3(.60,.63,.65)*strip+vec3(.13,.14,.16)*fill;
+ float edge=pow(1.-sat(dot(normal,view)),3.);
+ return (albedo*albedo*lit+(.016*edge+.002)*strip)*(1.-.285*low);
+}
 
 vec4 interior(int mat, vec3 pos, vec3 worldView, vec3 worldN, float dist){
  mat3 local=transpose(mat3(-along,cross(across,along),across));
@@ -62,23 +77,17 @@ vec4 interior(int mat, vec3 pos, vec3 worldView, vec3 worldN, float dist){
  }
  if(mat==68)return vec4(doorLamp*p.z>.008?vec3(1.,.222,.033):vec3(.613,.955,.783),1.);
  if(mat==7||mat==17){
-    albedo*=texture(labels,tex).rgb;
+    albedo*=tex.x>1.5?texture(wallPrints,tex-vec2(2.,0.)).rgb:texture(labels,tex).rgb;
     energy=mix(energy,vec3(.954),.64);
     shade=mix(shade,1.,.59);
     spec=reflection*.044;
  }else if(mat==16){
-    // Interior reflections on the windows follow the viewer. Keep the
-    // glazed opening clear enough to observe the moving platform doors.
-    float d=(1.444+width)/max(.01,abs(r.z));
-    vec2 opposite=p.xy+r.xy*d;
-    float panel=abs(fract(opposite.x/4.603+.5)-.5)*4.603;
-    float darkPane=band(opposite.y,.964,1.891,.096)*smoothstep(.064,.147,panel);
-    float chair=band(opposite.y,.41,.944,.048)*smoothstep(.78,1.08,panel);
-    vec3 mirrored=mix(vec3(.62,.698,.692),vec3(.158,.22,.242),darkPane);
-    mirrored=mix(mirrored,vec3(.142,.322,.461),chair);
-    float glint=max(line,.38*bounced);
-    opacity=clamp(.133+.204*edge+glint*.457,.094,.782);
-    return vec4(mix(mirrored,lamps,glint),opacity);
+    // Clean glazing. Only the broad reflection of the cove lights and a
+    // grazing-angle tint move across the actual scenery behind the glass.
+    float glint=max(.49*line,.32*bounced);
+    vec3 tint=mix(vec3(.21,.28,.31),vec3(.52,.60,.63),smoothstep(-.55,.72,r.y));
+    opacity=.052+.13*edge+.28*glint;
+    return vec4(mix(tint,lamps,glint),opacity);
  }else if(mat==64){
     // Inlaid green centre roll, welded side courses and a muted satin sheen.
     float pix=max(fwidth(width),.003);
@@ -105,25 +114,28 @@ vec4 interior(int mat, vec3 pos, vec3 worldView, vec3 worldN, float dist){
     shade*=1.-.224*exp(-sq((p.y-.514)/.085))*smoothstep(1.084,1.249,width);
     shade*=1.-.163*exp(-sq((seam-.829)/.18));
     energy+=.15*vec3(.337,.587,.917)*sat(dot(n,normalize(vec3(.39,1.,-.23))));
- }else if(mat==3||mat==66){
-    bool tube=mat==66;
+ }else if(mat==66){
+    // Satin steel. Broad strips relative to the viewer stay continuous
+    // along a rail, even when the tube is just a few pixels across.
+    float sideLight=dot(cross(n,v),vec3(.21,-.96,.16))+.71*n.y;
+    float detail=1.-smoothstep(1.5,6.5,dist);
+    float key=exp(-sq((sideLight-.27)*4.1));
+    float fill=exp(-sq((sideLight+.62)*4.6));
+    float sky=smoothstep(-.6,.9,r.y);
+    vec3 room=mix(vec3(.205,.253,.31),vec3(.535,.576,.6),sky);
+    vec3 sheen=lamps*mix(.14,.84*key+.33*fill,detail);
+    energy*=.163;
+    spec=(albedo*albedo*(room+sheen)+lamps*.089*edge)*shade;
+ }else if(mat==3){
     vec2 brushed=vec2(abs(n.x)>.72?p.z:p.x,p.y);
     float grain=texture(surfaces,vec3(brushed*vec2(.174,8.261),2.)).g;
-    float polish=tube?.946:.513;
     float striation=.174*exp(-sq((r.y-.41)*9.))+.128*exp(-sq((r.y+.38)*6.))+
        .35*exp(-sq((r.z+.72)*13.))+.23*exp(-sq((r.z-.849)*14.));
     float ambient=.13+.32*smoothstep(-.35,.24,r.y)+.26*crossBeam+.31*abs(r.x);
-    // Narrow reflections from the rails, opposite sill, shadowed seats
-    // and ceiling give polished steel a very different finish from enamel.
-    float lounge=band(r.y,-.61,-.06,.061);
-    float bay=.36+.64*abs(sin(2.78*atan(r.z,r.x)+.7));
-    float envLight=ambient*.641*(1.-lounge*.749)*bay;
-    energy*=tube?.049:.361;
-    if(!tube)energy*=.72+.21*smoothstep(.2,1.894,p.y)+.17*sin(p.y*4.719+r.z*3.);
-    vec3 gloss=lamps*((tube?envLight:ambient*.243)+striation*polish);
-    gloss+=vec3(.011,.05,.081)*lounge;
-    spec=albedo*albedo*(gloss+reflection*(.214+1.514*polish));
-    if(tube)spec+=lamps*.658*exp(-sq((bay-.52)*19.));
+    energy*=.361*(.72+.21*smoothstep(.2,1.894,p.y)+.17*sin(p.y*4.719+r.z*3.));
+    vec3 gloss=lamps*(ambient*.243+striation*.513);
+    gloss+=vec3(.011,.05,.081)*band(r.y,-.61,-.06,.061);
+    spec=albedo*albedo*(gloss+reflection*.991);
     spec+=vec3(.03,.047,.053)*edge;
     spec*=shade*(.753+.52*grain);
     albedo*=.896+.203*grain;

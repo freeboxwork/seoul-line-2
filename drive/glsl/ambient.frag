@@ -9,6 +9,8 @@ uniform sampler2DShadow shadows,skylineDepth;
 uniform mat4 lightVP,skylineVP;
 uniform vec3 eye,sun,forward,screenRight,screenUp,along,across;
 uniform float inside,pathS,station;
+uniform vec3 carriage;
+uniform vec2 coachRange;
 uniform int quality;
 out vec4 pixel;
 // The bottom tenth of the range belongs to the cab, already shaded in Cycles.
@@ -68,7 +70,12 @@ void main(){
  float z=-o.z;
  pixel=vec4(1.,clamp(z*.025,0.,1.),0.,1.);
  float seed=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
- if(z>.43)pixel.b=clamp(volume(o,seed)*.62,0.,1.);
+ // The indoor section is lit by diffused strips. Keep floor contact, but
+ // don't project outside shafts or a large, noisy AO kernel onto faces.
+ vec3 local=eye-carriage+screenRight*o.x+screenUp*o.y-forward*o.z;
+ float rear=-dot(local,along);
+ bool coach=rear>coachRange.x&&rear<coachRange.y&&abs(dot(local,across))<1.62;
+ if(!coach&&z>.43)pixel.b=clamp(volume(o,seed)*.62,0.,1.);
  if(z<.19||z>58.)return;
  vec3 dx=closer(point(pos+vec2(1,0))-o,o-point(pos-vec2(1,0)));
  vec3 dy=closer(point(pos+vec2(0,1))-o,o-point(pos-vec2(0,1)));
@@ -87,5 +94,6 @@ void main(){
    axis=turn*axis;
  }
  float ao=clamp(1.-shade*.13,.377,1.);
+ if(coach)ao=mix(ao,1.,.25+.50*smoothstep(.46,.95,dot(local,cross(across,along))));
  pixel.r=mix(ao,1.,smoothstep(25.,58.,z));
 }

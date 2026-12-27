@@ -1,6 +1,19 @@
 // Calibration for this game, in metres, whole timetable seconds and points.
 export const preciseCm=30, onTimeSeconds=3;
 export const centimetres=m=>Math.sign(m)*Math.round(Math.abs(m)*100+1e-7)||0;
+// One sign convention for the approach, original stop and recovered stop.
+export function stopReading(s){
+ const previous=s.stopsMade.at(-1);
+ const logged=s.waiting||s.complete||s.state==='ready'&&previous?.index===s.idx-1;
+ if(!logged&&s.state!=='missed'&&!(s.state==='run'&&!s.willPass&&
+   (s.left<=2.5||s.left<=100&&s.v===0&&s.timer>2)))return null;
+ const cm=logged?previous.cm:centimetres(-s.left);
+ const metres=Math.abs(cm)>250;
+ return {cm,unit:metres?'m':'cm',number:(cm>0?'+':cm<0?'−':'')+
+    (metres?(Math.abs(cm)/100).toFixed(2):Math.abs(cm)),
+    side:cm===0?'정위치':cm>0?'초과':s.v>0?'남음':'미달',
+    caption:logged&&previous.recovered?'복구 전 오차':s.v>0?'정지점까지':'정차 오차'};
+}
 const score=x=>Math.max(0,Math.min(100,Math.round(x)));
 
 // Two damped responses at the physics tick rate. The body leans against the

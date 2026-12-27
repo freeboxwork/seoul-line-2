@@ -64,7 +64,8 @@ test('controller notches, cancellation, time freeze and EB',()=>{
  for(let k=0;k<6;k++)s.stepNotch(1);
  assert.equal(label(s.request),'P4');
  until(s,x=>x.s>64);
- s.stepNotch(-1);assert.equal(s.request,0);s.stepNotch(-1);assert.equal(label(s.request),'B1');
+ for(const n of [3,2,1,0,-1]){s.stepNotch(-1);assert.equal(s.request,n)}
+ assert.equal(label(s.request),'B1');
  s.setAuto(true);assert.equal(s.auto,true);
  s.paused=true;
  const t=s.time,m=s.s;

@@ -80,8 +80,10 @@ export function texture(g,slot,image,{clamp=true,aniso=0,mip=true}={}){
 }
 export function maps(g,slot,images){
  const t=g.createTexture(),d=g.TEXTURE_2D_ARRAY;unit(g,slot,t,d);
- g.texStorage3D(d,11,g.RGBA8,1024,1024,images.length);
- images.forEach((image,i)=>g.texSubImage3D(d,0,0,0,i,1024,1024,1,g.RGBA,g.UNSIGNED_BYTE,image));
+ const {width,height}=images[0];
+ if(images.some(i=>i.width!==width||i.height!==height))throw Error('Texture array dimensions');
+ g.texStorage3D(d,1+Math.floor(Math.log2(Math.max(width,height))),g.RGBA8,width,height,images.length);
+ images.forEach((image,i)=>g.texSubImage3D(d,0,0,0,i,width,height,1,g.RGBA,g.UNSIGNED_BYTE,image));
  g.texParameteri(d,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);g.texParameteri(d,g.TEXTURE_MAG_FILTER,g.LINEAR);
  g.generateMipmap(d);
  const e=g.getExtension('EXT_texture_filter_anisotropic');if(e)g.texParameterf(d,e.TEXTURE_MAX_ANISOTROPY_EXT,4);

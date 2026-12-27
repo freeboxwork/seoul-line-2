@@ -38,8 +38,11 @@ try{
  await p.waitForSelector('#loading[hidden]',{state:'attached'});
  assert.deepEqual([...urls].filter(f=>f.endsWith('.mp3')||f.endsWith('.mp4')),[]);
  console.log(channel,'ready',urls.size,'requests before first input');
+ assert.ok(await p.locator('#updates[open]').isVisible());
+ await shot('Line2-Update');
+ await click('#newsDone');
  assert.equal(await p.locator('dialog[open]').count(),0);
- for(const where of ['hud','menu']){
+ for(const where of ['hud','menu','updates']){
    const link=p.locator('[data-feedback='+where+']');
    assert.equal(await link.getAttribute('href'),'https://nullbytestudio.com/feedback/new?game=seoul-line-2');
    assert.equal(await link.getAttribute('target'),'_blank');
@@ -47,11 +50,13 @@ try{
  }
  await click('#endLesson');
  await click('#quick [data-do=menu]');await click('[data-tab=mixer]');
- assert.match(await p.locator('label[for=speak]').innerText(),/Fish Audio · AI 합성 음성/);
+ assert.match(await p.locator('label[for=speak]').innerText(),/한국어 · 영어 · 중국어 · 일본어/);
+ assert.equal(await p.locator('#paLanguage').inputValue(),'standard');
  await shot('Line2-Audio');
+ await p.locator('#paLanguage').selectOption('all');
  await click('[data-tab=about]');
- assert.match(await p.locator('#about').innerText(),/Fish Audio 강희선 지하철 안내방송 모델 \(AI 합성\)/);
- await p.locator('#about p').filter({hasText:'Fish Audio'}).scrollIntoViewIfNeeded();
+ assert.match(await p.locator('#about').innerText(),/Fish Audio 하윤 · Supertonic 3 · MeloTTS \(AI 합성\)/);
+ await p.locator('#about p').filter({hasText:'Supertonic 3'}).scrollIntoViewIfNeeded();
  await shot('Line2-Credits');
  await click('#resume');await click('#auto');
  await p.waitForSelector('#nowPlaying.on');
@@ -78,6 +83,8 @@ try{
  await click('#quick [data-do=menu]');await click('[data-tab=boarding]');await click('[data-start="2798.8"]');
  await p.waitForFunction(()=>document.getElementById('station').textContent==='잠실'&&document.getElementById('speed').textContent==='0');
  await p.waitForTimeout(4300);
+ assert.equal(await p.locator('#offsetLabel').textContent(),'정차 오차');
+ assert.equal(await p.locator('#offsetUnit').textContent(),'cm');
  await shot('Line2-Doors');
  await p.keyboard.press('q');await p.waitForSelector('#hud:not(.side-view)');
  await click('#quick [data-do=menu]');

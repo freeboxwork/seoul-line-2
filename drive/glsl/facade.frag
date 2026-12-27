@@ -67,7 +67,7 @@ void facade(int type,vec3 P,vec3 V,vec3 N,vec2 uv,vec2 deriv,float dist,
    float furniture=band(room.x,.19,.71,.019)*(1.-smoothstep(.182,.226,room.y));
    float shadow=mix(1.,.664,side)*mix(1.,.785,furniture);
    shadow*=.68+.32*smoothstep(0.,.227,1.-q.y);
-   float occupancy=smoothstep(office?.805:.885,.996,suite)*(.54+.46*seed);
+   float occupancy=smoothstep(mix(office?.62:.39,office?.805:.885,daylight),.996,suite)*(.54+.46*seed);
    float glow=occupancy*(.265+.32*ceiling+.268*room.y);
    vec3 warmth=mix(vec3(1.,.552,.212),vec3(.88,.845,.696),smoothstep(.45,.961,seed));
    vec3 inner=mix(vec3(.135,.175,.228),vec3(.376,.367,.337),seed*.43);
@@ -93,8 +93,8 @@ void facade(int type,vec3 P,vec3 V,vec3 N,vec2 uv,vec2 deriv,float dist,
    wall*=1.-near*.196*smoothstep(.747,.974,f.y);
    float high=smoothstep(12.,88.,P.y);
    float shine=pow(sat(dot(R,sun)),457.);
-   lightOut+=glassFiltered*(glazing*glazing*(.103+.18*high+.13*fresnel)+
-       warmth*glow*mix(.21,1.,near)+sunColor*.516*shine);
+   lightOut+=glassFiltered*(mix(.057,1.,daylight)*glazing*glazing*(.103+.18*high+.13*fresnel)+
+       warmth*glow*mix(.21,1.,near)*mix(1.62,1.,daylight)+sunColor*.516*shine*daylight);
    specular=mix(.014,.052,glassFiltered);
    rough=mix(.682,.216,glassFiltered);
 }

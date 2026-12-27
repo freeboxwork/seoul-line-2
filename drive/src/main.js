@@ -9,10 +9,13 @@ import {Sound} from './audio.js';
 import {$,initIcons,interfaceFor,routeImage} from './ui.js';
 import {doorCamera} from './door-camera.js';
 import {controls} from './controls.js';
+import {loadScenery} from './daylight.js';
+import {updateNotice} from './updates.js';
 
 const canvas=$('world');
 const opt={view:0,framing:1,yaw:0,pitch:0,zoom:1,quality:1,scale:1,snow:true,snowTime:11,rain:false,stroke:0,rainAge:24,idle:0,exposure:1,
- shake:!matchMedia('(prefers-reduced-motion: reduce)').matches,minimap:true,adaptive:true,doorMonitor:true,autoLook:true,looking:false};
+ season:'winter',koreaTime:false,shake:!matchMedia('(prefers-reduced-motion: reduce)').matches,minimap:true,adaptive:true,doorMonitor:true,autoLook:true,looking:false};
+loadScenery(opt);
 function fail(e){
  console.error(e);
  document.body.dataset.error=String(e);
@@ -40,7 +43,7 @@ async function start(){
  const routes=[route,...data.network.services];
  const startAt=guideDeparture(routes,location.hash);
  const service=startAt?.service||route;
- const sim=new Run(service);sim.realDwell=true;
+ const sim=new Run(service,undefined,routes);sim.realDwell=true;
  if(startAt)sim.startAt(startAt.first.s);
  const loopTrip=service.cars===10&&sim.s===0;
  routeImage($('loading'),service);
@@ -65,14 +68,15 @@ async function start(){
  ui.music=music;
  const chart=liveMap(sim,opt,sound,routes,data.streets,refresh,ui.plan);
  ui.openMap=chart.open;
- const actions=controls(sim,opt,sound,ui,wipe,refresh,(index,s,short)=>{
+ const actions=controls(sim,opt,sound,ui,wipe,refresh,(index,s,short,board)=>{
     const selected=routes[index];
     if(!selected)throw Error('선택한 노선을 찾을 수 없습니다.');
     r.changeRoute(selected);
-    sim.useRoute(selected,s,short);
+    sim.useRoute(selected,s,short,board);
     badFrames=rateAccumulator=frameCount=0
  });
  sim.events=(name)=>{
+    if(name==='connection'){r.changeRoute(sim.route);monitor.clear()}
     sound.event(name,sim);
     if(name==='complete'){actions.release();doneAt=performance.now()+1270}
     if(name==='arrival'||name==='mode'&&sim.waiting){
@@ -92,10 +96,11 @@ async function start(){
     if(doneAt&&now>=doneAt){ui.menu(true);doneAt=0}
     if(sim.paused&&!dirty){last=0;return}
     const dt=last?Math.max(0,(now-last)/1000):0;
-    if(!dirty&&sim.state==='ready'&&!wiping&&dt<.028)return;
+    if(!dirty&&sim.state==='ready'&&!wiping&&opt.view!==3&&dt<.028)return;
     last=now;
     if(!sim.paused){
       if(sim.state==='ready'||sim.state==='missed'||sim.complete)opt.idle+=dt;
+      actions.walk(dt);
       sim.tick(dt);
       opt.rainAge+=dt;
       if(opt.snow)opt.snowTime+=Math.min(.12,dt);
@@ -132,6 +137,7 @@ async function start(){
    fail(new Error('그래픽 연결이 끊겼습니다. 복구되면 다시 시도하세요.'))
  });
  status('운행 준비 완료',1);
+ updateNotice(sim,refresh);
  ui.update();r.draw(sim);await frame();await frame();
  $('hud').hidden=false;chart.update();$('loading').classList.add('ready');
  setTimeout(()=>{$('loading').hidden=true},440);

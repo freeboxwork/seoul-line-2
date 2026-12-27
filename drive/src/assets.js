@@ -8,8 +8,8 @@ export async function loadAssets(progress){
  for(const file of files){
     const dot=file.lastIndexOf('.'),name=file.slice(0,dot),ext=file.slice(dot+1);
     const asset=new URL('drive/data/'+file,document.baseURI);
-    // A new recording must not play from an older, same-named browser cache.
-    if(__PA_REVISIONS__[file])asset.searchParams.set('v',__PA_REVISIONS__[file]);
+    // Keep same-named assets in step with the loaded game.
+    if(__ASSET_REVISIONS__[file])asset.searchParams.set('v',__ASSET_REVISIONS__[file]);
     const url=asset.href;
     const response=async()=>{
        const res=await fetch(url);

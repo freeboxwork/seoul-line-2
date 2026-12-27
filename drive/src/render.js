@@ -1,12 +1,16 @@
 import {mat4,vec3,vec4} from 'gl-matrix';
 import {clamp,smooth} from './sim.js';
+import {seasons,seoulLight} from './daylight.js';
 import {alignment,landscapePlan,sub,vadd,side,up,forward,unit,cross,rand,deg} from './path.js';
 import {model,Builder,M,frustum} from './mesh.js';
 import {automobile,metropolis,districtTraffic,prepareDistrict,plantingClearance} from './city.js';
 import {bridgeTraffic} from './river-roads.js';
 import {driver,pivot} from './cab.js';
-import {saloon,firstCarDoors,leafPlane} from './saloon.js';
-import {doorOffset,doorOffsets,doorCentre,carPitch,screenLeaf} from './consist.js';
+import {wallAtlas} from './wall-atlas.js';
+import {passengerFlow} from './passengers.js';
+import {passengerModels} from './rider-mesh.js';
+import {saloon,firstCarDoors,carEnds,leafPlane} from './saloon.js';
+import {doorOffset,doorOffsets,doorCentre,carPitch,eyeSetback,screenLeaf} from './consist.js';
 import {passingConsist,destinationBoards} from './encounter.js';
 import {carCount,riverSpan,doorSide} from './services.js';
 import {prepareSection,SECTION,movingDoors,ballast} from './rail.js';
@@ -100,23 +104,19 @@ function passengers(path){
        let n=random()<[.59,.68,.924,.65,.71][group]?1:0;
        if(n&&random()<.296)n++;
        if(group===2&&n===2)n++;
-       const waitingAtDoor=side===1&&bay===0;
-       if(side===1&&(bay===1||bay===2))n=1;
-       if(waitingAtDoor)n=seed%7===0?1:seed%5===0?3:2;
+       // The four passenger-car doors use the same animated queue in
+       // both cab and saloon views, including after the train sets off.
+       if(side===1&&bay<4)continue;
        for(let j=0;j<n;j++){
-         const s=doorCentre(station,bay,side,path.data.lead)+(waitingAtDoor?
-             (j===0?1:j===1?-1:1.68)*random(.85,1.225)*(seed%2===0?1:-1):
-             (j===1?-1:1)*(random(.754,1.308)+(j===2?.668:0)));
-         const fr=path.pose(s),x=waitingAtDoor?edge*[random(2.957,3.417),random(3.084,3.599),4.016][j]:(side===1?0:fr.op)+side*edge*(random(2.83,3.711)+j*.422);
-         const kind=waitingAtDoor?[[0,1,2],[2,0,1],[0,1,2],[1,2,0],[2,0,1]][group][j]:(bay+id+j+(random()>.71?1:0))%3;
-         const scale=random(.946,1.065);
+         const s=doorCentre(station,bay,side,path.data.lead)+
+             (j===1?-1:1)*(random(.754,1.308)+(j===2?.72:0));
+         const fr=path.pose(s),x=(side===1?0:fr.op)+side*edge*(random(2.83,3.711)+j*.422);
+         const kind=(bay*7+seed+j*4+(side>0?0:6))%15;
+         const scale=random(.963,1.032);
          const t=basis(fr.r,fr.u,fr.f.map(x=>-x),fr.point(x,1.165));
-         const facing=waitingAtDoor?edge*(j===1?1:-1)*(seed%2===0?1:-1)*random(.27,1.14):random(-1.18,.76);
-         mat4.rotateY(t,t,(side*edge>0?Math.PI:0)+facing);
+         mat4.rotateY(t,t,-side*edge*Math.PI/2+random(-.63,.63));
          mat4.scale(t,t,[scale,scale,scale]);
-         const rgb=[[.843,.753,.611],[.583,.732,.713],[.842,.667,.626]][kind];
-         const tint=waitingAtDoor?1:random(.724,1.031);
-         items.push({id,s,x,kind,t,body:[...rgb.map(c=>c*tint),random(.863,1)]})
+         items.push({id,s,x,kind,t,body:[kind,random(.88,1.016),0,random(.91,1)]})
        }
      }
    }
@@ -166,7 +166,8 @@ export function createRenderer(canvas,route,data,opt,scenicRoute,monitor){
  const surfaceShadow=depthTarget(g,Math.min(maxTex,2048));bind(g,4,surfaceShadow.map);
  const areaShadow=depthTarget(g,1024,false);
  texture(g,5,photo('instruments'),{aniso:4});
- texture(g,6,photo('instruments-night'),{aniso:4});
+ const nightDesk=texture(g,6,photo('instruments-night'),{aniso:4});
+ let prints=null;
  field(g,8,384,384,data.waves);
  const radiance=field(g,11,640,288,data.irradiance);
  const dash=dashPainter();let meterTex;
@@ -185,7 +186,8 @@ export function createRenderer(canvas,route,data,opt,scenicRoute,monitor){
  let footprints=makeFeet();
  const disk=new Builder();disk.card([0,.012,0],1.452,1.169,side,forward,0,M.contact);
  const footprint=disk.upload(g);
- const cast=Array.from({length:3},(_,i)=>[0,1,2].map(q=>model(g,data['clay'+i+q])));
+ maps(g,5,Array.from({length:15},(_,i)=>photo('outfit'+i)));
+ const cast=passengerModels(g,data);
  const moving=carTypes.map((c,i)=>automobile(c,i===3).upload(g));
  const traffic=districtTraffic(data.city.roads,false,data.city.bankRoads);
  const stones=ballast().upload(g);
@@ -268,6 +270,7 @@ export function createRenderer(canvas,route,data,opt,scenicRoute,monitor){
    parts.clear();upcoming.clear();boardCache.clear();
    drawTies.free();footprints.free();
    for(const geom of [...doors,room.pocket,...room.leaves])geom.free();
+   if(prints){g.deleteTexture(prints);prints=null}
    g.deleteTexture(atlasTex);g.deleteTexture(alignmentField);
    route=next;path=alignment(next);atlas=labels;tiles=atlas.tiles;
    atlasTex=texture(g,2,atlas.canvas,{aniso:8});
@@ -394,6 +397,10 @@ export function createRenderer(canvas,route,data,opt,scenicRoute,monitor){
     const {fb,blur1,blur2,ao,reflection,platformMirror,screenMirror,output}=targets;
     const throughDoor=opt.view===3;
     const cabin=throughDoor&&!opt.looking;
+    if(throughDoor){
+       if(!prints)prints=texture(g,6,wallAtlas(route),{aniso:8});
+       else bind(g,6,prints)
+    }else bind(g,6,nightDesk);
     const viewing=doorSide(sim.target);
     const {v,elapsed}=sim,ts=sim.elapsed+opt.idle;
     const s=throughDoor?sim.doorwayS:sim.s;
@@ -417,14 +424,18 @@ export function createRenderer(canvas,route,data,opt,scenicRoute,monitor){
     const lineAngle=path.pose(s+8).f,curve=vec3.dot(lineAngle,current.r);
     const roll=speedSway*(-curve*.272+.00136*sway);
     const half=(cabin?Math.max(.48,Math.min(1.05,.989/aspect)):throughDoor?Math.max(.474,Math.min(.89,.904/aspect)):portrait?.64:Math.max(.435,Math.min(.544,(cameraMode===0?.847:.811)/aspect)))*opt.zoom*lens;
-    const offset=cabin?.09:0;
-    const cam=cameras(aspect,yaw,pitch,roll,k,{half,offset},[sway*.009*speedSway-(!cabin&&throughDoor?.713*viewing:.019),sin(s*.15)*.004*speedSway]);
+    const offset=cabin?-(opt.walk?.x??-.09):0;
+    const lateral=cabin?opt.walk?.z??0:throughDoor?.019-.713*viewing:0;
+    const cam=cameras(aspect,yaw,pitch,roll,k,{half,offset},[sway*.009*speedSway+lateral-.019,sin(s*.15)*.004*speedSway]);
     const {eye,VP,cabVP,aperture}=cam;
     // The fixed side lens sees only the immediate platform. Don't advance
     // or evict any of the driver's streaming jobs for this second pass.
     const visible=output?[-2,-1,0,1].map(d=>section(Math.floor(s/SECTION)+d,true)):makeParts(s,Math.abs(yaw)>40);
     const depth=path.depth(s),sunMap=shadowMatrix(k),inside=smooth(-5,12,depth),station=path.fadeStation(s);
-    const dark=smooth(-48,9,depth),solar=quality>0&&depth<37;
+    const skyTime=opt.koreaTime?seoulLight(Date.now()):null;
+    const daylight=skyTime?.dayLight??1,twilight=skyTime?.twilight??0;
+    const season=seasons.indexOf(opt.season);
+    const dark=Math.max(smooth(-48,9,depth),(1-daylight)*.96),solar=quality>0&&depth<37;
     const local=route.stations.find(o=>Math.abs(s-o.s+route.lead)<o.length*.5+39);
     const edge=local?doorSide(local):1;
     // Keep above-ground scenery out of the underground volume, including
@@ -438,8 +449,8 @@ export function createRenderer(canvas,route,data,opt,scenicRoute,monitor){
     const river=!output&&show&&quality>0&&!!riverSpan(route,s,267);
     const clip=threshold?[threshold.p[0],threshold.p[2],threshold.f[0]*gate.direction,threshold.f[2]*gate.direction]:[0,0,0,0];
     // Driver eye adapts gradually to the portal. The near lighting retains headlight detail.
-    const uniforms={eye,VP,projectOrigin:[0,0,0],portalClip:clip,portalLevel:threshold?.p[1]||0,
-        carriage:k.point(0,1.155).slice(0,3),saloonMessage:tiles['carNext'+sim.idx],doorLamp:sim.open*viewing,gripSway:opt.shake?-sim.ride.bag*.56:0,along:k.f,across:k.r,lightVP:sunMap,clockSec:ts,inside,aperture,sun:SUN,sky:0,surfaces:1,labels:2,park:3,
+    const uniforms={eye,VP,daylight,twilight,season,projectOrigin:[0,0,0],portalClip:clip,portalLevel:threshold?.p[1]||0,
+        carriage:k.point(0,1.155).slice(0,3),saloonMessage:tiles['carNext'+sim.idx],doorLamp:sim.open*viewing,gripSway:opt.shake?-sim.ride.bag*.56:0,along:k.f,across:k.r,lightVP:sunMap,clockSec:ts,inside,aperture,sun:SUN,sky:0,surfaces:1,labels:2,park:3,wardrobe:5,wallPrints:6,
         shadows:4,shadowEnable:solar?1:0,platformEdge:edge,snow:opt.snow?1:0,wet:opt.rain?1:0,doors:0,
         lightExp:1+.76*smooth(3,46,depth)-.38*station*inside,
         mirror:14,viewport:[fb.w,fb.h],waterMode:river?1:0,waves:8,quality,
@@ -473,15 +484,24 @@ export function createRenderer(canvas,route,data,opt,scenicRoute,monitor){
              }
           }
        }
-       // Local passengers stay at fixed standing positions. They never
-       // walk through the doors or appear/disappear as the doors close.
-       for(const [kind,x,z,angle] of [[0,4.011,.606,.872],[1,9.904,-.613,3.912],[2,12.294,.553,.86]]){
-          const t=basis(m.r,m.u,m.f.map(x=>-x),m.point(z,1.203,-x));
-          mat4.rotateY(t,t,angle);
-          const body=[[.772,.685,.56,.975],[.462,.729,.715,.967],[.538,.62,.76,.98]][kind];
-          actors.push([cast[kind][quality>0?2:0],3,t,m.p[3]-x,body,0,
-            [sim.ride.lean*(kind===0?1:.84),sim.ride.bag]])
-       }
+    }
+    cast.begin(ts);
+    for(const person of passengerFlow(sim,cabin?opt.walk:null)){
+       const {x,z,id,yaw,station,placement}=person;
+       if(!throughDoor&&Math.abs(z)<1.655)continue;
+       // A player standing in the path of an exchange should not see the
+       // inside of a passenger's head. Walking also follows these positions.
+       if(cabin&&Math.hypot(opt.walk.x-x,opt.walk.z-z)<.31)continue;
+       const at=station.s-doorOffset-x;
+       const platform=placement>0?path.pose(at):null;
+       const fr=placement===1?platform:k;
+       const origin=placement===1?platform.point(z,1.165):k.point(z,1.203,-x);
+       if(placement>0&&placement<1)vec3.lerp(origin,origin,platform.point(z,1.165),placement);
+       const t=basis(fr.r,fr.u,fr.f.map(v=>-v),origin);
+       mat4.rotateY(t,t,yaw);
+       const along=placement===1?at:s-doorOffset-x;
+       actors.push(cast.actor(id,Math.abs(along-s)>26,t,along,person,
+         (1-placement)*sim.ride.lean*(.82+.045*(id%5)),[id,1,1-placement,1]))
     }
     // Multiple trains can be on the visible part of the opposing line.
     const passing=output?[]:sim.passing,tr=passing[0]?.front??s+1e4;
@@ -520,8 +540,7 @@ export function createRenderer(canvas,route,data,opt,scenicRoute,monitor){
        const delta=human.s-s;
        if(delta<(throughDoor?-36:-13)||delta>(output?36:229))continue;
        const near=Math.abs(human.s-k.p[3]);
-       const lod=near<7&&quality>0&&Math.abs(yaw)>19?2:near<24?0:1;
-       actors.push([cast[human.kind][lod],3,human.t,human.s,human.body])
+       actors.push(cast.actor(human.kind,near>(quality?24:11),human.t,human.s,null,0,human.body))
     }
     const scene=(prog,sunPass)=>{
        const inView=frustum(sunPass?sunMap:VP);
@@ -544,7 +563,7 @@ export function createRenderer(canvas,route,data,opt,scenicRoute,monitor){
           prog.set('mode',a[1]);prog.set('transform',a[2]);prog.set('sOrigin',a[3]);
           if(a[4]){
             prog.set('body',a[4]);
-            prog.set('reaction',a[6]||[0,0])
+            prog.set('reaction',a[6]);prog.set('bones[0]',a[7])
           }
           a[0].draw()
        }
@@ -563,7 +582,8 @@ export function createRenderer(canvas,route,data,opt,scenicRoute,monitor){
     // Render only the opposite bank and skyline across the horizontal river
     // plane. Water waves distort the projected image in the surface shader.
     if(river&&(!lastWater||Math.abs(lastWater.s-s)>(quality===2?.487:1.35)||Math.abs(lastWater.yaw-yaw)>.102||
-         Math.abs(lastWater.pitch-pitch)>.073||Math.abs(lastWater.half-half)>.0021||lastWater.snow!==opt.snow)){
+         Math.abs(lastWater.pitch-pitch)>.073||Math.abs(lastWater.half-half)>.0021||lastWater.snow!==opt.snow||
+         lastWater.season!==season||Math.abs(lastWater.daylight-daylight)>.003)){
        const mirrored=mat4.translate(mat4.create(),VP,[0,6.70,0]);
        mat4.scale(mirrored,mirrored,[1,-1,1]);
        reflection.bind();g.clearColor(0,0,0,0);
@@ -571,7 +591,7 @@ export function createRenderer(canvas,route,data,opt,scenicRoute,monitor){
        geo.use({...uniforms,eye:[eye[0],6.70-eye[1],eye[2]],shadowEnable:0,waterMode:-1,mirror:0,
            VP:mirrored,mode:0,transform:ID});
        city(frustum(mirrored));
-       lastWater={s,yaw,pitch,half,snow:opt.snow}
+       lastWater={s,yaw,pitch,half,snow:opt.snow,daylight,season}
     }
     bind(g,14,reflection.tx);
     // Mirror the actual platforms, including waiting passengers. Only
@@ -587,10 +607,10 @@ export function createRenderer(canvas,route,data,opt,scenicRoute,monitor){
        for(const o of visible){
           if(Math.abs(o.i*SECTION+SECTION/2-s)<49)o.mesh.draw(false,onPlatform)
        }
-       for(const [obj,type,mat,at,body] of actors){
+       for(const [obj,type,mat,at,body,,reaction,pose] of actors){
           if(type!==3||Math.abs(at-s)>22)continue;
           shadow.set('mode',3);shadow.set('transform',mat);shadow.set('sOrigin',at);
-          shadow.set('body',body);shadow.set('reaction',[0,0]);obj.draw()
+          shadow.set('body',body);shadow.set('reaction',reaction);shadow.set('bones[0]',pose);obj.draw()
        }
        uniforms.areaVP=areaVP;
        const mirrorScene=(target,pass,axis,point)=>{
@@ -603,10 +623,10 @@ export function createRenderer(canvas,route,data,opt,scenicRoute,monitor){
           for(const o of visible){
              if(Math.abs(o.i*SECTION+SECTION/2-s)<67)o.mesh.draw(false,inView)
           }
-          for(const [obj,type,mat,at,body] of actors){
+          for(const [obj,type,mat,at,body,,reaction,pose] of actors){
              if(type!==3||Math.abs(at-s)>30)continue;
              geo.set('mode',3);geo.set('transform',mat);geo.set('sOrigin',at);
-             geo.set('body',body);geo.set('reaction',[0,0]);obj.draw()
+             geo.set('body',body);geo.set('reaction',reaction);geo.set('bones[0]',pose);obj.draw()
           }
        };
        mirrorScene(platformMirror,1,k.u,k.point(0,1.161));
@@ -657,7 +677,10 @@ export function createRenderer(canvas,route,data,opt,scenicRoute,monitor){
        geo.set('mode',type);geo.set('transform',t);geo.set('sOrigin',y);obj.draw(true)
     }
     if(opt.snow&&depth<67){
-       programs.flurries.use({VP:cam.localVP,eye,across:k.r,along:k.f,trainS:k.p[3],speed:v,
+       // Snow wraps around the moving eye, but the train interior stays
+       // fixed to the car. The first threshold is the same origin as the seats.
+       programs.flurries.use({VP:cam.localVP,eye,across:k.r,along:k.f,trainS:k.p[3]+offset,speed:v,
+          carOrigin:k.p.slice(0,3),cabinRange:throughDoor?carEnds:[-eyeSetback,carPitch-eyeSetback],
           clockSec:opt.snowTime,projection:fb.h/(2*half),routeTex:12});
        g.bindVertexArray(emptyVAO);
        g.drawArrays(g.POINTS,0,[6750,11700,14400][quality])
@@ -693,7 +716,7 @@ export function createRenderer(canvas,route,data,opt,scenicRoute,monitor){
     bind(g,12,fb.depthMap);
     if(quality>0){
        ao.bind();ambient.use({depths:12,aperture,pixels:[fb.w,fb.h],forward:cam.v,screenRight:cam.root,screenUp:cam.vert,
-         eye,along:k.f,across:k.r,pathS:s,sun:SUN,inside,station,shadows:4,skylineDepth:10,lightVP:sunMap,skylineVP,
+         eye,along:k.f,across:k.r,pathS:s,carriage:uniforms.carriage,coachRange:throughDoor?carEnds:[0,0],sun:SUN,inside,station,shadows:4,skylineDepth:10,lightVP:sunMap,skylineVP,
          quality});rect()
     }
     bind(g,13,ao.tx);
@@ -702,8 +725,8 @@ export function createRenderer(canvas,route,data,opt,scenicRoute,monitor){
     if(output)output.bind();
     else{g.bindFramebuffer(g.FRAMEBUFFER,null);g.viewport(0,0,canvas.width,canvas.height)}
     bind(g,11,blur2.tx);
-    grade.use({img:9,halo:11,aoMap:13,depths:12,useAO:quality>0?1:0,wet:opt.rain?1:0,cab:openView||throughDoor?0:1,inside,clockSec:ts,rainAge:opt.rainAge,
-      speed:sim.v,stroke:opt.stroke,size:[fb.w,fb.h],sunScreen:cam.sunScreen,blur:opt.shake?1:0,rt:cam.rx,top:cam.uy,
+    grade.use({img:9,halo:11,aoMap:13,depths:12,useAO:quality>0?1:0,wet:opt.rain?1:0,cab:openView||throughDoor?0:1,inside,daylight,clockSec:ts,rainAge:opt.rainAge,
+      speed:sim.v,stroke:opt.stroke,size:[fb.w,fb.h],sunScreen:cam.sunScreen,blur:opt.shake&&!throughDoor?1:0,rt:cam.rx,top:cam.uy,
       front:cam.V,aperture,exposure:opt.exposure,leftLight,rightLight});rect();
     if(!output)prevS=s;
  }

@@ -19,9 +19,12 @@ export function bindMixer(sound,initialMusic,changeMusic,syncMusic){
  sound.volume=levels.volume/100;
  sound.enabled=levels.volume>0;
  sound.voice=stored?.voice!==false;
+ const language=$('paLanguage');
+ sound.language=['standard','all','ko','en'].includes(stored?.language)?stored.language:'standard';
+ language.value=sound.language;
  sound.setEffects(levels.effectsLevel/100);
  const save=()=>{
-   try{localStorage.setItem(key,JSON.stringify({volume:levels.volume,effectsLevel:levels.effectsLevel,voice:sound.voice,last}))}catch{}
+   try{localStorage.setItem(key,JSON.stringify({volume:levels.volume,effectsLevel:levels.effectsLevel,voice:sound.voice,language:sound.language,last}))}catch{}
  };
  function paint(id){
    const n=levels[id],input=$(id),channel=input.closest('.channel');
@@ -58,8 +61,11 @@ export function bindMixer(sound,initialMusic,changeMusic,syncMusic){
  $('albumLevel').oninput=$('musicLevel').oninput;
  $('resetLevels').onclick=()=>{for(const [id,n] of Object.entries(defaults))set(id,n)};
  $('speak').checked=sound.voice;
+ language.onchange=()=>{sound.language=language.value;save()};
+ language.disabled=!sound.voice;
  $('speak').oninput=e=>{
    sound.voice=e.target.checked;
+   language.disabled=!sound.voice;
    if(!sound.voice)sound.paStop();
    save();syncMusic()
  };

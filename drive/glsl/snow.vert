@@ -3,7 +3,8 @@ precision highp float;
 // Each flake lives in a wrapping world volume. Glancing past a nearby
 // snowflake makes a short streak in the direction of relative motion.
 uniform mat4 VP;
-uniform vec3 eye,along,across;
+uniform vec3 eye,along,across,carOrigin;
+uniform vec2 cabinRange;
 uniform float trainS,clockSec,speed,projection;
 uniform highp sampler2D routeTex;
 out vec4 shape;
@@ -33,7 +34,14 @@ void main(){
  vec3 center=texelFetch(routeTex,index,0).xyz;
  float lateral=abs(dot(eye+delta-center,across));
  bool roof=conditions.w>.1&&lateral<12.4&&eye.y+delta.y<center.y+7.95;
- bool coach=ahead<1.24&&lateral<1.82&&eye.y+delta.y<center.y+4.28;
+ // Test the same rigid shell at every camera position, even on curves.
+ // Include the step and both open doors, with clearance for the sprite.
+ vec3 local=(eye-carOrigin)+delta;
+ float toRear=-dot(local,along);
+ bool coach=toRear>cabinRange.x-.28&&toRear<cabinRange.y+.28&&
+            abs(dot(local,across))<1.78&&dot(local,cross(across,along))<4.28;
+ // The remaining cars continue to follow the track.
+ coach=coach||(toRear>cabinRange.y&&lateral<1.82&&eye.y+delta.y<center.y+4.28);
  vec4 p=VP*vec4(delta,1.);
  if(roof||coach||conditions.x>0.||range<1.42||p.w<.7||abs(p.x)>p.w*1.12||abs(p.y)>p.w*1.12){
     gl_Position=vec4(-2.,-2.,0.,1.);gl_PointSize=1.;intensity=0.;shape=vec4(0.);

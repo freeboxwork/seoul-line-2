@@ -149,11 +149,13 @@ export function liveMap(sim,opt,sound,services,roads,refresh,plan){
        const schedule=id('stationSchedule');
        schedule.replaceChildren();
        if(!obj)schedule.textContent='현재 운행 구간 밖';
-       else if(obj===sim.stops[sim.startIndex])schedule.textContent='출발 '+obj.departure;
        else{
-          const times=['도착 '+obj.arrival];
-          if(obj!==sim.stops[sim.finishIndex])times.push('출발 '+obj.departure);
-          times.push(doorText(obj)+' 문');
+          const {arrival,departure,pass}=sim.callInfo(obj);
+          const times=[];
+          if(pass)times.push(pass);
+          if(arrival)times.push('도착 '+arrival);
+          if(departure)times.push('출발 '+departure);
+          if(arrival)times.push(doorText(obj)+' 문');
           for(const label of times){
              const part=document.createElement('span');
              part.textContent=label;
@@ -434,7 +436,7 @@ export function liveMap(sim,opt,sound,services,roads,refresh,plan){
     paused=sim.paused;sim.paused=true;sound.pause(true);
     small=false;chosen=null;proposal=null;id('stationDetail').hidden=true;reset();frameKey='';
     id('whereNow').textContent=routeName(sim.route);
-    id('routeStep').textContent=(sim.waiting||sim.complete?sim.target.name+' 정차':sim.here.name+' → '+sim.target.name+' · '+formatMetres(sim.left)+' m');
+    id('routeStep').textContent=(sim.waiting||sim.complete?sim.target.name+' 정차':sim.here.name+' → '+sim.target.name+(sim.willPass?' 통과':'')+' · '+formatMetres(sim.left)+' m');
     expand.showModal();update()
  }
  onDismiss(expand,()=>{

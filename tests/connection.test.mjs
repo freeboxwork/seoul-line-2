@@ -112,10 +112,14 @@ test('all 106 approaches finish the correct PA sentences before the doors are op
      assert.equal(speech.clips[id].side,run.target.side===-1?'왼쪽':'오른쪽');
      const clip=speech.clips[id];
      for(const rate of [1,2,4]){
-       const duration=noticeLength({duration:clip.seconds},id,rate);
-       assert.equal(duration,rate===4&&clip.transfer?clip.cut:clip.seconds);
-       const headroom=(run.elapsed-from)/rate-.744-duration;
-       assert.ok(headroom>(e==='arrival'?.35:.85),route.key+' '+id+' '+e+' @ '+rate)
+       for(const language of ['standard','all','ko','en']){
+         const duration=noticeLength({duration:clip.seconds},id,rate,language);
+         const full=language==='all'||language==='standard'&&clip.major;
+         assert.equal(duration,rate===4?clip.cues.short:language==='ko'?clip.cues.ko:
+           rate===1&&full?clip.seconds:clip.cues.en);
+         const headroom=(run.elapsed-from)/rate-.744-duration;
+         assert.ok(headroom>(e==='arrival'?.35:.85),route.key+' '+id+' '+e+' @ '+rate)
+       }
      }
      if(e==='dwell')from=null
    };
@@ -123,5 +127,14 @@ test('all 106 approaches finish the correct PA sentences before the doors are op
  }
  assert.equal(count,106);
  assert.equal(heard.size,53);
+ assert.equal([...heard].filter(id=>speech.clips[id].major).length,12);
+ assert.deepEqual(speech.voices,{ko:'Hayoon',en:'F1',ja:'F2'});
+ for(const id of heard){
+   const call=speech.clips[id],c=call.cues;
+   assert.match(call.english,call.side==='왼쪽'?/on your left/:/on your right/);
+   assert.match(call.chinese,/^前方到站是/);
+   assert.match(call.japanese,/駅です。$/);
+   assert.ok(c.short<=c.ko&&c.ko<c.en&&c.en<c.zh&&c.zh<call.seconds)
+ }
  assert.ok(speech.clips.close.seconds<1.55)
 });

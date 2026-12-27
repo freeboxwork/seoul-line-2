@@ -17,7 +17,8 @@ uniform sampler2D sky,park,labels,mirror;
 uniform vec2 viewport;
 uniform float waterMode;
 uniform float trainReflection;
-uniform sampler2DArray surfaces;
+uniform sampler2DArray surfaces,wardrobe;
+uniform vec4 body,reaction;
 uniform sampler2DShadow shadows;
 uniform sampler2DShadow skylineDepth;
 uniform mat4 skylineVP;
@@ -121,7 +122,7 @@ void main(){
  float alpha=1.;
  float rough=.61,specular=.031,metal=0.,emission=0.;
  vec3 lit=vec3(0.);
- vec3 skyRef=env(reflect(-V,N));
+ vec3 skyRef=env(reflect(-V,N))*mix(.18,1.,daylight);
  vec2 detailUV=abs(N.y)>.65?P.xz:vec2(abs(N.z)>abs(N.x)?P.x:P.z,P.y);
  vec2 uv=tex;
  vec2 deriv=fwidth(uv);
@@ -146,7 +147,22 @@ void main(){
     treeColor+=vec3(.11,.074,.021)*(.3+.7*sat(t.g*2.))*pow(sat(dot(-V,sun)),4.);
     vec3 air=airLight(-V);
     float frosting=smoothstep(.087,.37,t.g+.09*t.b)*(1.-smoothstep(.02,.84,tex.y));
-    treeColor=mix(treeColor,vec3(.83,.88,.927),snow*(.054+.765*frosting));
+    if(season>.5){
+       // Preserve the trunk and the photographed leaf texture. World-space
+       // variation keeps stands of trees stable while the train moves past.
+       float tone=noise(P.xz*.084);
+       float lum=dot(treeColor,vec3(.22,.66,.12));
+       float crown=smoothstep(.046,.24,t.g)*(1.-smoothstep(.64,.94,tex.y));
+       vec3 leaf=treeColor*vec3(.83,1.3,.91);
+       if(season<1.5){
+          vec3 blossom=vec3(1.,.719,.779)*(.51+1.49*lum);
+          leaf=mix(leaf,blossom,.91*smoothstep(.295,.65,tone+.17*t.r));
+       }else if(season>2.5){
+          leaf=mix(vec3(.61,.148,.047),vec3(.949,.65,.121),smoothstep(.25,.81,tone))*(.19+2.56*lum);
+       }
+       treeColor=mix(treeColor,leaf,crown);
+    }else treeColor=mix(treeColor,vec3(.83,.88,.927),snow*(.054+.765*frosting));
+    treeColor*=mix(vec3(.129,.192,.31),vec3(1.),daylight);
     pixel=vec4(mix(treeColor,air,1.-exp(-dist*humidity())),canopy?smoothstep(.179,.706,t.a):1.);
     return;
  }
@@ -268,7 +284,22 @@ void main(){
  }else if(m==20){
     emission=.92;
  }else if(m==30){
-    rough=.758;specular=.023;
+    col=texture(wardrobe,vec3(tex,body.x)).rgb;
+    if(body.x<6.&&base.z>.25){
+       bool bob=body.x<3.;
+       vec2 eyeUV=vec2(abs(base.x-(bob?.0006:-.0004))-.0255,base.y-(bob?.891:.892));
+       float lid=reaction.y;
+       vec2 radius=vec2(.0061,mix(.00905,.00082,lid));
+       vec2 pt=eyeUV/radius;
+       pt.y+=lid*(.00225-.00182*pt.x*pt.x)/radius.y;
+       float edge=length(pt),aa=clamp(.54*fwidth(edge),.057,1.);
+       float lidArea=(1.-smoothstep(.011,.014,abs(eyeUV.y)))*(1.-smoothstep(.009,.012,abs(eyeUV.x)));
+       vec3 cheek=(bob?vec3(239.,188.,151.):vec3(241.,188.,147.))/255.;
+       vec3 ink=mix(vec3(44.,33.,29.)/255.,cheek,smoothstep(1.-aa,1.+aa,edge));
+       col=mix(col,ink,lidArea);
+    }
+    col*=body.y;
+    rough=.813;specular=.018;
  }else if(m==32){
     rough=.477;specular=.022;
     float soil=texture(surfaces,vec3(P.xz*2.446,1.)).g;
@@ -282,7 +313,7 @@ void main(){
  float vis=surface>0.?shadow(nl2):0.;
  if(surface>.01)vis=min(vis,.078+.922*cityShadow(P,N));
  float rim=pow(1.-sat(dot(N,V)),4.);
- float light=vis*surface*shade;
+ float light=vis*surface*shade*daylight;
  float maxN=sat(.5+.5*N.y);
  vec3 diffuse=mix(vec3(.15,.132,.126),vec3(.326,.413,.55),maxN)*.537;
  diffuse*=1.-.23*max(0.,dot(N,sun));
@@ -292,6 +323,7 @@ void main(){
  float fresnel=mix(specular,mix(.307,.52,metal),rim)*max(.07,1.-rough*1.117);
  vec3 highlight=light*sunColor*(min(gloss*.27,22.)*fresnel*nl2+.10*metal*pow(sat(dot(reflect(-V,N),sun)),11.));
  highlight+=skyRef*skyRef*(.003+fresnel*.548)*surface*shade*maxN;
+ highlight*=mix(.16,1.,daylight);
  vec3 artificial=vec3(0.);
  vec3 bounce=vec3(.007);
  vec3 lampColor=chain>3950.?vec3(1.,.798,.58):chain>2750.?vec3(.71,.929,1.):vec3(1.,.756,.487);
@@ -329,7 +361,7 @@ void main(){
    vec3 toLight=eye+headlightOrigin-P;
    float fy=sat(dot(normalize(-toLight),normalize(along+vec3(.0,-.071,.0))));
    float headlights=(pow(fy,47.)+.167*pow(fy,7.))*smoothstep(.21,4.,longitudinal);
-   float strength=(143./(32.+dot(toLight,toLight))+.017)*headlights*nearLight*(dark+.002)*(1.-cover*.265);
+   float strength=(143./(32.+dot(toLight,toLight))+.017)*headlights*nearLight*(max(dark,1.-daylight)+.002)*(1.-cover*.265);
    vec3 beamColor=vec3(.938,.887,.736);
    artificial+=beamColor*strength*(.34+sat(dot(N,normalize(toLight))));
    float nearSurface=1.-smoothstep(44.,124.,dist);
@@ -337,7 +369,7 @@ void main(){
      float polished=1.-smoothstep(.018,.031,abs(tex.x));
      vec3 horizon=env(normalize(reflect(-V,N)+vec3(0.,.105,0.)));
      float glint=pow(sat(dot(normalize(reflect(-V,N)),sun)),89.);
-     highlight+=(.165*horizon*horizon+.033+sunColor*glint*.63*vis)*surface*polished;
+     highlight+=(.165*horizon*horizon+.033+sunColor*glint*.63*vis)*surface*daylight*polished;
      highlight+=lampColor*dark*(.073+.296*pow(.5+.5*cos(ds*.525),4.))*nearLight*polished;
      highlight+=stationCol*.258*cover*polished;
    }
@@ -379,6 +411,11 @@ void main(){
     direct*=mix(vec3(1.),vec3(.47,.518,.592),winter);
     highlight*=1.-winter*.263;
  }
+ // Leave platform tubes, cab screens, signal aspects and tunnel lights on.
+ direct*=daylight*mix(vec3(1.),vec3(1.23,.68,.52),twilight);
+ diffuse*=mix(vec3(.022,.047,.119),vec3(1.),daylight);
+ if(m==73||m==10)lit*=mix(.16,1.,daylight);
+ if(mode!=4)bounce*=mix(1.,.19,surface*(1.-daylight)*(1.-cover));
  vec3 res=col*col*(direct*shade*surface+diffuse*shade*surface+artificial+bounce)*occ;
  res+=highlight*occ+lit*shade+col*col*emission;
  // The stainless sides pick up a cool river horizon. A moving highlight
@@ -434,6 +471,7 @@ void main(){
     }
  }
  res*=lightExp;
+ if(m==30&&body.z>0.)res=mix(res,passengerLight(P,N,V,col),body.z);
  vec3 graded=film(res);
  if(reflectPass==0&&(floorMaterial(m)||m==16||m==27))graded=reflectedFinish(m,graded,N,V,dist,alpha,rough);
  if(m==6||m==24||m==72)graded=mix(graded,clamp(col*1.22,0.,1.),.633);

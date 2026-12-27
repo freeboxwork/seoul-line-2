@@ -461,12 +461,15 @@ export function platform(r,from,to,lo,hi,id,detail){
  const belongs=s=>s>=from&&s<to;
  const stop=stationAt(r,id),edge=doorSide(stop),style=profile(r,id);
  const hub=style.form==='twin'||style.form==='junction';
- const mark=Math.min(stop.s+4.15,hi-2.35);
+ // The lateral datum is 17 cm behind the driver's eye.
+ // Align its centre, not the windscreen or the latch, with the sign.
+ const mark=stop.s-.17;
  if(belongs(mark)){
-    const height=halfScreen(r,id)?3.279:2.888;
-    r.box(mark,edge*2.026,2.523,.085,2.749,.085,iron,M.metal);
-    r.box(mark-.053,edge*2.044,height,.451,.661,.061,black,M.metal);
-    r.face(mark-.104,edge*2.026,height,.426,.635,white,M.display,r.tiles.stop)
+    const height=2.635;
+    r.box(mark,edge*1.758,2.1,.071,1.9,.074,iron,M.metal);
+    for(const h of [-.189,.189])r.box(mark,edge*1.713,height+h,.091,.036,.273,iron,M.metal);
+    r.box(mark,edge*1.666,height,.048,.406,.279,black,M.metal);
+    r.side(mark,edge*1.638,height,.26,.387,'stop',0,true,edge<0)
  }
  const single=stop.id===2344;
  if(belongs(hi-1.61)&&!(single&&stop.s>0))signal(r,hi+3.85,false);

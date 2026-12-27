@@ -1,545 +1,1081 @@
 {
-  "model": "Supertonic 3",
-  "voice": "F3",
+  "engine": "Fish Audio + Supertonic 3 + MeloTTS",
+  "voices": {
+    "ko": "Hayoon",
+    "en": "F1",
+    "ja": "F2"
+  },
+  "zh": "MeloTTS Chinese (Mandarin) + ko names (F4)",
   "aiGenerated": true,
+  "sampleRate": 24000,
+  "bitrate": 56000,
   "clips": {
     "201": {
       "station": "시청",
       "side": "왼쪽",
       "speech": "이번 역은, 시청, 시청역입니다. 내리실 문은, 왼쪽입니다.",
       "transfer": "일 호선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 6.4590000000000005,
-      "cut": 5.192,
-      "seconds": 10.5587,
-      "sha256": "b37c589ca1e381cebd63cd3f745f3b2d8e6f1c33de4d1b7807ce328dce8fe27e"
+      "english": "This stop is City Hall. The doors are on your left. You can transfer to Line 1.",
+      "chinese": "前方到站是，시청。",
+      "japanese": "まもなく、シチョン駅です。",
+      "major": true,
+      "cues": {
+        "short": 5.014,
+        "major": true,
+        "ko": 9.437,
+        "en": 14.742,
+        "zh": 16.752
+      },
+      "sha256": "f6d87eab0409016d2b0e5021093b3ada3416879380f671a22703dd22016f67a0",
+      "seconds": 18.3146,
+      "bytes": 128925
     },
     "202": {
       "station": "을지로입구",
       "side": "오른쪽",
       "speech": "이번 역은, 을지로입구, 을지로입구역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "",
-      "budget": 7.4270000000000005,
-      "cut": null,
-      "seconds": 6.2364,
-      "sha256": "ace05553474bbe06c835daab6393fb6a47aa3196f20df5fa5ea9670fa46329bd"
+      "english": "This stop is Euljiro il ga. The doors are on your right.",
+      "chinese": "前方到站是，을지로입구。",
+      "japanese": "まもなく、ウルチロイプク駅です。",
+      "major": true,
+      "cues": {
+        "short": 5.691,
+        "major": true,
+        "ko": 5.691,
+        "en": 9.303,
+        "zh": 11.69
+      },
+      "sha256": "42ed4a80da494d2a1e08c634941d65f496f1659018ed5a1ca4f228da37e24f11",
+      "seconds": 13.5703,
+      "bytes": 95661
     },
     "203": {
       "station": "을지로3가",
       "side": "오른쪽",
       "speech": "이번 역은, 을지로삼가, 을지로삼가역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "삼 호선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 7.696000000000001,
-      "cut": 6.574,
-      "seconds": 12.0222,
-      "sha256": "360d008c916fe7370fc7aa2946ffc79db5dd748734768d3716e93c08d70c180c"
+      "english": "This stop is Euljiro sam ga. The doors are on your right. You can transfer to Line 3.",
+      "chinese": "前方到站是，을지로삼가。",
+      "japanese": "まもなく、ウルチロサムガ駅です。",
+      "major": false,
+      "cues": {
+        "short": 6.046,
+        "major": false,
+        "ko": 10.558,
+        "en": 16.098,
+        "zh": 18.426
+      },
+      "sha256": "9ddea50b53b8998705b595a14a3700f30dacaab21c95fb48719b4ace663c8cb0",
+      "seconds": 20.4916,
+      "bytes": 144045
     },
     "204": {
       "station": "을지로4가",
       "side": "오른쪽",
       "speech": "이번 역은, 을지로사가, 을지로사가역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "오 호선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 7.367,
-      "cut": 6.473,
-      "seconds": 11.9519,
-      "sha256": "e22928707e061ef7b60f27e1572cec87157f2d514d4b4844d812543c98a61f4a"
+      "english": "This stop is Euljiro sa ga. The doors are on your right. You can transfer to Line 5.",
+      "chinese": "前方到站是，을지로사가。",
+      "japanese": "まもなく、ウルチロサガ駅です。",
+      "major": false,
+      "cues": {
+        "short": 6.007,
+        "major": false,
+        "ko": 10.465,
+        "en": 16.225,
+        "zh": 18.58
+      },
+      "sha256": "bd7fbe6e1163b943b991a9caa89533f3bd0de0072aadb951e53faa3550c1780c",
+      "seconds": 20.5358,
+      "bytes": 144381
     },
     "205": {
       "station": "동대문역사문화공원",
       "side": "오른쪽",
       "speech": "이번 역은, 동대문역사문화공원, 동대문역사문화공원역입니다. 내리실 문은, 오른쪽입니다.",
-      "transfer": "사 호선과 오 호선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 8.902,
-      "cut": 7.822,
-      "seconds": 14.3677,
-      "sha256": "5868cea020c372c01ad04858049518c70341ff661ebd920cf62688fbc2e40d03"
+      "transfer": "사 호선, 오 호선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
+      "english": "This stop is Dongdaemun History and Culture Park. The doors are on your right. You can transfer to Line 4 and Line 5.",
+      "chinese": "前方到站是，동대문역사문화공원。",
+      "japanese": "まもなく、トンデムンヨクサムナゴンウォン駅です。",
+      "major": true,
+      "cues": {
+        "short": 7.387,
+        "major": true,
+        "ko": 12.6,
+        "en": 20.824,
+        "zh": 23.671
+      },
+      "sha256": "3f2c92a1bdf7847cbf1ce1340d012418f6f91fcb7264cb546408b78c50b15978",
+      "seconds": 26.2177,
+      "bytes": 184197
     },
     "206": {
       "station": "신당",
       "side": "오른쪽",
       "speech": "이번 역은, 신당, 신당역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "육 호선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 6.507000000000001,
-      "cut": 5.508,
-      "seconds": 10.8797,
-      "sha256": "4f80adf797118ee47a8d48b60feb7fb20192794339c95ded80bd969f14f2985c"
+      "english": "This stop is Sindang. The doors are on your right. You can transfer to Line 6.",
+      "chinese": "前方到站是，신당。",
+      "japanese": "まもなく、シンダン駅です。",
+      "major": false,
+      "cues": {
+        "short": 5.267,
+        "major": false,
+        "ko": 9.77,
+        "en": 15.196,
+        "zh": 17.341
+      },
+      "sha256": "b10c4430cb36e1f455f79cd740597dac4df1c42a903e260d9e7be958ee2d9d9d",
+      "seconds": 18.8882,
+      "bytes": 132957
     },
     "207": {
       "station": "상왕십리",
       "side": "오른쪽",
       "speech": "이번 역은, 상왕십리, 상왕십리역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "",
-      "budget": 7.454000000000001,
-      "cut": null,
-      "seconds": 5.8246,
-      "sha256": "d94acaac0d022ee9514ab6e45cf3caa5e2d2bca39a519328f20231f82549eb8c"
+      "english": "This stop is Sangwangsimni. The doors are on your right.",
+      "chinese": "前方到站是，상왕십리。",
+      "japanese": "まもなく、サンワンシムニ駅です。",
+      "major": false,
+      "cues": {
+        "short": 5.867,
+        "major": false,
+        "ko": 5.867,
+        "en": 9.492,
+        "zh": 11.761
+      },
+      "sha256": "c3dc302d7ff0e92cbe1a62a0860a7f47fa6445180d3dc81bd5561cd782e9211a",
+      "seconds": 13.3089,
+      "bytes": 93813
     },
     "208": {
       "station": "왕십리",
       "side": "오른쪽",
       "speech": "이번 역은, 왕십리, 왕십리역입니다. 내리실 문은, 오른쪽입니다.",
-      "transfer": "오 호선, 경의 중앙선과 수인 분당선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 6.9110000000000005,
-      "cut": 5.821,
-      "seconds": 12.9936,
-      "sha256": "26d6cec10fefed6b16f0f0e6715c3a91857d0fa0a8547afcc6114d1f0165a0d2"
+      "transfer": "오 호선, 경의 중앙선, 수인 분당선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
+      "english": "This stop is Wangsimni. The doors are on your right. You can transfer to Line 5, the Gyeongui Jungang Line and the Suin Bundang Line.",
+      "chinese": "前方到站是，왕십리。",
+      "japanese": "まもなく、ワンシムニ駅です。",
+      "major": false,
+      "cues": {
+        "short": 5.606,
+        "major": false,
+        "ko": 12.736,
+        "en": 21.271,
+        "zh": 23.519
+      },
+      "sha256": "46bf6f719eb6d373495904717bc8e155a97c1d3bd305b26e7d802bb1dacc04e1",
+      "seconds": 25.3319,
+      "bytes": 177981
     },
     "209": {
       "station": "한양대",
       "side": "오른쪽",
       "speech": "이번 역은, 한양대, 한양대역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "",
-      "budget": 6.804,
-      "cut": null,
-      "seconds": 5.4767,
-      "sha256": "ff1233f53419217e3ae5173d4bf962c80ab5283e78583b36d540efc20d3f277c"
+      "english": "This stop is Hanyang University. The doors are on your right.",
+      "chinese": "前方到站是，한양대。",
+      "japanese": "まもなく、ハニャンデ駅です。",
+      "major": false,
+      "cues": {
+        "short": 5.388,
+        "major": false,
+        "ko": 5.388,
+        "en": 9.432,
+        "zh": 11.732
+      },
+      "sha256": "7976f25c0102e38bee622dfbd777b7489402c07ef8a0cc5eef42dc59f7676fe9",
+      "seconds": 13.3961,
+      "bytes": 94485
     },
     "210": {
       "station": "뚝섬",
       "side": "오른쪽",
       "speech": "이번 역은, 뚝섬, 뚝섬역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "",
-      "budget": 6.333,
-      "cut": null,
-      "seconds": 5.4271,
-      "sha256": "ef1793409bf21c358a9176245635f9ba5552738f58e3ff3b82926cca8f68f119"
+      "english": "This stop is Ttukseom. The doors are on your right.",
+      "chinese": "前方到站是，뚝섬。",
+      "japanese": "まもなく、トゥクソム駅です。",
+      "major": false,
+      "cues": {
+        "short": 5.24,
+        "major": false,
+        "ko": 5.24,
+        "en": 8.577,
+        "zh": 10.707
+      },
+      "sha256": "d25cbbbcbb7cbdf3f0b46bf98f43ef1ebf1350538a365d3f9900e20128185d56",
+      "seconds": 12.4826,
+      "bytes": 88101
     },
     "211": {
       "station": "성수",
       "side": "오른쪽",
       "speech": "이번 역은, 성수, 성수역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "성수 지선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 6.473,
-      "cut": 5.123,
-      "seconds": 10.648,
-      "sha256": "2096a3c59d59347320a820ff845a605b2a4212b0acd3bb2ae7cdb3faa626a035"
+      "english": "This stop is Seongsu. The doors are on your right. You can transfer to the Seongsu branch.",
+      "chinese": "前方到站是，성수。",
+      "japanese": "まもなく、ソンス駅です。",
+      "major": false,
+      "cues": {
+        "short": 5.208,
+        "major": false,
+        "ko": 9.931,
+        "en": 15.528,
+        "zh": 17.714
+      },
+      "sha256": "c3c88a82a54c81ea21c0ecb731b0026015cf532e59e8800c86692314eeabd26b",
+      "seconds": 19.3658,
+      "bytes": 136149
     },
     "212": {
       "station": "건대입구",
       "side": "오른쪽",
       "speech": "이번 역은, 건대입구, 건대입구역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "칠 호선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 7.1000000000000005,
-      "cut": 6.069,
-      "seconds": 11.403,
-      "sha256": "3d71280d8b51e788dcca99ff6a20373f370b4663f39fd7ca19f8d53639023773"
+      "english": "This stop is Konkuk University. The doors are on your right. You can transfer to Line 7.",
+      "chinese": "前方到站是，건대입구。",
+      "japanese": "まもなく、コンデイプク駅です。",
+      "major": false,
+      "cues": {
+        "short": 5.646,
+        "major": false,
+        "ko": 10.104,
+        "en": 15.919,
+        "zh": 18.128
+      },
+      "sha256": "8e0ba780e56e72dab1d700203b5d82ed6483ff23bcd29134fef77e8ca9ec1ca5",
+      "seconds": 19.9403,
+      "bytes": 140181
     },
     "213": {
       "station": "구의",
       "side": "오른쪽",
       "speech": "이번 역은, 구의, 구의역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "",
-      "budget": 6.381,
-      "cut": null,
-      "seconds": 5.2367,
-      "sha256": "7a0fd5b8130ad317b980470c4246e9d9f22fc1f74de0735815e94eec04650936"
+      "english": "This stop is Guui. The doors are on your right.",
+      "chinese": "前方到站是，구의。",
+      "japanese": "まもなく、クイ駅です。",
+      "major": false,
+      "cues": {
+        "short": 4.943,
+        "major": false,
+        "ko": 4.943,
+        "en": 8.007,
+        "zh": 10.103
+      },
+      "sha256": "64c6a75bcdbd4c7b62babf0563efd4d1859a5b1052421293ef5126b40dd87056",
+      "seconds": 11.5595,
+      "bytes": 81549
     },
     "214": {
       "station": "강변",
       "side": "오른쪽",
       "speech": "이번 역은, 강변, 강변역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "",
-      "budget": 6.2860000000000005,
-      "cut": null,
-      "seconds": 5.2365,
-      "sha256": "9d69518831c3a38bcc3cf407552c69f79aa94350ea8826aff41a8b5647f3829c"
+      "english": "This stop is Gangbyeon. The doors are on your right.",
+      "chinese": "前方到站是，강변。",
+      "japanese": "まもなく、カンビョン駅です。",
+      "major": false,
+      "cues": {
+        "short": 5.189,
+        "major": false,
+        "ko": 5.189,
+        "en": 8.616,
+        "zh": 10.725
+      },
+      "sha256": "d5ecc8a5ad8b88d0af7e8783d8af3a91cd20d2cdc44dd66dfc240719fa78bbb7",
+      "seconds": 12.4433,
+      "bytes": 87765
     },
     "215": {
       "station": "잠실나루",
       "side": "오른쪽",
       "speech": "이번 역은, 잠실나루, 잠실나루역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "",
-      "budget": 7.0200000000000005,
-      "cut": null,
-      "seconds": 6.1502,
-      "sha256": "2bdbf0a602522d896297622d5558b50e08dc59fee0b4f1bcd8a3c114d2bbdb0b"
+      "english": "This stop is Jamsillaru. The doors are on your right.",
+      "chinese": "前方到站是，잠실나루。",
+      "japanese": "まもなく、チャムシルナル駅です。",
+      "major": false,
+      "cues": {
+        "short": 5.818,
+        "major": false,
+        "ko": 5.818,
+        "en": 9.393,
+        "zh": 11.675
+      },
+      "sha256": "a049da3aeff8fb4cf19a9c242f1f914b2e7a7be832dde3398abe741335e16114",
+      "seconds": 13.5847,
+      "bytes": 95829
     },
     "216": {
       "station": "잠실",
       "side": "오른쪽",
       "speech": "이번 역은, 잠실, 잠실역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "팔 호선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 6.574,
-      "cut": 5.648,
-      "seconds": 11.0031,
-      "sha256": "5a1beca431c87625318ef2d326cf3c7bf9cb24a0d437738cdbe98a48268afc58"
+      "english": "This stop is Jamsil. The doors are on your right. You can transfer to Line 8.",
+      "chinese": "前方到站是，잠실。",
+      "japanese": "まもなく、チャムシル駅です。",
+      "major": true,
+      "cues": {
+        "short": 5.244,
+        "major": true,
+        "ko": 9.711,
+        "en": 14.94,
+        "zh": 17.194
+      },
+      "sha256": "6b0cef1cd7cfcca00608112287c40f95dc1c951fd9acf1841068612d519c06c3",
+      "seconds": 18.8259,
+      "bytes": 132453
     },
     "217": {
       "station": "잠실새내",
       "side": "오른쪽",
       "speech": "이번 역은, 잠실새내, 잠실새내역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "",
-      "budget": 7.156000000000001,
-      "cut": null,
-      "seconds": 6.16,
-      "sha256": "0b4b0cacd167599d3ae9ba916c6098f1660fbc29bc029d28f280886235bd22d4"
+      "english": "This stop is Jamsilsaenae. The doors are on your right.",
+      "chinese": "前方到站是，잠실새내。",
+      "japanese": "まもなく、チャムシルセネ駅です。",
+      "major": false,
+      "cues": {
+        "short": 5.816,
+        "major": false,
+        "ko": 5.816,
+        "en": 9.425,
+        "zh": 11.622
+      },
+      "sha256": "70ada5e89ef832a491c91d68716e2fea0515f189806fb9f256225c2a71105fa5",
+      "seconds": 13.3226,
+      "bytes": 93981
     },
     "218": {
       "station": "종합운동장",
       "side": "오른쪽",
       "speech": "이번 역은, 종합운동장, 종합운동장역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "구 호선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 7.651000000000001,
-      "cut": 6.41,
-      "seconds": 11.7329,
-      "sha256": "7b8591b8243eed936d6dc8f6d5287b645068f0a5f8d61be82e84aa5773bf22ff"
+      "english": "This stop is Sports Complex. The doors are on your right. You can transfer to Line 9.",
+      "chinese": "前方到站是，종합운동장。",
+      "japanese": "まもなく、チョンハブンドンジャン駅です。",
+      "major": false,
+      "cues": {
+        "short": 6.112,
+        "major": false,
+        "ko": 10.655,
+        "en": 16.286,
+        "zh": 18.786
+      },
+      "sha256": "6f9f6a46a715c8793edfbe7fa4458cefede083f31ff04b00ad4d51897fc2b70f",
+      "seconds": 21.0042,
+      "bytes": 147741
     },
     "219": {
       "station": "삼성",
       "side": "왼쪽",
       "speech": "이번 역은, 삼성, 삼성역입니다. 내리실 문은, 왼쪽입니다.",
       "transfer": "",
-      "budget": 6.184,
-      "cut": null,
-      "seconds": 5.1813,
-      "sha256": "d4242e999f27960a2aabe2c2154f9a0e768efbd3f3472efe5208ecbe316affcc"
+      "english": "This stop is Samseong. The doors are on your left.",
+      "chinese": "前方到站是，삼성。",
+      "japanese": "まもなく、サムソン駅です。",
+      "major": true,
+      "cues": {
+        "short": 5.205,
+        "major": true,
+        "ko": 5.205,
+        "en": 8.706,
+        "zh": 10.978
+      },
+      "sha256": "b9d42f77ee17ed573954aa1e3d40832271aa34ad49329adfd5d792eb039bac3c",
+      "seconds": 12.7379,
+      "bytes": 89781
     },
     "220": {
       "station": "선릉",
       "side": "오른쪽",
       "speech": "이번 역은, 선릉, 선릉역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "수인 분당선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 6.606,
-      "cut": 5.44,
-      "seconds": 11.45,
-      "sha256": "c24e6d26bed597f1b0c56658520f9e0a98859909dbb65590f8ae008c2e033dec"
+      "english": "This stop is Seolleung. The doors are on your right. You can transfer to the Suin Bundang Line.",
+      "chinese": "前方到站是，선릉。",
+      "japanese": "まもなく、ソンヌン駅です。",
+      "major": false,
+      "cues": {
+        "short": 5.201,
+        "major": false,
+        "ko": 10.147,
+        "en": 15.88,
+        "zh": 18.026
+      },
+      "sha256": "25482a6c30e926074f3b83eedd3c63e55432f5d4aca6a57c9306372b1e2c3152",
+      "seconds": 19.6895,
+      "bytes": 138501
     },
     "221": {
       "station": "역삼",
       "side": "오른쪽",
       "speech": "이번 역은, 역삼, 역삼역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "",
-      "budget": 6.338,
-      "cut": null,
-      "seconds": 5.4545,
-      "sha256": "fee8a43358766730b9ebc948d7bdc6d2d2e2c37300bb05f3c4e036c10b8c8a10"
+      "english": "This stop is Yeoksam. The doors are on your right.",
+      "chinese": "前方到站是，역삼。",
+      "japanese": "まもなく、ヨクサム駅です。",
+      "major": false,
+      "cues": {
+        "short": 5.228,
+        "major": false,
+        "ko": 5.228,
+        "en": 8.456,
+        "zh": 10.655
+      },
+      "sha256": "31b3d4e9a50ddd4817049fb4e8133ccb5b51b0115ab85d71510a2854a436c4a0",
+      "seconds": 12.2558,
+      "bytes": 86421
     },
     "222": {
       "station": "강남",
       "side": "오른쪽",
       "speech": "이번 역은, 강남, 강남역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "신분당선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 6.409,
-      "cut": 5.605,
-      "seconds": 11.1468,
-      "sha256": "e01b7d8cd7ba54dce79e075f0cd48b4505491a5e31c608e3a49671da1c452a28"
+      "english": "This stop is Gangnam. The doors are on your right. You can transfer to the Shin Bundang Line.",
+      "chinese": "前方到站是，강남。",
+      "japanese": "まもなく、カンナム駅です。",
+      "major": true,
+      "cues": {
+        "short": 5.206,
+        "major": true,
+        "ko": 9.941,
+        "en": 15.766,
+        "zh": 17.862
+      },
+      "sha256": "ffbba60b65153bcd9664e1814a0cdc3f05e298ef45bd65d32e1716fe9f692c8b",
+      "seconds": 19.4013,
+      "bytes": 136485
     },
     "223": {
       "station": "교대",
       "side": "오른쪽",
       "speech": "이번 역은, 교대, 교대역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "삼 호선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 6.477,
-      "cut": 5.153,
-      "seconds": 10.538,
-      "sha256": "a1b381b162735ebe7818923356c5e1d45ba7ca65e2f3a3584249c42e808926ce"
+      "english": "This stop is Seoul National University of Education. The doors are on your right. You can transfer to Line 3.",
+      "chinese": "前方到站是，교대。",
+      "japanese": "まもなく、キョデ駅です。",
+      "major": false,
+      "cues": {
+        "short": 5.057,
+        "major": false,
+        "ko": 9.569,
+        "en": 16.894,
+        "zh": 19.094
+      },
+      "sha256": "dabea747060e39a61f8a7176734e016a3c05429ed186bcd73a10428d727df8c8",
+      "seconds": 20.505,
+      "bytes": 144213
     },
     "224": {
       "station": "서초",
       "side": "오른쪽",
       "speech": "이번 역은, 서초, 서초역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "",
-      "budget": 5.931,
-      "cut": null,
-      "seconds": 5.1895,
-      "sha256": "eeaa91dc30f3d55883db476598457d919c388e4c6b4b0207beab55aeadb4f39e"
+      "english": "This stop is Seocho. The doors are on your right.",
+      "chinese": "前方到站是，서초。",
+      "japanese": "まもなく、ソチョ駅です。",
+      "major": false,
+      "cues": {
+        "short": 5.155,
+        "major": false,
+        "ko": 5.155,
+        "en": 8.196,
+        "zh": 10.325
+      },
+      "sha256": "01524c89ef81cb7268ae52d2ff32c7286524272136d083ec422d0a661335d867",
+      "seconds": 11.8727,
+      "bytes": 83733
     },
     "225": {
       "station": "방배",
       "side": "오른쪽",
       "speech": "이번 역은, 방배, 방배역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "",
-      "budget": 6.227,
-      "cut": null,
-      "seconds": 5.044,
-      "sha256": "2e7122abf771600394d30e8995ec91d6da99a907999aab2e0416ac6a29b22423"
+      "english": "This stop is Bangbae. The doors are on your right.",
+      "chinese": "前方到站是，방배。",
+      "japanese": "まもなく、パンベ駅です。",
+      "major": false,
+      "cues": {
+        "short": 5.115,
+        "major": false,
+        "ko": 5.115,
+        "en": 8.261,
+        "zh": 10.47
+      },
+      "sha256": "3ff6b65e93b30dac34ba6be407483ef875db7cbce9ae1e42bffab9fe30d1f685",
+      "seconds": 12.0532,
+      "bytes": 85077
     },
     "226": {
       "station": "사당",
       "side": "오른쪽",
       "speech": "이번 역은, 사당, 사당역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "사 호선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 6.393000000000001,
-      "cut": 5.452,
-      "seconds": 10.754,
-      "sha256": "a8de0822c133d6816a1298ea4add1402f8d348e6a331dc4ea0894b3225256915"
+      "english": "This stop is Sadang. The doors are on your right. You can transfer to Line 4.",
+      "chinese": "前方到站是，사당。",
+      "japanese": "まもなく、サダン駅です。",
+      "major": false,
+      "cues": {
+        "short": 5.088,
+        "major": false,
+        "ko": 9.608,
+        "en": 14.913,
+        "zh": 17.15
+      },
+      "sha256": "51386fc76a5e278473811bf4b0560dbad5a1a690ef7782acdf2807a6e10e29ea",
+      "seconds": 18.7448,
+      "bytes": 131949
     },
     "227": {
       "station": "낙성대",
       "side": "오른쪽",
       "speech": "이번 역은, 낙성대, 낙성대역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "",
-      "budget": 6.7090000000000005,
-      "cut": null,
-      "seconds": 5.7789,
-      "sha256": "17df418c1d5f76563aed81a12c6a87ccd4f469d4602c262745c4f394bc3d5df4"
+      "english": "This stop is Nakseongdae. The doors are on your right.",
+      "chinese": "前方到站是，낙성대。",
+      "japanese": "まもなく、ナクソンデ駅です。",
+      "major": false,
+      "cues": {
+        "short": 5.561,
+        "major": false,
+        "ko": 5.561,
+        "en": 9.047,
+        "zh": 11.264
+      },
+      "sha256": "65d5a9899feee32c65b8d7ee37fa861174209c448d1efce1a08bdf3c76b252d9",
+      "seconds": 12.9748,
+      "bytes": 91461
     },
     "228": {
       "station": "서울대입구",
       "side": "왼쪽",
       "speech": "이번 역은, 서울대입구, 서울대입구역입니다. 내리실 문은, 왼쪽입니다.",
       "transfer": "",
-      "budget": 7.519,
-      "cut": null,
-      "seconds": 5.9318,
-      "sha256": "81e99f454fdf2ef876eb2fe7e0970fd3c9110651ae34e8c657987a1f24e212f8"
+      "english": "This stop is Seoul National University. The doors are on your left.",
+      "chinese": "前方到站是，서울대입구。",
+      "japanese": "まもなく、ソウルデイプク駅です。",
+      "major": false,
+      "cues": {
+        "short": 6.06,
+        "major": false,
+        "ko": 6.06,
+        "en": 10.63,
+        "zh": 12.981
+      },
+      "sha256": "08c9abf4505253d41e0c94bb1843b1ec3d38c04a89da022234ed83566f320abb",
+      "seconds": 14.8753,
+      "bytes": 104733
     },
     "229": {
       "station": "봉천",
       "side": "왼쪽",
       "speech": "이번 역은, 봉천, 봉천역입니다. 내리실 문은, 왼쪽입니다.",
       "transfer": "",
-      "budget": 6.239,
-      "cut": null,
-      "seconds": 5.2528,
-      "sha256": "8a4be600d1f930a76a511f939d3148273dd575cc5b9335c5777e941ae5dbc37d"
+      "english": "This stop is Bongcheon. The doors are on your left.",
+      "chinese": "前方到站是，봉천。",
+      "japanese": "まもなく、ポンチョン駅です。",
+      "major": false,
+      "cues": {
+        "short": 5.1,
+        "major": false,
+        "ko": 5.1,
+        "en": 8.303,
+        "zh": 10.463
+      },
+      "sha256": "0a5372752dcce1aea514f8d4f7afbb8ad458af0765c5a3cea209538561c3a91c",
+      "seconds": 12.1826,
+      "bytes": 85917
     },
     "230": {
       "station": "신림",
       "side": "왼쪽",
       "speech": "이번 역은, 신림, 신림역입니다. 내리실 문은, 왼쪽입니다.",
       "transfer": "신림선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 6.455,
-      "cut": 5.309,
-      "seconds": 10.7909,
-      "sha256": "89df3fd833ed0a719f0bc172fb71c306b280a4c0bb4cde4a9dfd3a25b8beda7d"
+      "english": "This stop is Sillim. The doors are on your left. You can transfer to the Sillim Line.",
+      "chinese": "前方到站是，신림。",
+      "japanese": "まもなく、シルリム駅です。",
+      "major": false,
+      "cues": {
+        "short": 5.115,
+        "major": false,
+        "ko": 9.655,
+        "en": 15.149,
+        "zh": 17.343
+      },
+      "sha256": "d816acdb0fabe3422bc6c38daf1536347832f928e3e609d62103b35943f46671",
+      "seconds": 18.969,
+      "bytes": 133461
     },
     "231": {
       "station": "신대방",
       "side": "오른쪽",
       "speech": "이번 역은, 신대방, 신대방역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "",
-      "budget": 6.4350000000000005,
-      "cut": null,
-      "seconds": 5.4643,
-      "sha256": "a893400b63237305b01331dccd00ae4fffe6589072787a5caa3bf9a08f0e486c"
+      "english": "This stop is Sindaebang. The doors are on your right.",
+      "chinese": "前方到站是，신대방。",
+      "japanese": "まもなく、シンデバン駅です。",
+      "major": false,
+      "cues": {
+        "short": 5.436,
+        "major": false,
+        "ko": 5.436,
+        "en": 9.107,
+        "zh": 11.379
+      },
+      "sha256": "7b45f619c7693d50e93a43780ca996362153386b5d930d21693354eb91e21668",
+      "seconds": 13.0724,
+      "bytes": 92133
     },
     "232": {
       "station": "구로디지털단지",
       "side": "오른쪽",
       "speech": "이번 역은, 구로디지털단지, 구로디지털단지역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "",
-      "budget": 8.149,
-      "cut": null,
-      "seconds": 6.8512,
-      "sha256": "e81dbc88d9b136b8bb80d8b903b1a6c1b1c090989bb0fdefb27deeb60f0d2472"
+      "english": "This stop is Guro Digital Complex. The doors are on your right.",
+      "chinese": "前方到站是，구로디지털단지。",
+      "japanese": "まもなく、クロデジタルダンジ駅です。",
+      "major": false,
+      "cues": {
+        "short": 6.668,
+        "major": false,
+        "ko": 6.668,
+        "en": 10.766,
+        "zh": 13.414
+      },
+      "sha256": "6f3922dfc4642eece80d1cd4dfeb08bee05e5745df19cf25ec2d4df981dd98c8",
+      "seconds": 15.6616,
+      "bytes": 110277
     },
     "233": {
       "station": "대림",
       "side": "오른쪽",
       "speech": "이번 역은, 대림, 대림역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "칠 호선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 6.367,
-      "cut": 5.382,
-      "seconds": 10.6413,
-      "sha256": "77d4eefa961bc8d136f57b57ee20075bfea807932e58b6b2e6160ae002fd77f0"
+      "english": "This stop is Daerim. The doors are on your right. You can transfer to Line 7.",
+      "chinese": "前方到站是，대림。",
+      "japanese": "まもなく、テリム駅です。",
+      "major": false,
+      "cues": {
+        "short": 5.03,
+        "major": false,
+        "ko": 9.489,
+        "en": 14.874,
+        "zh": 17.048
+      },
+      "sha256": "eb5af055e78cc1b9f533d10bcbe3e46310f632a23d7cb989f3346949bfca8e26",
+      "seconds": 18.5753,
+      "bytes": 130605
     },
     "234": {
       "station": "신도림",
       "side": "왼쪽",
       "speech": "이번 역은, 신도림, 신도림역입니다. 내리실 문은, 왼쪽입니다.",
-      "transfer": "일 호선과 신정 지선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 6.640000000000001,
-      "cut": 5.898,
-      "seconds": 12.2915,
-      "sha256": "180315ef6e50feefad5251dcb567e213bf9e439455db6e7ea47d2c79e818979b"
+      "transfer": "일 호선, 신정 지선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
+      "english": "This stop is Sindorim. The doors are on your left. You can transfer to Line 1 and the Sinjeong branch.",
+      "chinese": "前方到站是，신도림。",
+      "japanese": "まもなく、シンドリム駅です。",
+      "major": false,
+      "cues": {
+        "short": 5.248,
+        "major": false,
+        "ko": 10.584,
+        "en": 17.255,
+        "zh": 19.436
+      },
+      "sha256": "e480aeb1d62d2e9f3b093b86625acde2b9e499151d75b72b69aadc0697c89e6a",
+      "seconds": 21.1423,
+      "bytes": 148581
     },
     "235": {
       "station": "문래",
       "side": "오른쪽",
       "speech": "이번 역은, 문래, 문래역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "",
-      "budget": 6.172000000000001,
-      "cut": null,
-      "seconds": 5.3165,
-      "sha256": "d32a74466611c9860a146d821cbe994dbf415b2a97a4bb893dea2330aebeee75"
+      "english": "This stop is Mullae. The doors are on your right.",
+      "chinese": "前方到站是，문래。",
+      "japanese": "まもなく、ムンレ駅です。",
+      "major": false,
+      "cues": {
+        "short": 4.972,
+        "major": false,
+        "ko": 4.972,
+        "en": 8.059,
+        "zh": 10.106
+      },
+      "sha256": "b947bafdc356b87cec8c5df659660c5c0ad76dd08f5857c28f0b41d6c14ad152",
+      "seconds": 11.7315,
+      "bytes": 82725
     },
     "236": {
       "station": "영등포구청",
       "side": "오른쪽",
       "speech": "이번 역은, 영등포구청, 영등포구청역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "오 호선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 7.758,
-      "cut": 6.531,
-      "seconds": 11.742,
-      "sha256": "f6d32df522b89f8ddfcb726b2a181fafa013f9e348b06445f43f4723252478e6"
+      "english": "This stop is Yeongdeungpo-gu Office. The doors are on your right. You can transfer to Line 5.",
+      "chinese": "前方到站是，영등포구청。",
+      "japanese": "まもなく、ヨンドゥンポグチョン駅です。",
+      "major": false,
+      "cues": {
+        "short": 6.171,
+        "major": false,
+        "ko": 10.629,
+        "en": 16.752,
+        "zh": 19.085
+      },
+      "sha256": "4a4f2218851651f5a0a531ef56fc94e9b20b785cd108b88e0204849f87a1bfdc",
+      "seconds": 20.933,
+      "bytes": 147237
     },
     "237": {
       "station": "당산",
       "side": "오른쪽",
       "speech": "이번 역은, 당산, 당산역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "구 호선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 6.655,
-      "cut": 5.607,
-      "seconds": 10.7147,
-      "sha256": "57230e419ce50cc4d524f63f643bd0fa75bffa45f85f04aa9e597cbf1cdc8158"
+      "english": "This stop is Dangsan. The doors are on your right. You can transfer to Line 9.",
+      "chinese": "前方到站是，당산。",
+      "japanese": "まもなく、タンサン駅です。",
+      "major": false,
+      "cues": {
+        "short": 5.123,
+        "major": false,
+        "ko": 9.666,
+        "en": 14.938,
+        "zh": 17.138
+      },
+      "sha256": "af81aaab2bba6a8e7c24426d38a1e3831f56cf7f1d4b880b1ce4d85399a803cb",
+      "seconds": 18.7475,
+      "bytes": 131949
     },
     "238": {
       "station": "합정",
       "side": "오른쪽",
       "speech": "이번 역은, 합정, 합정역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "육 호선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 6.4910000000000005,
-      "cut": 5.441,
-      "seconds": 10.658,
-      "sha256": "b520a41ae5b15159fc477a371c8daeee7a51b8d2140ca30e14a1d51388e86d6a"
+      "english": "This stop is Hapjeong. The doors are on your right. You can transfer to Line 6.",
+      "chinese": "前方到站是，합정。",
+      "japanese": "まもなく、ハプチョン駅です。",
+      "major": false,
+      "cues": {
+        "short": 5.11,
+        "major": false,
+        "ko": 9.613,
+        "en": 14.851,
+        "zh": 16.867
+      },
+      "sha256": "4820b623743bf2b5d7aca76bd9e4d0c55e8c2eed0eeda3a1ea45946b68d50095",
+      "seconds": 18.4806,
+      "bytes": 130101
     },
     "239": {
       "station": "홍대입구",
       "side": "왼쪽",
       "speech": "이번 역은, 홍대입구, 홍대입구역입니다. 내리실 문은, 왼쪽입니다.",
-      "transfer": "경의 중앙선과 공항 철도로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 7.3,
-      "cut": 5.722,
-      "seconds": 12.338,
-      "sha256": "76e23f368b79f856416205d1a8ea85c8f596fa045a4152194a331fc036ca51a9"
+      "transfer": "경의 중앙선, 공항 철도로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
+      "english": "This stop is Hongik University. The doors are on your left. You can transfer to the Gyeongui Jungang Line and the Airport Railroad.",
+      "chinese": "前方到站是，홍대입구。",
+      "japanese": "まもなく、ホンデイプク駅です。",
+      "major": true,
+      "cues": {
+        "short": 5.739,
+        "major": true,
+        "ko": 11.407,
+        "en": 19.798,
+        "zh": 22.02
+      },
+      "sha256": "4f76a54fb1529f0306f5d45ff7d9ca57c125ab70a18640252506fff9addbffb6",
+      "seconds": 23.7688,
+      "bytes": 167061
     },
     "240": {
       "station": "신촌",
       "side": "오른쪽",
       "speech": "이번 역은, 신촌, 신촌역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "",
-      "budget": 6.432,
-      "cut": null,
-      "seconds": 5.2937,
-      "sha256": "21185adbd87577f951e6aa61f2e20d7212c2a5538bb53aa27482218dba4ed25c"
+      "english": "This stop is Sinchon. The doors are on your right.",
+      "chinese": "前方到站是，신촌。",
+      "japanese": "まもなく、シンチョン駅です。",
+      "major": false,
+      "cues": {
+        "short": 5.274,
+        "major": false,
+        "ko": 5.274,
+        "en": 8.607,
+        "zh": 10.736
+      },
+      "sha256": "daeb3f76fd7a7d6b38c595d64b944193d44ea1e529efb31c2fe39aa777825851",
+      "seconds": 12.3164,
+      "bytes": 86925
     },
     "241": {
       "station": "이대",
       "side": "왼쪽",
       "speech": "이번 역은, 이대, 이대역입니다. 내리실 문은, 왼쪽입니다.",
       "transfer": "",
-      "budget": 6.024,
-      "cut": null,
-      "seconds": 4.8941,
-      "sha256": "30551d84aa773613f6bbd46ad64f9bcb0feb44ba88e2a07a014718b432d76401"
+      "english": "This stop is Ewha Womans University. The doors are on your left.",
+      "chinese": "前方到站是，이대。",
+      "japanese": "まもなく、イデ駅です。",
+      "major": true,
+      "cues": {
+        "short": 4.949,
+        "major": true,
+        "ko": 4.949,
+        "en": 9.432,
+        "zh": 11.543
+      },
+      "sha256": "90c6006d5271c5e3c8e249e082d1eba2382c8380939181f8c791d3a9deb68e83",
+      "seconds": 12.9256,
+      "bytes": 91125
     },
     "242": {
       "station": "아현",
       "side": "오른쪽",
       "speech": "이번 역은, 아현, 아현역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "",
-      "budget": 6.175,
-      "cut": null,
-      "seconds": 5.1798,
-      "sha256": "8eeffee321a8c75acb581971776739370ad88fd82bcf57027debab42ff8b95f8"
+      "english": "This stop is Ahyeon. The doors are on your right.",
+      "chinese": "前方到站是，아현。",
+      "japanese": "まもなく、アヒョン駅です。",
+      "major": false,
+      "cues": {
+        "short": 5.118,
+        "major": false,
+        "ko": 5.118,
+        "en": 8.33,
+        "zh": 10.536
+      },
+      "sha256": "122e9eba0f2f3bffe500d9c41830f9cdc85c5175b3a018095802acc97be0ffa0",
+      "seconds": 12.1482,
+      "bytes": 85749
     },
     "243": {
       "station": "충정로",
       "side": "왼쪽",
       "speech": "이번 역은, 충정로, 충정로역입니다. 내리실 문은, 왼쪽입니다.",
       "transfer": "오 호선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 6.9270000000000005,
-      "cut": 5.64,
-      "seconds": 10.8391,
-      "sha256": "5e1a8a158fa4adc88603e68ac9dc5a371b13fb21321da44415808c5e065f4143"
+      "english": "This stop is Chungjeongno. The doors are on your left. You can transfer to Line 5.",
+      "chinese": "前方到站是，충정로。",
+      "japanese": "まもなく、チュンジョンノ駅です。",
+      "major": false,
+      "cues": {
+        "short": 5.404,
+        "major": false,
+        "ko": 9.862,
+        "en": 15.452,
+        "zh": 17.63
+      },
+      "sha256": "9e954fe9629425810ec3fbc1ff4f1b6ac615f1ade237bfed50ff7a6023f9e774",
+      "seconds": 19.4016,
+      "bytes": 136485
     },
     "2111": {
       "station": "용답",
       "side": "오른쪽",
       "speech": "이번 역은, 용답, 용답역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "",
-      "budget": 6.266,
-      "cut": null,
-      "seconds": 5.402,
-      "sha256": "add066eb593962cc3f1b75a59f3d77e62b807ca7bde32db439da57192c6d5229"
+      "english": "This stop is Yongdap. The doors are on your right.",
+      "chinese": "前方到站是，용답。",
+      "japanese": "まもなく、ヨンダプ駅です。",
+      "major": false,
+      "cues": {
+        "short": 5.145,
+        "major": false,
+        "ko": 5.145,
+        "en": 8.597,
+        "zh": 10.703
+      },
+      "sha256": "7df96a6711cc28cc85b6803595e7b5e5a8395d5f87f795e9ec0a06f514599c62",
+      "seconds": 12.3571,
+      "bytes": 87093
     },
     "2112": {
       "station": "신답",
       "side": "오른쪽",
       "speech": "이번 역은, 신답, 신답역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "",
-      "budget": 6.186,
-      "cut": null,
-      "seconds": 5.2882,
-      "sha256": "facdba1e9523df57b9d17ab983d6c230be04e762adfa24318957b3fdab16141a"
+      "english": "This stop is Sindap. The doors are on your right.",
+      "chinese": "前方到站是，신답。",
+      "japanese": "まもなく、シンダプ駅です。",
+      "major": false,
+      "cues": {
+        "short": 5.216,
+        "major": false,
+        "ko": 5.216,
+        "en": 8.488,
+        "zh": 10.552
+      },
+      "sha256": "be9f1175b0cb2bcec8ac48ae02ccbe9631c5b4ee61dc3b7a6c89ed75a5e8680c",
+      "seconds": 12.201,
+      "bytes": 86085
     },
     "2113": {
       "station": "용두",
       "side": "오른쪽",
       "speech": "이번 역은, 용두, 용두역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "",
-      "budget": 6.328,
-      "cut": null,
-      "seconds": 5.3035,
-      "sha256": "b1f90a0d1a1f6f6f3c2e61a7d33a437ce42cdbc76a10902cd68abdbea77e8869"
+      "english": "This stop is Yongdu. The doors are on your right.",
+      "chinese": "前方到站是，용두。",
+      "japanese": "まもなく、ヨンドゥ駅です。",
+      "major": false,
+      "cues": {
+        "short": 5.223,
+        "major": false,
+        "ko": 5.223,
+        "en": 8.427,
+        "zh": 10.518
+      },
+      "sha256": "096d1988d5ea48b3e5202bbdf691dc2bd582953175ad84d0dc6e776dce9881b2",
+      "seconds": 12.2561,
+      "bytes": 86421
     },
     "2114": {
       "station": "신설동",
       "side": "오른쪽",
-      "speech": "이번 역은, 이 열차의 마지막 역인 신설동, 신설동역입니다. 내리실 문은, 오른쪽입니다.",
-      "transfer": "일 호선과 우이신설선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 8.674999999999999,
-      "cut": 7.831,
-      "seconds": 14.378,
-      "sha256": "cc6162bf7bdd2798f94b90806fed847602431724f7f6c17cb1f7bfb92f9c1396"
+      "speech": "이번 역은, 이 열차의 종착역인 신설동, 신설동역입니다. 내리실 문은, 오른쪽입니다.",
+      "transfer": "일 호선, 우이 신설선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
+      "english": "The last stop is Sinseoldong. The doors are on your right. You can transfer to Line 1 and the Ui Sinseol Line.",
+      "chinese": "前方到站是本次列车的终点站，신설동。",
+      "japanese": "まもなく、終点、シンソルドン駅です。",
+      "major": true,
+      "cues": {
+        "short": 7.356,
+        "major": true,
+        "ko": 13.029,
+        "en": 20.112,
+        "zh": 23.881
+      },
+      "sha256": "d7f2743932c61ba59ef04b86e809a1fb5f48f322133d0dfa329cd9c5fdcecfc1",
+      "seconds": 26.0758,
+      "bytes": 183189
     },
     "2341": {
       "station": "도림천",
       "side": "오른쪽",
       "speech": "이번 역은, 도림천, 도림천역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "",
-      "budget": 6.613,
-      "cut": null,
-      "seconds": 5.7233,
-      "sha256": "02ea6306fa676d12b92c123d5201bb029a304df756e80ad2a1cbc9f5672b9a22"
+      "english": "This stop is Dorimcheon. The doors are on your right.",
+      "chinese": "前方到站是，도림천。",
+      "japanese": "まもなく、トリムチョン駅です。",
+      "major": false,
+      "cues": {
+        "short": 5.415,
+        "major": false,
+        "ko": 5.415,
+        "en": 9.079,
+        "zh": 11.278
+      },
+      "sha256": "44c265af58f3271950245266330835d74223048241dcd31dff19b1dfb352ed31",
+      "seconds": 13.0382,
+      "bytes": 91965
     },
     "2342": {
       "station": "양천구청",
       "side": "오른쪽",
       "speech": "이번 역은, 양천구청, 양천구청역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "",
-      "budget": 7.2410000000000005,
-      "cut": null,
-      "seconds": 6.1187,
-      "sha256": "8aa94d8906495167774b2668ddc83e44e22740646905d6d4922df7e241e1d5ac"
+      "english": "This stop is Yangcheon-gu Office. The doors are on your right.",
+      "chinese": "前方到站是，양천구청。",
+      "japanese": "まもなく、ヤンチョングチョン駅です。",
+      "major": false,
+      "cues": {
+        "short": 6.046,
+        "major": false,
+        "ko": 6.046,
+        "en": 9.856,
+        "zh": 12.101
+      },
+      "sha256": "e0d87212d279e931646a5dd8c28039bfa5cf8a25b3d8480b1c2d9f1eca7049d1",
+      "seconds": 14.0661,
+      "bytes": 99189
     },
     "2343": {
       "station": "신정네거리",
       "side": "오른쪽",
       "speech": "이번 역은, 신정네거리, 신정네거리역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "",
-      "budget": 7.1160000000000005,
-      "cut": null,
-      "seconds": 6.2611,
-      "sha256": "973ef79508b292140ab8b0781ca6f10d34cac22966caf9a6f29c15d14823e261"
+      "english": "This stop is Sinjeongnegeori. The doors are on your right.",
+      "chinese": "前方到站是，신정네거리。",
+      "japanese": "まもなく、シンジョンネゴリ駅です。",
+      "major": false,
+      "cues": {
+        "short": 6.048,
+        "major": false,
+        "ko": 6.048,
+        "en": 9.73,
+        "zh": 12.03
+      },
+      "sha256": "735376d997a26690ab1537c3f8533f99336b7700436c3c140f5596c878af9e20",
+      "seconds": 13.9348,
+      "bytes": 98181
     },
     "2344": {
       "station": "까치산",
       "side": "오른쪽",
-      "speech": "이번 역은, 이 열차의 마지막 역인 까치산, 까치산역입니다. 내리실 문은, 오른쪽입니다.",
+      "speech": "이번 역은, 이 열차의 종착역인 까치산, 까치산역입니다. 내리실 문은, 오른쪽입니다.",
       "transfer": "오 호선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 8.527,
-      "cut": 7.725,
-      "seconds": 13.0367,
-      "sha256": "e09cba4f97a23efe6f75c5af9f5276bc0770fb7e9a4f4d0688c27193c9d2bebb"
+      "english": "The last stop is Kkachisan. The doors are on your right. You can transfer to Line 5.",
+      "chinese": "前方到站是本次列车的终点站，까치산。",
+      "japanese": "まもなく、終点、カチサン駅です。",
+      "major": true,
+      "cues": {
+        "short": 7.104,
+        "major": true,
+        "ko": 11.563,
+        "en": 17.046,
+        "zh": 20.604
+      },
+      "sha256": "2f366f8ea99d1d0a506b6cb79748e2ba5feef6c48aa89151a45e8bdcf7532570",
+      "seconds": 22.3157,
+      "bytes": 156813
     },
     "211end": {
       "station": "성수",
       "side": "왼쪽",
-      "speech": "이번 역은, 이 열차의 마지막 역인 성수, 성수역입니다. 내리실 문은, 왼쪽입니다.",
-      "transfer": "순환선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 8.107999999999999,
-      "cut": 7.349,
-      "seconds": 12.506,
-      "sha256": "ab462dab83b29e6aa9a8fd78f95c9f9dc604b47ef8f069005e7f7ae781a90cfb"
+      "speech": "이번 역은, 이 열차의 종착역인 성수, 성수역입니다. 내리실 문은, 왼쪽입니다.",
+      "transfer": "이 호선 순환선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
+      "english": "The last stop is Seongsu. The doors are on your left. You can transfer to the circle line.",
+      "chinese": "前方到站是本次列车的终点站，성수。",
+      "japanese": "まもなく、終点、ソンス駅です。",
+      "major": true,
+      "cues": {
+        "short": 6.671,
+        "major": true,
+        "ko": 11.732,
+        "en": 17.565,
+        "zh": 21.188
+      },
+      "sha256": "dfe3c2bda28d1782f6dec8134bfc99972c3ce34a8178882462b5c5dbb397bfec",
+      "seconds": 23.165,
+      "bytes": 162861
     },
     "234end": {
       "station": "신도림",
       "side": "왼쪽",
-      "speech": "이번 역은, 이 열차의 마지막 역인 신도림, 신도림역입니다. 내리실 문은, 왼쪽입니다.",
-      "transfer": "일 호선과 순환선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
-      "budget": 8.517999999999999,
-      "cut": 7.653,
-      "seconds": 14.0431,
-      "sha256": "c56073e3f925f0750af198224e2cd82a6b07884c16bbeec2f50928df4ca6b792"
+      "speech": "이번 역은, 이 열차의 종착역인 신도림, 신도림역입니다. 내리실 문은, 왼쪽입니다.",
+      "transfer": "일 호선, 이 호선 순환선으로 갈아타실 고객께서는, 이번 역에서 내리시기 바랍니다.",
+      "english": "The last stop is Sindorim. The doors are on your left. You can transfer to Line 1 and the circle line.",
+      "chinese": "前方到站是本次列车的终点站，신도림。",
+      "japanese": "まもなく、終点、シンドリム駅です。",
+      "major": true,
+      "cues": {
+        "short": 7.185,
+        "major": true,
+        "ko": 12.758,
+        "en": 19.182,
+        "zh": 22.8
+      },
+      "sha256": "8aacb7e01f3149802097a0227a11e8ae1f35bdfa2000b2d5d9b80f50da7a9ab8",
+      "seconds": 24.7628,
+      "bytes": 173949
     },
     "close": {
       "speech": "출입문 닫습니다.",
       "transfer": "",
-      "budget": 1.51,
-      "cut": null,
-      "seconds": 1.3107,
-      "sha256": "b9f819bf87c9da40ba121f0c3eba5d3fe9dd031d92637fa84fbfe275fcf13bf7"
+      "sha256": "6bb0140bfb4d569db99d591c96fd7375acce5ba6731f8ffb2b62a3cf6b8a00bb",
+      "seconds": 1.2067,
+      "bytes": 9141
     }
   }
 }

@@ -1,4 +1,5 @@
 import {destination} from './traffic.js';
+import {stopReading} from './evaluation.js';
 import {clock,label,formatMetres,clamp,smooth} from './sim.js';
 import {styleFor} from './architecture.js';
 export function canvas(w,h){
@@ -491,7 +492,7 @@ export function signAtlas(route){
 export function dashPainter(){
  const c=canvas(1024,768);let last='';
  return function(sim){
-   let spec=[Math.round(sim.time*7),sim.idx,sim.notch,sim.auto,sim.state,sim.assisting,sim.assist,Math.round(sim.kph)].join('-');
+   let spec=[Math.round(sim.time*7),sim.idx,sim.target.id,sim.notch,sim.auto,sim.state,sim.assisting,sim.assist,sim.willPass,Math.round(sim.kph)].join('-');
    if(last===spec)return;
    last=spec;const o=sim.target,t=(...args)=>type(c,...args),b=(...args)=>block(c,...args);
    const bright='#cef7ed',white='#f6fff7',muted='#83adb6',gold='#ffcd72';
@@ -499,14 +500,15 @@ export function dashPainter(){
    b(0,0,1024,59,'#1b3f50');b(0,0,14,59,'#21dfa2');
    t('열차 운행 정보',43,26,31,bright,'left');t(routeLabel(sim.route),545,27,29,bright);
    t(clock(sim.time),976,26,36,'#f4fff8','right');
-   t(sim.waiting||sim.complete?'정차역':'다음 역',38,117,33,muted,'left');
+   t(sim.waiting||sim.complete?'정차역':sim.willPass?'통과역':'다음 역',38,117,33,muted,'left');
    circle(c,98,238,67,'#00a667');t(codeOf(o),98,230,51,white,'center',115);
    t(o.name,386,193,88,white,'center',405);
    t(o.en,386,287,34,'#b3dbeb','center',387);
    b(620,90,3,225,'#22505c');
-   t('남은 거리',655,117,31,muted,'left');
-   t(sim.waiting||sim.complete?'0':formatMetres(sim.left),910,228,83,gold,'right',260);
-   t('m',925,246,39,white,'left');
+   const offset=sim.state==='ready'?null:stopReading(sim);
+   t(offset?offset.caption+' · '+offset.side:'남은 거리',655,117,31,muted,'left',336);
+   t(offset?offset.number:formatMetres(sim.left),910,228,83,gold,'right',260);
+   t(offset?offset.unit:'m',925,246,39,white,'left');
    b(12,339,990,4,'#24434f');b(76,405,870,9,'#416678');
    let progress=clamp(1-sim.left/sim.leg),base=sim.firstDisplayed;
    b(76,405,(sim.idx-1-base+progress)*217.5,9,'#37ed9b');

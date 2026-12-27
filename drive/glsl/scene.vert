@@ -12,7 +12,8 @@ uniform int mode;
 uniform vec3 eye,along,projectOrigin;
 uniform float sOrigin,doors,clockSec,gripSway;
 uniform vec4 body;
-uniform vec2 reaction;
+uniform vec4 bones[195]; // 65 affine transforms, three rows apiece
+uniform vec4 reaction;
 out vec3 nWorld,pWorld;
 out vec3 trackLocal,trackDir;
 out vec4 base;
@@ -23,7 +24,7 @@ out vec4 shadowCoord;
 flat out int matID;
 flat out float leafSide;
 // Rotate in the vertical plane along the rails, independent of which way
-// the character is facing. Keep the feet planted and the handle in the hand.
+// the passenger is facing. Keep the feet planted during acceleration.
 void swingAlong(inout vec3 p,inout vec3 n,vec2 axis,float angle,vec3 pivot){
    mat2 turn=mat2(cos(angle),-sin(angle),sin(angle),cos(angle));
    vec2 a=vec2(dot(p.xz-pivot.xz,axis),p.y-pivot.y);
@@ -68,25 +69,41 @@ void main(){
        }
        chain+=dot(xyz-transform[3].xyz,along);
     }else if(mode==3){
-       m=30;
-       base.rgb*=body.rgb;
-       base.w*=body.w;
-       float t=clockSec*(.87+body.r*.27)+body.a*70.;
-       float breath=sin(t*1.73)*smoothstep(.71,1.47,position.y);
-       float weight=smoothstep(1.292,1.571,position.y);
-       float look=.129*weight*sin(t*.88+.2*sin(t*.54));
-       mat2 face=mat2(cos(look),sin(look),-sin(look),cos(look));
-       vec3 q=position,n=(packedN.xyz-127.)/126.;
-       q.xz=face*q.xz;n.xz=face*n.xz;
-       q.y+=.0053*breath;
-       q.x+=.0045*breath+.008*sin(t*.54)*smoothstep(.4,1.74,q.y);
-       if(any(notEqual(reaction,vec2(0.)))){
+       // These two attribute slots are shared with the instanced sleepers.
+       // The passenger VAO stores four joint ids and normalized weights.
+       ivec4 joint=ivec4(tieOrigin)*3;
+       vec4 a=vec4(0.),b=vec4(0.),c=vec4(0.);
+       for(int i=0;i<4;++i){
+          a+=bones[joint[i]]*tieAxis[i];
+          b+=bones[joint[i]+1]*tieAxis[i];
+          c+=bones[joint[i]+2]*tieAxis[i];
+       }
+       // Work in bind space so a glance has the same neck pivot standing,
+       // seated or mid-stride. Only eyelid vertices have a closure target.
+       vec4 bind=vec4(position,1.);
+       vec3 v=(packedN.xyz-127.)/126.;
+       float height=1.57+color.b*.255;
+       if(color.r>.9)bind.yz+=reaction.y*vec2((color.g*255.-128.)*height/7900.,uvS.z);
+       float head=smoothstep(.786,.851,position.y/height);
+       if(head>0.){
+          vec2 rot=reaction.zw*head;
+          mat2 yaw=mat2(cos(rot.x),-sin(rot.x),sin(rot.x),cos(rot.x));
+          mat2 pitch=mat2(cos(rot.y),sin(rot.y),-sin(rot.y),cos(rot.y));
+          bind.y-=.813*height;
+          bind.yz=pitch*bind.yz;v.yz=pitch*v.yz;
+          bind.xz=yaw*bind.xz;v.xz=yaw*v.xz;
+          bind.y+=.813*height;
+       }
+       vec3 q=vec3(dot(a,bind),dot(b,bind),dot(c,bind));
+       vec3 n=vec3(dot(a.xyz,v),dot(b.xyz,v),dot(c.xyz,v));
+       if(reaction.x!=0.){
           vec2 axis=normalize(vec2(dot(transform[0].xyz,along),dot(transform[2].xyz,along)));
-          if(int(packedN.w+.5)==33){
-             swingAlong(q,n,axis,-reaction.y*smoothstep(.0,.22,.89-q.y),vec3(.0,.89,.23));
-          }
           swingAlong(q,n,axis,reaction.x*smoothstep(.11,.74,q.y),vec3(0.,.115,0.));
        }
+       // Painted eye coordinates are interpolated on the face, independent
+       // of skinning, pose, side of the window and camera distance.
+       base=vec4(position.xy/height,color.r,body.w);
+       interiorVertex=q;
        xyz=(transform*vec4(q,1)).xyz;
        normal=mat3(transform)*n;
     }
@@ -119,6 +136,6 @@ void main(){
  pWorld=xyz;nWorld=normal;matID=m;shadowCoord=lightVP*vec4(xyz,1.);
  // Cancel large coordinates before projection to retain millimetre
  // depth differences. For the saloon, subtract before adding trim detail.
- vec3 relative=mode==4?(transform[3].xyz-projectOrigin)+mat3(transform)*interiorVertex:xyz-projectOrigin;
+ vec3 relative=(mode==4||mode==3)?(transform[3].xyz-projectOrigin)+mat3(transform)*interiorVertex:xyz-projectOrigin;
  gl_Position=VP*vec4(relative,1.);
 }

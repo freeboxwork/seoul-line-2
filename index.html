@@ -77,13 +77,14 @@ h1,h2,h3,p{margin:0}
 #lessonStart button.primary:hover{box-shadow:inset 0 0 0 2px #e4fff4}
 #lessonStart button.minor kbd{color:#dff7ff}
 #replayGuide{height:2.88em;gap:.6em;color:var(--mint);padding-inline:1em;margin-bottom:.38em}
-#hud:is([data-coach=start],[data-coach=power],[data-coach=manual]) #power{
-   clip-path:none;border-radius:.26em
- }
-#hud:is([data-coach=start],[data-coach=power],[data-coach=manual]) #power,
-#hud:is([data-coach=start],[data-coach=manual]) #auto:not([aria-pressed=true]),
-#hud[data-coach=slow] :is(#brake,[data-do=neutral]),
-#hud[data-coach=manual] #brake,#hud[data-coach=look] #quick [data-do=side],
+#hud:is([data-coach=start],[data-coach=power],[data-coach=manual]) #controls .leverEnds>span+span kbd,
+#hud[data-coach=slow] #controls .leverEnds>span:first-child kbd{color:#07151e;border-color:transparent}
+#hud:is([data-coach=start],[data-coach=power],[data-coach=manual]) #controls .leverEnds>span+span kbd{background:var(--mint)}
+#hud[data-coach=slow] #controls .leverEnds>span:first-child kbd{background:var(--gold)}
+#hud:is([data-coach=start],[data-coach=manual]) #controls #auto:not([aria-pressed=true]){
+ color:var(--mint);background:#80ffc314
+}
+#hud[data-coach=look] #quick [data-do=side],
 #hud[data-coach=speed] #limit{
  outline:2px solid #9effd5ab;outline-offset:.19em;animation:controlHint 1.9s ease-in-out 3
 }
@@ -106,13 +107,13 @@ h1,h2,h3,p{margin:0}
  #lessonStart{margin-top:.65em}
 }
 @media(max-height:550px) and (max-width:620px){
- #firstDrive,#firstDrive:has(~#straight:not([hidden])){bottom:calc(var(--bottom) + 11.95em)}
+ #firstDrive,#firstDrive:has(~#straight:not([hidden])){bottom:calc(var(--bottom) + 150px)}
  #hud[data-coach] :is(#nowPlaying,#miniMap){display:none}
 }
 @media(max-height:389px) and (max-width:620px){
  #firstDrive,#firstDrive:has(~#straight:not([hidden])){
    width:min(466px,calc(100% - 2 * var(--pad)));padding:.42em .78em .63em;
-   bottom:calc(var(--bottom) + 11.95em)
+   bottom:calc(var(--bottom) + 150px)
  }
  #firstDrive[data-step="1"]{display:grid;grid-template-columns:1fr 44%;column-gap:.65em}
  #firstDrive[data-step="1"] .lessonTop{grid-area:1/1}
@@ -576,13 +577,6 @@ dialog:not(.complete) .stop-row{font-size:.92em}
 .auxiliary button{min-height:2.76em}
 #auto[aria-pressed=true],.row button.ready{background:#113d31ed;border:1px solid #49e8a180;color:var(--mint)}
 .row button.ready kbd{color:#f2fcf8;border-color:#a2ffcd87}
-.driving button{position:relative;touch-action:none}
-.driving button:disabled{opacity:.55}
-/* Match the idle button's translucent border path. Switching to a fully
-   opaque stroke here can stall Chromium's first 4K raster on brake onset. */
-#controls[data-active=brake] #brake{color:#ffd69a;border-color:#ffae67fd;background:linear-gradient(105deg,#502d1de0,#3b2018e0)}
-#controls[data-active=power] #power kbd{background:#062519;color:var(--mint)}
-#controls[data-active=neutral] [data-do=neutral] kbd{color:white;background:#4b606a}
 #toast,#notice,#straight,#restore{position:fixed;left:50%;transform:translateX(-50%);border-radius:.28em}
 #toast{padding:.72em 1.3em;top:calc(var(--top) + 4.6em);opacity:0;transition:opacity .23s;white-space:nowrap;font-size:.94em}
 #toast.show{opacity:1}
@@ -1307,6 +1301,278 @@ radial-gradient(circle at 87% 72%,#ffffffc7 1.4px,transparent 2.9px);
   #quick [data-do=menu] span:last-child{display:none}
   #quick [data-do=menu]{width:2.52em;padding:0}
 }
+
+/* The same flat glass and hairline dividers as the camera toolbar. */
+#controls{
+ --warm:#ffbd70;--go:var(--mint);--rule:#b1cfdf42;
+ min-width:0;pointer-events:auto;gap:0;
+ background:#06121cdb;border:1px solid #acc8d441;border-radius:.35em
+}
+#controls .auxiliary{
+ display:grid;grid-template-columns:1fr 1.17fr .84fr;gap:0;
+ border-bottom:1px solid var(--rule)
+}
+#controls .auxiliary button{
+ position:relative;min-height:2.92em;gap:.52em;padding:.1em .18em;
+ background:none;border:0;border-radius:0;box-shadow:none;clip-path:none;
+ color:#f0f7fb;outline-offset:-3px
+}
+#controls .auxiliary button+button:before{
+ content:'';position:absolute;left:0;top:26%;height:48%;width:1px;background:var(--rule)
+}
+#controls .auxiliary #emergency{color:#ffaaa1}
+#controls .auxiliary #emergency.latched{background:#a33836;color:#fff;opacity:1}
+#controls .auxiliary :is(button.ready,#auto[aria-pressed=true]){
+ background:#46e6ac26;color:var(--mint);box-shadow:inset 0 -2px var(--mint)
+}
+#controls kbd{background:#ffffff0f;box-shadow:none;color:inherit;min-width:1.62em;height:1.65em}
+#controls .auxiliary button.ready kbd{border-color:#a2ffcd87}
+#controls #emergency kbd{border-color:#ffb5a969}
+@media(hover:hover){
+ #controls .auxiliary button:enabled:hover{background-color:#cedeec1c}
+ #controls .auxiliary #emergency:enabled:hover{background:#ff62582b}
+}
+#lever{
+ --slot:7;--ink:#f5fbff;--railY:39%;
+ position:relative;padding:.68em .76em .7em;background:none;border:0;box-shadow:none;
+ touch-action:none;user-select:none;font-variant-numeric:tabular-nums;outline-offset:3px
+}
+#lever:focus-visible{outline:2px solid var(--mint)}
+#lever[data-mode=brake]{--ink:var(--warm)}
+#lever[data-mode=power]{--ink:var(--go)}
+#lever[data-mode=eb]{--ink:#ff907c}
+#lever[aria-disabled=true]{opacity:.66}
+#lever[aria-disabled=true] #leverRail{cursor:default}
+.leverReadout,.leverEnds,.leverEnds>span{display:flex;align-items:center}
+.leverReadout{
+ position:absolute;left:50%;top:.59em;transform:translateX(-50%);
+ gap:.48em;white-space:nowrap;color:var(--ink);line-height:1.45
+}
+#notchCode{font:bold 1.34em/1.12 Arial,sans-serif;letter-spacing:-.035em;transform:skewX(-6deg)}
+#leverValue{font-size:.93em;font-weight:700}
+.leverEnds{justify-content:space-between;font-size:.91em;line-height:1.45;font-weight:700;color:var(--warm);padding-inline:.33em}
+.leverEnds>span{gap:.49em}
+.leverEnds>span+span{color:var(--go)}
+.leverEnds i{border:solid currentColor;border-width:2px 0 0 2px;transform:rotate(-45deg);width:.5em;height:.5em;margin-right:-.17em}
+.leverEnds>span+span i{transform:rotate(135deg);margin-right:0;margin-left:-.17em}
+#leverRail{position:relative;cursor:pointer;touch-action:none;height:3.51em}
+#leverRail *{pointer-events:none}
+.leverTrack{
+ position:absolute;top:var(--railY);height:.23em;left:calc(100%/24);right:calc(100%/24);
+ transform:translateY(-50%);background:#aec9d752
+}
+.leverTrack i{
+ position:absolute;inset-block:0;left:calc(min(7,var(--slot)) * 100% / 11);
+ width:calc((max(7,var(--slot)) - min(7,var(--slot))) * 100% / 11);background:var(--ink)
+}
+.leverTrack b{
+ position:absolute;left:calc(var(--slot) * 100% / 11);top:50%;z-index:2;
+ transform:translate(-50%,-50%);width:1.64em;height:1.27em;
+ border-radius:.18em;background:var(--ink);outline:2px solid #08151f
+}
+.leverTrack em{position:absolute;inset:24% 35%;border-inline:2px solid #0d1c25a6}
+#lever.dragging #leverRail{cursor:grabbing}
+#lever.dragging .leverTrack b{outline:1px solid white}
+.leverScale{display:grid;grid-template-columns:repeat(12,1fr);height:100%;text-align:center}
+.leverScale span{
+ color:#cad6df;font:700 .83em/1 Arial,sans-serif;position:relative;
+ display:flex;align-items:flex-end;justify-content:center;letter-spacing:-.01em
+}
+.leverScale span:before{
+ content:'';position:absolute;top:var(--railY);left:50%;height:.75em;width:2px;
+ background:#9db0ba;transform:translate(-50%,-50%)
+}
+.leverScale i{font-style:normal;font-weight:500}
+.leverScale span:nth-child(8){color:white}
+.leverScale span:nth-child(8):before{height:1.3em;width:.24em;background:white}
+.leverScale span.selected{color:var(--ink)}
+.leverScale span.selected i{font-weight:700}
+@media(hover:hover){
+ #lever:not([aria-disabled=true]) #leverRail:hover .leverTrack b{outline-color:#f4fdff88}
+}
+.side-view #controls :is(#doorBtn,#auto) kbd{display:none}
+@media(min-width:621px){#controls{width:min(28.8em,33vw)}}
+@media(min-width:621px) and (max-width:1020px){#controls{width:clamp(254px,35vw,332px)}}
+@media(max-width:1020px),(pointer:coarse){
+ #controls kbd{display:none}
+ #leverRail{height:max(41px,3.4em)}
+ .leverScale span{font-size:11px}
+ #controls .auxiliary button{min-height:36px}
+}
+@media(max-width:730px),(max-height:550px){
+ #notice{bottom:calc(var(--bottom) + 10.6em)}
+}
+@media(max-width:620px){
+ #controls .auxiliary{grid-template-columns:1.1fr 1.36fr .85fr}
+ #controls .auxiliary button{gap:.31em;padding-inline:.18em}
+ #controls .auxiliary button svg{width:1.11em;height:1.11em}
+ #telemetry{height:calc(113px + 5em)}
+ #notice{bottom:calc(var(--bottom) + 14.66em)}
+ #lever{padding:.49em .43em .55em}
+ .leverEnds{font-size:11px}
+ .leverReadout{top:.43em;gap:.38em}
+ #notchCode{font-size:1.18em}
+ #leverValue{font-size:11px}
+ .leverTrack b{width:1.4em}
+}
+@media(max-width:445px),(min-width:621px) and (max-width:731px){
+ .leverScale i{display:none}
+}
+@media(max-width:370px){
+ #controls .auxiliary button>span[data-icon]{display:none}
+ .leverTrack b{width:1.28em}
+}
+/* A lateral cue keeps the vanishing point and signal clear. */
+#stopOffset{
+ --ink:var(--mint);--pin:50%;
+ position:absolute;left:60%;top:36%;transform:translate(-50%,-50%);
+ width:10.6em;padding:.74em .88em .92em;border-radius:.48em;
+ background:linear-gradient(125deg,#0b2129ef,#07121de8);border:1px solid #bfece342;
+ box-shadow:0 .45em 1.6em #0005,inset 0 1px #ffffff12;
+ font-variant-numeric:tabular-nums
+}
+#stopOffset.wide{--ink:var(--gold)}
+#stopOffset>div{display:flex;align-items:center;gap:.35em}
+#stopOffset>div:first-child{font-size:.82em;font-weight:600;color:#cadbe4}
+#stopOffset [data-icon]{color:var(--ink);width:1.22em;display:flex}
+#offsetSide{color:var(--ink);margin-left:auto;font-size:1.12em}
+#stopOffset .offsetValue{justify-content:center;align-items:baseline;margin:.25em 0 .82em;line-height:1.23;font-weight:600}
+#offsetNumber{font-size:2em;letter-spacing:-.035em}
+#offsetUnit{font-size:.91em;color:#d2dee6}
+#stopOffset .offsetScale{position:relative;height:3px;border-radius:4px;background:linear-gradient(to right,#ffffff3b 44%,#a6ffcd 44% 56%,#ffffff3b 56%)}
+.offsetScale:before{content:"";position:absolute;left:50%;width:2px;height:.74em;transform:translateX(-50%);background:#f5fff9}
+.offsetScale i{position:absolute;left:var(--pin);width:.65em;height:.65em;transform:translateX(-50%);border:1px solid #152f36;background:var(--ink);box-shadow:0 0 .5em #000b;border-radius:100%}
+.side-view #stopOffset,#stopOffset.sideGlance{left:auto;right:var(--pad);transform:translateY(-50%);top:36%}
+@media(max-width:1160px){#stopOffset{left:63%}}
+@media(max-width:620px){#stopOffset{left:auto;right:var(--pad);transform:translateY(-50%);font-size:11px;top:45%}}
+@media(max-height:550px){#stopOffset{font-size:10.5px;top:40%;left:60%;padding:.5em .7em .69em}#stopOffset .offsetValue{margin:.15em 0 .5em}}
+@media(max-width:980px) and (max-height:620px){
+ #hud.monitoring #stopOffset{left:33%;right:auto;top:42%;transform:translate(-50%,-50%)}
+}
+@media(max-width:620px) and (max-height:775px){
+ #hud.monitoring #stopOffset{left:var(--pad);right:auto;top:47%;width:min(10.6em,calc(39vw - 31px));transform:translateY(-50%);font-size:10px;padding:.6em}
+ #hud.monitoring #offsetLabel{display:none}
+ #hud.monitoring #offsetNumber{font-size:1.58em}
+}
+
+
+.tripModes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.72em;margin:0 0 1em}
+.tripModes label{display:flex;gap:.6em;align-items:center;justify-content:space-between;cursor:pointer;border:1px solid #8cb4cb38;background:#07172396;padding:.8em .92em;border-radius:.42em;font-size:.93em}
+.tripModes label:has(:checked){border-color:#63d89e83;background:#143b34a8;color:var(--mint)}
+.tripModes small{display:block;font-size:.84em;font-weight:500;color:#bdcfdb;margin-top:.2em}
+.tripModes input{flex-shrink:0}
+#trip #modeHint{color:var(--mint);text-align:left;margin:-.24em 0 1.04em}
+#modeHint:empty{display:none}
+@media(max-width:620px){.tripModes{gap:.45em}.tripModes label{font-size:.86em;padding:.7em;display:grid;grid-template-columns:1fr auto;gap:.32em}.tripModes label span{display:contents}.tripModes small{grid-area:2/1/3/3}.tripModes input{grid-area:1/2;zoom:.88}}
+@media(max-width:365px){.tripModes{grid-template-columns:1fr}.tripModes small{grid-area:2/1}.tripModes input{grid-row:1/3}}
+
+/* Service bulletin. Keep the acknowledgement and feedback visible on short screens. */
+#updates{
+ --edge:1.85em;--panel:#0d1b25;
+ font-size:clamp(14px,min(1.05vw,1.75dvh),22px);
+ width:min(42.8em,calc(100vw - 32px));max-height:calc(100dvh - 32px);
+ border:1px solid #a8d7de42;border-radius:13px;
+ color:#f4f9fc;background:linear-gradient(140deg,#132732,#0a1721 64%);
+ box-shadow:0 22px 80px #0009,0 3px 13px #0005;
+}
+#updates::backdrop{background:rgba(4,12,19,.51);backdrop-filter:blur(4px)}
+.newsHero{
+ background:linear-gradient(90deg,#091a25fa 1%,#0c202dda 24%,#0d1c2944 61%,#101d2624),
+ linear-gradient(0deg,#0f202ced,#101f2b08 45%),var(--panorama) 74% 49%/cover no-repeat;
+ position:relative;flex:none;padding:1.46em var(--edge) 1.15em;
+}
+.newsLine,.newsActions,.newsActions label,.newsInvite,#newsAgain{display:flex;align-items:center}
+.newsLine{gap:.59em;font-size:.88em;font-weight:700;color:#a2f3c7}
+.newsLine b{display:grid;place-items:center;width:1.68em;aspect-ratio:1;border-radius:50%;background:#48ae69;box-shadow:inset 0 1px 1px #aeffcb85;color:white;font-size:1.18em}
+.newsHero h2{font-size:2.04em;letter-spacing:-.055em;line-height:1.26;margin:.26em 0 0;text-shadow:0 2px 10px #03151c6b}
+#newsClose{position:absolute;right:.84em;top:.78em;width:2.45em;height:2.45em;border-radius:50%;background:#06111c99;color:white}
+#newsClose:hover{background:#162932}
+.newsBody{overflow-y:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin}
+.newsBody:focus-visible{outline:1px solid var(--mint);outline-offset:-2px}
+.newsLead,.newsList{margin:0 var(--edge);word-break:keep-all;letter-spacing:-.027em}
+.newsLead{border-bottom:1px solid #b1daed29;padding:.95em 0 1.05em}
+.newsLead h3,.newsList h3{margin:0;line-height:1.4;color:#f5fcff}
+.newsLead h3,.leverKeys,.newsLead h3 span,.newsList li>span,.leverKeys span{display:flex;align-items:center}
+.newsLead h3{font-size:1.23em;gap:.51em;letter-spacing:-.043em}
+.newsLead h3 span,.newsList li>span{color:#9cf5c4}
+.newsLead h3 svg,.newsList li>span svg{width:1.23em;height:1.23em}
+.newsLead p,.newsList p,.newsInvite p{font-size:.91em;line-height:1.57;color:#c3d3dc;margin:0}
+.newsLead p{margin-top:.53em}
+.newsLead b{color:#f4faff}
+.brakeExample{display:grid;grid-template-columns:1fr 1fr;gap:.65em;margin:.9em 0 .8em}
+.brakeExample div{border-radius:.44em;background:#9cd5f40d;border:1px solid #aecdda24;font-size:.88em;line-height:1.5;padding:.76em 1em;color:#c4d6de}
+.brakeExample span{display:block;margin-bottom:.33em}
+.brakeExample strong{color:#9af6c2;font-size:1.15em;margin-right:.72em;white-space:nowrap}
+.brakeExample div+div strong{color:#ffcc8e}
+.newsLead .leverKeys{gap:1.35em;color:#c8dde7;font-size:.84em}
+.leverKeys span{gap:.44em;white-space:nowrap}
+.leverKeys kbd{font-size:.96em;min-width:1.72em;height:1.75em;padding:0 .4em;color:#f7fffb;background:#a1e8cd10;box-shadow:0 1px #729085;border-color:#729085ad}
+.newsLead .touchTip{display:none}
+.newsList{list-style:none;padding:.69em 0 .85em}
+.newsList li{display:grid;grid-template-columns:1.45em 7.45em minmax(0,1fr);gap:.66em;align-items:center;padding:.42em 0}
+.newsList h3{font-size:.94em;white-space:nowrap;letter-spacing:-.035em}
+.newsList p{font-size:.87em;line-height:1.46;text-wrap:pretty}
+.newsInvite{flex:none;gap:.75em;justify-content:space-between;padding:.85em var(--edge);background:#c7f7ff09;border-block:1px solid #c7f7ff19}
+.newsInvite p{margin:0;color:#deebf1}
+.newsInvite .feedback{flex-shrink:0;font-size:.9em;font-weight:700;padding:.55em .78em;min-height:2.65em}
+.newsInvite .feedback [data-icon="external"] svg{height:1.04em;width:1.04em}
+.newsActions{flex:none;justify-content:space-between;gap:1em;padding:1.04em var(--edge) 1.16em}
+.newsActions label{cursor:pointer;gap:.66em;color:#d1dfe7;font-size:.94em;min-height:2.7em}
+#skipUpdates{width:1.31em;height:1.31em;flex:none;border:1.5px solid #9aafb9;border-radius:.26em;margin:0;padding:0;display:grid;place-content:center;background:#05111866}
+#skipUpdates::before{width:.58em;height:.32em;border-left:2px solid #0e3627;border-bottom:2px solid #0e3627;box-shadow:none;background:none;border-radius:0;transform:translateY(-.07em) rotate(-45deg);opacity:0}
+#skipUpdates:checked{background:var(--mint);border-color:var(--mint)}
+#skipUpdates:checked::before{opacity:1}
+#newsDone{height:2.95em;min-width:9.8em;gap:.58em;font-size:1em}
+#newsDone svg{width:1.2em;height:1.2em}
+#newsStorage{color:#ffdc95;margin:0 var(--edge) 1em}
+#newsAgain{color:var(--mint);font-weight:700;gap:.55em;padding:.62em .8em;border:1px solid #98edbf47;background:#86fbbc0a;margin:0 0 1.12em}
+#newsAgain:hover{background:#86fbbc26}
+#newsAgain [data-icon="arrow"]{margin-left:.45em}
+@media(pointer:coarse),(max-width:620px){
+ .newsLead .leverKeys{display:none}
+ .newsLead .touchTip{display:block}
+ #newsClose{width:40px;height:40px}
+ .newsInvite .feedback{min-height:40px}
+}
+@media(max-width:620px){
+ #updates{font-size:14px;--edge:1.19em;width:calc(100vw - 24px);max-height:calc(100dvh - 24px)}
+ .newsHero{padding-block:1.21em 1em}
+ .newsHero h2{font-size:1.74em}
+ .newsLead{padding:.8em 0}
+ .newsLead h3{font-size:1.12em}
+ .newsLead p,.newsList p,.newsInvite p{font-size:.93em}
+ .brakeExample{gap:.5em;margin:.65em 0}
+ .brakeExample div{padding:.61em .66em;font-size:.88em;line-height:1.45}
+ .brakeExample strong{display:block;font-size:1.16em}
+ .brakeExample span{min-height:2.85em}
+ .brakeExample span b{display:block}
+ .newsList{padding-block:.48em}
+ .newsList li{grid-template-columns:1.28em 1fr;gap:.06em .62em;padding:.41em 0}
+ .newsList li>span{align-self:start}
+ .newsList p{grid-column:2}
+ .newsInvite{gap:.65em}
+ .newsInvite .feedback{padding:.48em .68em}
+ .newsInvite .feedback [data-icon="feedback"]{display:none}
+ .newsInvite p{text-wrap:balance}
+ #newsDone{min-width:7.86em}
+ .newsActions{padding-block:.82em}
+}
+@media(max-height:660px){
+ .newsHero{padding-block:.8em}
+ .newsHero h2{font-size:1.65em}
+ .newsList li{padding-block:.34em}
+ .newsInvite,.newsActions{padding-block:.62em}
+}
+@media(max-height:480px){
+ #updates{max-height:calc(100dvh - 14px);--edge:1.18em}
+ .newsHero{display:flex;align-items:center;gap:1em;padding-block:.73em}
+ .newsHero h2{font-size:1.33em;margin:0}
+ .newsLine{font-size:.8em}
+ #newsClose{right:.52em;top:.19em}
+ .newsList li{padding-block:.32em}
+ .newsActions,.newsInvite{padding-block:.42em}
+}
+@media(prefers-reduced-motion:reduce){#updates[open]{animation:none}}
 </style>
 </head>
 <body style="--opening:url('drive/art/BlueHour.webp');--panorama:url('drive/art/Homeward.webp');--scene-outer:url('drive/art/outer.webp');--scene-seongsu:url('drive/art/seongsu.webp');--scene-sinseol:url('drive/art/sinseol.webp');--scene-sinjeong:url('drive/art/sinjeong.webp');--scene-kkachi:url('drive/art/kkachi.webp')">
@@ -1370,6 +1636,11 @@ radial-gradient(circle at 87% 72%,#ffffffc7 1.4px,transparent 2.9px);
       <span class="camTag">객실 <b>CAM</b></span><span data-icon="full"></span>
       <span class="camStatus"><span data-icon="door"></span><span id="camLabel"></span></span>
     </button>
+    <aside id="stopOffset" class="glass" hidden aria-label="정차 위치">
+      <div><span data-icon="center"></span><span id="offsetLabel">정차 위치</span><strong id="offsetSide"></strong></div>
+      <div class="offsetValue"><b id="offsetNumber"></b><span id="offsetUnit">cm</span></div>
+      <div class="offsetScale" aria-hidden="true"><i></i></div>
+    </aside>
     <aside id="notice" class="glass" hidden>
       <span id="noteIcon"></span>
       <div><strong id="noteTitle"></strong><small id="noteHelp"></small><b id="stopMark" hidden></b></div>
@@ -1393,11 +1664,15 @@ radial-gradient(circle at 87% 72%,#ffffffc7 1.4px,transparent 2.9px);
         <div class="row auxiliary">
           <button class="glass" data-do="door" id="doorBtn" aria-label="출입문 조작" title="출입문 조작 (D)"><span data-icon="door"></span><span id="doorText">출입문</span><kbd>D</kbd></button>
           <button class="glass" id="auto" data-do="auto" aria-pressed="false" title="자동 운전 전환 (A)"><span id="autoGlyph" data-icon="play"></span><span id="autoTxt">자동 운전</span><kbd>A</kbd></button>
+          <button class="glass" id="emergency" data-do="emergency" title="비상 제동 (E) · 중립으로 해제" aria-label="비상 제동" aria-keyshortcuts="E"><span data-icon="alert"></span><span>비상</span><kbd>E</kbd></button>
         </div>
-        <div class="row driving">
-          <button class="glass" data-do="brake" id="brake" title="제동을 한 단계 높입니다. 길게 눌러 연속 조작"><kbd>S</kbd><span>제동</span></button>
-          <button class="glass" data-do="neutral" title="중립 (스페이스)"><kbd data-icon="space" aria-label="스페이스"></kbd><span>중립</span></button>
-          <button class="primary" data-do="power" id="power" title="가속을 한 단계 높입니다. 길게 눌러 연속 조작"><kbd>W</kbd><span id="powerTxt">출발</span></button>
+        <div id="lever" class="glass" role="slider" tabindex="0" aria-label="운전 레버" aria-valuemin="-7" aria-valuemax="4" aria-valuenow="0" aria-valuetext="중립" aria-orientation="horizontal">
+          <div class="leverReadout" aria-hidden="true"><strong id="notchCode">N</strong><span id="leverValue">중립</span></div>
+          <div class="leverEnds" aria-hidden="true"><span><kbd id="brakeKey">S</kbd><i></i>제동</span><span><span id="powerTxt">출발</span><i></i><kbd id="powerKey">W</kbd></span></div>
+          <div id="leverRail" aria-hidden="true">
+            <div class="leverTrack"><i></i><b><em></em></b></div>
+            <div class="leverScale"><span><i>B</i>7</span><span><i>B</i>6</span><span><i>B</i>5</span><span><i>B</i>4</span><span><i>B</i>3</span><span><i>B</i>2</span><span><i>B</i>1</span><span>N</span><span><i>P</i>1</span><span><i>P</i>2</span><span><i>P</i>3</span><span><i>P</i>4</span></div>
+          </div>
         </div>
       </div>
     </div>
@@ -1442,6 +1717,42 @@ radial-gradient(circle at 87% 72%,#ffffffc7 1.4px,transparent 2.9px);
     <span class="load-value" aria-hidden="true"><b id="loadNumber">0</b>%</span>
   </div>
 </section>
+<dialog id="updates" aria-labelledby="updatesTitle">
+  <div class="newsHero">
+    <div class="newsLine"><b>2</b>서울 지하철</div>
+    <h2 id="updatesTitle">업데이트 안내</h2>
+    <button id="newsClose" type="button" data-icon="close" aria-label="업데이트 안내 닫기"></button>
+  </div>
+  <div class="newsBody" tabindex="0" role="region" aria-label="이번 업데이트 내용">
+    <section class="newsLead">
+      <h3><span data-icon="mixer"></span>브레이크를 한 단계씩 조절할 수 있어요</h3>
+      <p>브레이크를 조금만 풀어도 바로 중립이 돼서 정차가 어렵다는 의견이 많았어요. 이제 오른쪽 아래 <b>운전 레버</b>를 한 단계씩 끌거나 원하는 단계를 눌러 보세요.</p>
+      <div class="brakeExample">
+        <div><span>정지선에 <b>못 미칠 것 같다면</b></span><strong>B3 → B2</strong>제동을 한 단계 낮춰요</div>
+        <div><span>정지선을 <b>지나칠 것 같다면</b></span><strong>B3 → B4</strong>제동을 한 단계 높여요</div>
+      </div>
+      <p class="leverKeys"><span><kbd>S</kbd> 왼쪽으로 한 단계 · 제동</span><span><kbd>W</kbd> 오른쪽으로 한 단계 · 가속</span><span><kbd>Space</kbd> 중립</span></p>
+      <p class="touchTip">왼쪽은 제동, 오른쪽은 가속이에요. 중립(N)에서 손을 떼고 반대쪽으로 다시 끌어 주세요.</p>
+    </section>
+    <ul class="newsList">
+      <li><span data-icon="center"></span><h3>정차 위치</h3><p>멈춘 뒤 정차 오차를 보고 옆 창에서 정위치 표지를 확인하세요.</p></li>
+      <li><span data-icon="loop"></span><h3>무정차·연속 운행</h3><p>중간역을 통과하거나 점수창 없이 계속 달릴 수 있어요.</p></li>
+      <li><span data-icon="saloon"></span><h3>객실 이동</h3><p>선명해진 객실을 Q로 열고 WASD로 걸어 보세요.</p></li>
+      <li><span data-icon="door"></span><h3>승객 승하차</h3><p>문이 열리면 승객들이 먼저 내리고 차례로 올라타요.</p></li>
+      <li><span data-icon="sun"></span><h3>사계절과 낮밤</h3><p>계절을 고르고 서울의 실제 시간에 맞춰 풍경을 즐겨 보세요.</p></li>
+      <li><span data-icon="sound"></span><h3>새 안내방송</h3><p>한국어와 영어에 이어 주요 역에서는 중국어와 일본어도 나와요.</p></li>
+    </ul>
+  </div>
+  <div class="newsInvite">
+    <p>플레이어 여러분의 소중한 피드백을 기다립니다.</p>
+    <a class="feedback" data-feedback="updates" href="https://nullbytestudio.com/feedback/new?game=seoul-line-2" target="_blank" rel="noopener noreferrer" aria-label="피드백 보내기 (새 창)"><span data-icon="feedback"></span>피드백 보내기<span data-icon="external"></span></a>
+  </div>
+  <div class="newsActions">
+    <label><input type="checkbox" id="skipUpdates">다시 보지 않기</label>
+    <button type="button" class="primary" id="newsDone" autofocus>확인<span data-icon="check"></span></button>
+  </div>
+  <small id="newsStorage" role="status" hidden>브라우저에서 설정을 저장할 수 없습니다.</small>
+</dialog>
 <dialog id="mapDialog" aria-labelledby="whereNow">
   <div class="chartTop">
     <span class="roundel">2</span><div class="mapFrom"><b id="whereNow"></b><span id="routeStep"></span></div>
@@ -1531,6 +1842,11 @@ radial-gradient(circle at 87% 72%,#ffffffc7 1.4px,transparent 2.9px);
         <label><span>출발역</span><select id="origin"></select></label>
         <button id="launch" class="primary" data-start="0"><span data-icon="play"></span>새 운행</button>
       </div>
+      <div class="tripModes">
+        <label><span><b>무정차 운행</b><small>중간역을 통과하고 종점에만 정차</small></span><input type="checkbox" id="nonstop"></label>
+        <label><span><b>연속 운행</b><small>점수창 없이 본선 순환 · 지선 왕복</small></span><input type="checkbox" id="continuous"></label>
+      </div>
+      <p class="footnote" id="modeHint" role="status"></p>
       <div class="line-description"><b id="driveLength"></b><span id="consist"></span></div>
       <div id="map"></div>
       <p class="footnote" id="courseHint">역을 누르면 그 역에서 새 운행을 시작합니다.</p>
@@ -1546,17 +1862,17 @@ radial-gradient(circle at 87% 72%,#ffffffc7 1.4px,transparent 2.9px);
     <section id="boarding" hidden>
       <div class="summary"><span data-icon="door"></span><b>객실에서 보는 승강장</b><span>객실 시점 · 1배속</span></div>
       <div class="cast" style="--cast:url('drive/art/Cast.webp')">
-        <button data-start="1798.8" data-boarding style="--focus:11.5%" aria-label="잠실나루 출입문 보기">
-          <span></span><b>잠실나루</b><small>토트백</small><i data-icon="play"></i>
+        <button data-start="1798.8" data-boarding style="--focus:0%" aria-label="잠실나루 출입문 보기">
+          <span></span><b>잠실나루</b><small>지상 승강장</small><i data-icon="play"></i>
         </button>
         <button data-start="2798.8" data-boarding style="--focus:50%" aria-label="잠실 출입문 보기">
-          <span></span><b>잠실</b><small>배낭</small><i data-icon="play"></i>
+          <span></span><b>잠실</b><small>8호선 환승</small><i data-icon="play"></i>
         </button>
-        <button data-start="3998.8" data-boarding style="--focus:90%" aria-label="잠실새내 출입문 보기">
-          <span></span><b>잠실새내</b><small>휴대폰</small><i data-icon="play"></i>
+        <button data-start="3998.8" data-boarding style="--focus:100%" aria-label="잠실새내 출입문 보기">
+          <span></span><b>잠실새내</b><small>지하 승강장</small><i data-icon="play"></i>
         </button>
       </div>
-      <p class="footnote">역을 선택하면 문이 열리는 모습을 볼 수 있습니다.<br>주행 중 Q를 누르면 객실을 자유롭게 둘러볼 수 있습니다.</p>
+      <p class="footnote">역을 선택하면 문이 열리는 모습을 볼 수 있습니다.<br>Q로 객실을 보고 WASD로 이동하세요. 다시 Q를 누르면 복귀합니다.</p>
     </section>
     <section id="mixer" hidden>
       <div class="summary">
@@ -1584,7 +1900,14 @@ radial-gradient(circle at 87% 72%,#ffffffc7 1.4px,transparent 2.9px);
         </div>
       </div>
       <div class="config">
-        <label for="speak">한국어 안내방송<small>Supertonic 3 · AI 합성 음성</small></label><input type="checkbox" id="speak" checked>
+        <label for="speak">차내 안내방송<small>한국어 · 영어 · 중국어 · 일본어</small></label><input type="checkbox" id="speak" checked>
+        <label for="paLanguage">방송 언어<small>기본은 한·영, 주요 역과 지선 종착역은 중·일 추가<br>2배속은 한·영까지, 4배속은 한국어 핵심 안내만 재생합니다.</small></label>
+        <select id="paLanguage">
+          <option value="standard">기본 · 역별 안내</option>
+          <option value="all">전 역 4개 언어</option>
+          <option value="en">한국어 + 영어</option>
+          <option value="ko">한국어만</option>
+        </select>
         <label for="autoMusic">출발할 때 음악 재생<small>주행 중 J 키로 플레이리스트 열기</small></label><input type="checkbox" id="autoMusic" checked>
         <label for="showMusic">음악 플레이어 표시</label><input type="checkbox" id="showMusic" checked>
       </div>
@@ -1601,7 +1924,10 @@ radial-gradient(circle at 87% 72%,#ffffffc7 1.4px,transparent 2.9px);
         <select id="framing"><option value="0">표준 시야</option><option value="1" selected>넓은 시야</option><option value="2">창틀 전체</option></select>
         <label for="doorMonitor">직접 운전 중 객실 화면<small>정차하면 출입문을 작게 보여줍니다. 화면을 누르면 확대됩니다.</small></label><input type="checkbox" id="doorMonitor" checked>
         <label for="autoLook">자동 운전 중 승강장 보기<small>정차하면 문이 열리는 쪽을 보고 출발할 때 복귀합니다.</small></label><input type="checkbox" id="autoLook" checked>
-        <label for="snow">눈 내리는 날<small>눈과 빗방울을 모두 끄면 맑은 날씨로 바뀝니다.</small></label><input type="checkbox" id="snow" checked>
+        <label for="season">창밖의 계절<small>지상 구간의 나무와 풍경이 달라집니다.</small></label>
+        <select id="season"><option value="spring">봄 · 벚꽃</option><option value="summer">여름 · 녹음</option><option value="autumn">가을 · 단풍</option><option value="winter" selected>겨울 · 설경</option></select>
+        <label for="koreaTime">한국 시간에 맞춘 밝기<small>실제 서울 시각에 따라 낮과 밤이 바뀝니다. 운행 시간표는 유지됩니다.</small></label><input type="checkbox" id="koreaTime">
+        <label for="snow">눈 내리는 날<small>눈을 켜면 겨울로 바뀝니다. 눈과 비를 끄면 맑아집니다.</small></label><input type="checkbox" id="snow" checked>
         <label for="drops">유리 빗방울</label><input type="checkbox" id="drops">
         <label for="minimap">미니맵<small>N 키로 전체 노선도를 열 수 있습니다.</small></label><input type="checkbox" id="minimap" checked>
         <label for="shake">흔들림과 모션 블러</label><input type="checkbox" id="shake" checked>
@@ -1613,16 +1939,17 @@ radial-gradient(circle at 87% 72%,#ffffffc7 1.4px,transparent 2.9px);
     </section>
     <section id="keys" hidden>
       <button id="replayGuide" data-do="replayGuide" class="minor"><span data-icon="restart"></span><span>첫 운전 가이드 다시 보기</span></button>
-      <p>처음에는 <b>자동 운전</b>으로 경로를 살펴보세요. 주행 중 가속, 중립, 제동을 누르면 직접 운전할 수 있습니다.</p>
+      <p>처음에는 <b>자동 운전</b>으로 경로를 살펴보세요. 레버에서 원하는 단계를 누르거나 손잡이를 끌면 직접 운전으로 바뀝니다. 중립(N)을 넘어갈 때는 손을 떼고 다시 끌어 주세요.</p>
       <div class="guide">
-        <div><kbd>W</kbd><kbd>S</kbd></div><div>가속 · 제동 <small>길게 눌러 여러 단계 조절</small></div>
+        <div><kbd>W</kbd><kbd>S</kbd></div><div>가속 쪽 · 제동 쪽 <small>한 번에 한 단계, 길게 누르면 연속 조절</small></div>
+        <div><kbd>Z</kbd><kbd>X</kbd></div><div>제동 풀기 · 가속 줄이기 <small>한 단계씩 줄이며 중립에서 멈춥니다.</small></div>
         <kbd>Space</kbd><div>중립 <small>타력 주행</small></div>
         <kbd>E</kbd><div>비상 제동 <small>중립으로 해제</small></div>
         <kbd>D</kbd><div>문 열기 · 닫기 또는 정차 위치 복구</div>
         <div><kbd>A</kbd><kbd>T</kbd></div><div>자동 운전 · 배속 전환</div>
         <div><kbd>V</kbd><kbd>C</kbd></div><div>운전 시점 전환 · 정면으로</div>
         <kbd>G</kbd><div>운전실 앞창 <small>넓은 시야 · 창틀 전체 · 표준 시야</small></div>
-        <kbd>Q</kbd><div>객실 보기 · 이전 시점으로 복귀</div>
+        <kbd>Q</kbd><div>객실 보기 · 이전 시점으로 복귀 <small>객실에서는 WASD로 걷고 드래그로 둘러보세요. 운전은 레버와 화면 버튼으로 할 수 있어요.</small></div>
         <kbd>드래그</kbd><div>시선 이동 <small>휠로 확대 · 축소</small></div>
         <div><kbd>B</kbd><kbd>R</kbd></div><div>빗방울 · 와이퍼</div>
         <div><kbd>M</kbd><kbd>F</kbd></div><div>음소거 · 전체 화면</div>
@@ -1634,6 +1961,7 @@ radial-gradient(circle at 87% 72%,#ffffffc7 1.4px,transparent 2.9px);
       <p class="footnote">직접 운전할 때는 역마다 다시 출발합니다. 정차 보조를 끄면 정지점에서 2.5 m 안에 멈춘 후 출입문도 직접 조작하세요.</p>
     </section>
     <section id="about" hidden>
+      <button type="button" id="newsAgain"><span data-icon="book"></span>업데이트 안내 다시 보기<span data-icon="arrow"></span></button>
       <h3>서울 2호선 · 본선과 두 지선</h3>
       <p>평일 열차 시각표와 역간 거리를 바탕으로 만든 운전 게임입니다. 역 위치와 선로 경로에 공개 공간 자료를 사용했습니다. 차량과 승강장 구조, 선형과 경사, 지형과 건물 외관, 운전과 신호 표현에는 추정과 연출이 포함됩니다.</p>
       <h3>노선과 지도</h3>
@@ -1641,7 +1969,7 @@ radial-gradient(circle at 87% 72%,#ffffffc7 1.4px,transparent 2.9px);
       <p>서울교통공사 · 서울 열린데이터광장 · 공공데이터포털<br>국토교통부 브이월드 · 행정안전부 도로명주소 건물<br>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> · ODbL · Geofabrik</p>
       <p class="legal">Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA&#59; all rights reserved.</p>
       <h3>장면과 소리</h3>
-      <p>Poly Haven · Kloppenheim 06 Pure Sky, Gravel Stones<br>ambientCG · Concrete046, Metal032 · CC0<br>승객 원형 3종 · Tripo Studio<br>배경음악 · Gemini 생성곡 10곡<br>앨범 재킷과 배경 아트 · OpenAI ImageGen<br>안내방송 · Supertonic 3 · F3 (AI 합성)<br>서체 · Noto Sans CJK KR (OFL 1.1)</p>
+      <p>Poly Haven · Kloppenheim 06 Pure Sky, Gravel Stones<br>ambientCG · Concrete046, Metal032 · CC0<br>승객 5종 · 15가지 차림 · ImageGen과 Tripo Studio<br>배경음악 · Gemini 생성곡 10곡<br>앨범 재킷과 배경 아트 · OpenAI ImageGen<br>안내방송 · Fish Audio 하윤 · Supertonic 3 · MeloTTS (AI 합성)<br>서체 · Noto Sans CJK KR (OFL 1.1)</p>
       <details><summary>서체 라이선스</summary><pre id="fontLicense">This Font Software is licensed under the SIL Open Font License,
 Version 1.1.
 
@@ -1765,7 +2093,7 @@ THE SOFTWARE.</pre></details>
         <p id="gradeGuide"></p>
         <p>정차 정확도 40%, 승차감 30%, 정시성 30%로 역마다 100점 만점입니다. 제한 속도 초과와 비상 제동은 추가 감점되며 위치 복구 시 최대 30점입니다.</p>
         <p>직접 운전으로 정차 오차 <b id="cmRule"></b> 이내를 유지하면 두 번째 역부터 2점, 4점, 6점을 추가합니다. 정차 보조가 개입한 역은 보너스가 절반입니다. 자동 운전이나 위치 복구를 사용하면 연속 기록이 끊깁니다.</p>
-        <p>급가속, 급제동과 갑작스러운 가속도 변화는 구간별 승객 만족도를 낮춥니다. Q로 승객과 가방의 움직임을 볼 수 있습니다.</p>
+        <p>급가속, 급제동과 갑작스러운 가속도 변화는 구간별 승객 만족도를 낮춥니다. Q로 승객의 움직임과 승하차 모습을 볼 수 있습니다.</p>
         <p>평일 <span id="ruleTrain">2392</span> 열차의 역별 도착 시각을 기준으로 <b id="timeRule"></b>까지 정시입니다. 그보다 이르거나 늦으면 초당 3점씩 정시성 점수가 줄어듭니다.</p>
         </div>
       </details>
@@ -1778,6 +2106,6 @@ THE SOFTWARE.</pre></details>
     <button class="primary" id="nextTrip" data-do="continueTrip" hidden>다음 운행<span id="nextGoal"></span><span data-icon="arrow"></span></button>
   </footer>
 </dialog>
-<script src="play.js?v=7a97892c4fd6"></script>
+<script src="play.js?v=8ad5b6c2fa48"></script>
 </body>
 </html>

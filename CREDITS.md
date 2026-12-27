@@ -30,21 +30,23 @@
 | 제작 도구 또는 출처 | 게임에 사용한 결과 |
 | --- | --- |
 | Blender와 자체 메시 변환 도구 | 운전실, 차량과 객실, 텍스처와 웹용 바이너리 |
-| [Tripo Studio](https://www.tripo3d.ai/terms) | 토트백 · 배낭 · 휴대폰 승객의 원형 3종. 게임에서 거리별 메시와 흔들림을 적용 |
+| [Tripo Studio](https://www.tripo3d.ai/terms) | 승객 원형 5종의 Smart Mesh와 Smart UV. ORVO로 일부 재질을 보정하고 손가락까지 리깅해 15가지 옷차림과 승하차 동작 적용 |
 | [Poly Haven](https://polyhaven.com/license) | [Kloppenheim 06 Pure Sky](https://polyhaven.com/a/kloppenheim_06_puresky), [Gravel Stones](https://polyhaven.com/a/gravel_stones) · CC0 |
 | [ambientCG](https://ambientcg.com/index.php) | [Concrete046](https://ambientcg.com/view?id=Concrete046), [Metal032](https://ambientcg.com/view?id=Metal032) · CC0 |
-| OpenAI ImageGen | 로딩 화면, 노선별 결과 이미지와 앨범 재킷 |
+| OpenAI ImageGen | 승객 디자인 시안, 로딩 화면, 노선별 결과 이미지와 앨범 재킷 |
 | [Gemini 음악 생성](https://support.google.com/gemini/answer/16901237?hl=ko) | [겨울 연주곡 10곡](drive/data/music.json). 첫 곡은 영상에도 사용 |
-| [Supertone Supertonic 3](https://huggingface.co/Supertone/supertonic-3) | 이 소스에서 재생하는 [한국어 안내 54개](assets/drive/speech/announcements.json)를 기본 음성 F3로 합성 |
+| [Fish Audio](https://fish.audio/) | 한국어 역 안내, 환승 안내와 문 닫힘 방송에 하윤 음성을 사용하고 짧은 잔향을 적용 |
+| [Supertone Supertonic 3](https://huggingface.co/Supertone/supertonic-3) | 영어 F1, 일본어 F2와 중국어 문장에 들어가는 한국어 역명 F4 |
+| [MyShell MeloTTS](https://github.com/myshell-ai/MeloTTS) · [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) | 중국어 표준어 안내 문구 합성 |
 | Web Audio API | 주행 · 교행 · 제동 · 출입문 · 와이퍼 · 안내 차임과 공간 잔향 |
 
-이 소스의 방송 제작 과정은 [합성 스크립트](scripts/generate-pa.py)와 [모델 이용 조건](https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE)을 참고하세요. 게임에는 미리 합성한 MP3를 사용합니다. 모델 가중치와 합성 프로그램은 게임 실행에 필요하지 않습니다. 원작자에게 수정 허가를 받아 재합성할 때에는 `supertonic==1.3.1`과 FFmpeg를 준비하고 별도 작업 사본에서 실행합니다. 기존의 정상 파일은 건너뜁니다. 다시 만든 경우 음량, 발음, 방송 길이를 확인하고 `npm run build`와 `npm test`를 실행하세요.
+[안내방송 54개](assets/drive/speech/announcements.json)는 게임 대본에 맞춘 AI 합성 음성입니다. 역 안내에는 [서울교통공사 자료](https://clik.nanet.go.kr/clikr-collection/policyinfo/77/313/2023/CLIKC8487156603228457_attach_1.pdf)를 참고했습니다. 게임은 24 kHz 모노 MP3를 재생합니다. 빌드 과정에서 파일의 SHA-256과 [언어별 재생 시점](drive/data/pa-cuts.json)을 확인합니다. [방송 검증 도구](scripts/verify-pa.py)와 [Supertonic 모델 이용 조건](https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE)을 참고하세요. 모델 가중치나 API 키 없이 게임을 실행할 수 있습니다.
 
 ## 겨울 주행 편의 화면과 소리
 
 [겨울 저녁, 서울을 달리다](https://freeboxwork.github.io/seoul-line-2/trailer.html?v=firstsnow)는 PC판에서 촬영한 주행 장면을 Remotion 4.0.549로 편집한 영상입니다. 타이틀의 손글씨와 엔딩 · 포스터의 한강 원화는 내장 ImageGen으로 만들었습니다. 안내 문구에는 고운바탕과 Noto Sans KR을 사용했습니다.
 
-웹 플레이 버전과 영상은 Fish Audio의 강희선 지하철 안내방송 모델로 합성한 음성을 사용합니다. 성우가 이 게임을 위해 녹음한 음성이나 교통기관의 공식 방송은 포함하지 않습니다. 로컬 테스트용 소스에는 Supertonic 3의 F3 안내방송이 들어 있으며, 영상은 위 링크에서 볼 수 있습니다.
+기존 소개 영상의 한국어 방송은 촬영 당시 [Fish Audio](https://fish.audio/ko/m/ea3a7261951c41938acc73b085f86114/)에서 합성했습니다. 현재 게임의 방송은 위에 적은 새 음성으로 교체했습니다. 성우 본인의 게임 녹음이나 교통기관의 공식 방송은 포함하지 않습니다.
 
 ## 서체와 라이브러리
 

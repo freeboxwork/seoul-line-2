@@ -1,4 +1,5 @@
-import {lineLimit,routeZone,endOfTrip,windowStart} from './services.js';
+import {lineLimit,routeZone,endOfTrip,windowStart,departureFor,carCount} from './services.js';
+import {initialRiders,exchange} from './passengers.js';
 import {approaching} from './traffic.js';
 import {Ride,evaluateStop} from './evaluation.js';
 // Continuous one-dimensional dynamics. Route values are metres, seconds, m/s.
@@ -13,20 +14,25 @@ export const formatMetres=m=>Math.abs(m)<25?Math.abs(m).toFixed(1):Math.round(Ma
 const MAX_A=.918, RATES=[0,.16,.296,.411,.554,.706,.842,1.02,1.31];
 const tps=1/90;
 export class Run {
- constructor(route,events=()=>{}) {
+ constructor(route,events=()=>{},routes=[route]) {
    this.route=route;this.stops=route.stations;this.events=events;
+   this.routes=routes;this.nonstop=false;this.continuous=false;
    this.assist=true;this.rate=1;this.auto=false;this.realDwell=false;
    this.reset();
  }
- useRoute(route,metres=0,short=false){
+ useRoute(route,metres=0,short=false,board=false){
    this.route=route;this.stops=route.stations;
-   this.startAt(metres,short)
+   this.startAt(metres,short,board)
  }
  reset(index=0,short=false) {
    if(!Number.isInteger(index)||index<0||index>=this.stops.length-1)throw RangeError('출발역');
    const current=this.stops[index];
    this.startIndex=index;this.idx=index+1;this.stopsMade=[];
+   this.cabinOrigin=current;this.riders=initialRiders(current);this.departed=null;this.exchangeAt=null;
    this.shortTrip=short;this.finishIndex=endOfTrip(this.route,index,short);
+   this.scheduleOffset=this.trafficOffset=this.connections=this.passed=0;
+   this.passTimes=new Map();
+   this.connecting=this.nextService();this.passLocked=null;
    this.ride=new Ride();this.skippedWait=0;
    this.s=current.s;this.time=stamp(current.departure);this.startTime=this.time;
    this.v=this.accel=this.motor=this.brake=this.request=this.notch=0;
@@ -39,11 +45,13 @@ export class Run {
  }
  // Scenic starts are advanced using the same controller and grade as a normal
  // run. No points or completed stops are awarded for the omitted sections.
- startAt(metres,short=false){
+ startAt(metres,short=false,board=false){
    const index=this.stops.findLastIndex(o=>o.s<=metres);
    if(!Number.isFinite(metres)||index<0||index>=this.stops.length-1)throw RangeError('구간');
    this.reset(index,short);
    if(metres===this.s)return;
+   // A door preview requests a single stop, even during express operation.
+   if(board)this.passLocked=false;
    const notify=this.events;
    this.events=()=>{};
    try{
@@ -59,10 +67,68 @@ export class Run {
  get left(){return this.target.s-this.s}
  get limit(){return lineLimit(this.route,this.s)}
  get kph(){return this.v*3.6}
+ nextService(){
+   const next=departureFor(this.routes,this.route,this.stops[this.finishIndex]);
+   return next&&this.routes[next[0]]?{route:this.routes[next[0]],index:next[1]}:null
+ }
+ get continuing(){return this.continuous&&!!this.connecting}
+ get willPass(){
+   if(this.state!=='run'&&this.state!=='ready')return false;
+   return this.passLocked??this.plannedPass(this.idx)
+ }
+ plannedPass(index){
+   return this.nonstop&&(index<this.finishIndex||this.continuing&&carCount(this.route)===10)
+ }
+ // The map and station finder share the current service's adjusted clock.
+ callInfo(stop){
+   const index=this.stops.indexOf(stop);
+   if(index===this.startIndex)return {departure:clock(this.startTime)};
+   if(this.passTimes.has(index))return {pass:clock(this.passTimes.get(index))+' 통과'};
+   if(index===this.idx?this.willPass:index>this.idx&&this.plannedPass(index))return {pass:'무정차 통과'};
+   const recorded=this.stopsMade.find(s=>s.index===index);
+   if(!recorded&&index>this.idx&&this.willPass)return {pass:'종점 정차'};
+   const delta=recorded?recorded.due-stamp(stop.arrival):this.scheduleOffset;
+   return {arrival:clock(stamp(stop.arrival)+delta),
+     departure:index===this.finishIndex?null:clock(stamp(stop.departure)+delta)}
+ }
+ // Rebase onto the next service without resetting the game clock, camera,
+ // automatic driver, or (on a through movement) momentum and suspension.
+ advance(through){
+   const final=this.idx===this.finishIndex;
+   if(!through){
+     const plan=exchange(this);
+     this.departed={at:this.target,opened:this.exchangeAt,exits:plan.exits,wait:0};
+     this.riders=plan.next;
+     this.cabinOrigin=this.target;this.exchangeAt=null
+   }
+   if(final){
+     const {route,index}=this.connecting;
+     const distance=through?this.s-this.target.s:0;
+     this.route=route;this.stops=route.stations;this.startIndex=index;this.idx=index+1;
+     this.s=this.here.s+distance;this.shortTrip=false;
+     if(!through)this.departed.at=this.here;
+     this.finishIndex=route.stations.length-1;this.connecting=this.nextService();
+     this.stopsMade=[];this.passTimes.clear();this.startTime=this.time;this.connections++;
+     this.trafficOffset=this.time-this.skippedWait-stamp(this.here.departure)
+   }else{
+     if(through)this.passTimes.set(this.idx,this.time);
+     this.idx++
+   }
+   if(through||final)this.scheduleOffset=Math.floor(this.time)-stamp(this.here.departure);
+   this.timer=0;this.announced=false;this.passLocked=null;
+   if(through){
+     this.thisTrip=0;this.passed++;this.state='run'
+   }else{
+     this.open=this.notch=this.request=0;this.state='ready'
+   }
+   if(final)this.events('connection');
+   this.events(through?'pass':'closed');
+   if(!through&&this.auto)this.depart()
+ }
  // SFX and rendering share one sample. Compressing a station dwell must
  // not make another train jump across the windscreen.
  get passing(){
-   const t=this.time-this.skippedWait;
+   const t=this.time-this.skippedWait-this.trafficOffset;
    const old=this.previousTraffic;
    if(old&&old.t===t&&old.route===this.route&&old.s===this.s)return old.trains;
    let trains;
@@ -77,7 +143,7 @@ export class Run {
    return trains
  }
  get otherDistance(){return this.passing[0]?.distance??1e4}
- get due(){return stamp(this.target.arrival)}
+ get due(){return stamp(this.target.arrival)+this.scheduleOffset}
  get waiting(){return ['aligned','opening','dwell','closing'].includes(this.state)}
  get complete(){return this.state==='complete'}
  // The game accepts a generous 2.5 m manual stop window. Ease the door
@@ -126,6 +192,7 @@ export class Run {
    if(this.complete||this.paused||this.state==='missed')return;
    if(this.waiting){this.events('locked');return}
    if(this.auto)this.setAuto(false);
+   this.assisting=false;
    this.request=clamp(Math.round(notch),-8,4);
    if(this.state==='ready'&&this.request>0)this.depart();
    if(this.state==='ready')this.notch=this.request;
@@ -133,22 +200,27 @@ export class Run {
    this.events('notch')
  }
  stepNotch(dir){
-   if(this.state==='ready'&&dir>0){this.command(1);return}
-   const was=this.auto?this.notch:this.request;
-   this.command(dir<0&&was>0?0:dir>0&&was<0?0:clamp(was+dir,-7,4));
+   if(this.request===-8||!dir)return;
+   const was=this.auto||this.assisting?this.notch:this.request;
+   this.command(clamp(was+Math.sign(dir),-7,4));
+ }
+ // Dedicated release buttons can be held without ever crossing neutral.
+ easeNotch(side){
+   const was=this.auto||this.assisting?this.notch:this.request;
+   if(was*side>0)this.stepNotch(-side);
  }
  door(){
    if(this.paused||this.complete)return;
    if(this.state==='missed'){this.recover();return}
    if(this.state==='aligned'){this.moveDoors(true);return}
-   if(this.state==='dwell'&&this.timer>=3&&!this.auto){this.moveDoors(false);return}
+   if(this.state==='dwell'&&this.timer>=3&&!this.auto&&(this.idx!==this.finishIndex||this.continuing)){this.moveDoors(false);return}
    if(this.state==='ready'&&this.v===0&&this.open===0){
      this.events('ready');return
    }
    this.events('locked')
  }
  moveDoors(open){
-   if(open)this.alignedFor=this.timer;
+   if(open){this.alignedFor=this.timer;this.exchangeAt=this.elapsed}
    this.state=open?'opening':'closing';this.timer=0;
    this.events(open?'open':'closing');
  }
@@ -182,7 +254,8 @@ export class Run {
    const state=this.state;
    if(state!=='run')this.ride.sample(0,dt,false);
    if(state==='ready'||state==='missed'){
-     if(this.stopsMade.length||state==='missed')this.time+=dt;
+     if(this.stopsMade.length||this.connections||state==='missed')this.time+=dt;
+     if(this.departed)this.departed.wait+=dt;
      return
    }
    this.time+=dt;this.elapsed+=dt;this.timer+=dt;
@@ -196,7 +269,7 @@ export class Run {
      return
    }
    if(state==='dwell'){
-     if(this.idx===this.finishIndex&&this.timer>1.6){
+     if(this.idx===this.finishIndex&&!this.continuing&&this.timer>3.65){
        this.state='complete';this.events('complete');return
      }
      if((this.auto||this.assist)&&this.timer>=this.dwellGoal)this.moveDoors(false);
@@ -207,20 +280,25 @@ export class Run {
      if(this.timer>=4.12){
        // Fast boarding skips the remaining wait on the timetable too.
        if(!this.realDwell&&(this.assist||this.auto)){
-         const skip=Math.max(0,stamp(this.target.departure)-this.time);
+         const skip=Math.max(0,stamp(this.target.departure)+this.scheduleOffset-this.time);
          this.skippedWait+=skip;this.time+=skip;
        }
-       this.open=this.notch=this.request=0;this.idx++;
-       this.timer=0;this.state='ready';this.events('closed');
-       if(this.auto)this.depart();
+       this.advance(false);
      }
      return
    }
    const rem=this.left,v=this.v,limit=this.limit/3.6;
    this.thisTrip+=dt;
-   // On the shortest approaches even 4× needs time to say the whole
-   // station name twice and finish the door side before arrival.
-   if(rem<=Math.min(475,this.leg*.64)&&!this.announced){this.announced=true;this.events('announce')}
+   // A change after the station call or the last safe braking point is for
+   // the following station. Never demand a sudden stop under a moving train.
+   const through=this.willPass;
+   if(through&&rem<=this.stoppingDistance+36)this.passLocked=true;
+   // Let the three-line transfer finish even when the timetable runs at 2×.
+   const longTransfer=/·.*·/.test(this.target.transfer||'');
+   const announceAt=longTransfer?Math.min(680,this.leg*.85):Math.min(610,this.leg*.78);
+   if(!through&&!this.announced&&rem<=announceAt){
+      this.passLocked=false;this.announced=true;this.events('announce')
+   }
    if(this.auto)this.wasAuto=true;
    const uphill=this.grade*9.80665;
    const resistance=.014+.00007*v*v+uphill;
@@ -236,11 +314,12 @@ export class Run {
    this.overspeed=v>limit+.45;
    if(this.overspeed)this.penalty+=dt*.33;
    if(this.auto){
-     const legTime=this.due-stamp(this.here.departure);
+     const legTime=this.due-this.scheduleOffset-stamp(this.here.departure);
      const remainingTime=Math.max(1,legTime-this.thisTrip);
      // Solve a trapezoidal speed profile robust to mid-run manual takeover.
      let target=this.leg/legTime*1.2;
-     for(let i=0;i<5;i++){
+     if(through)target=limit-.55;
+     else for(let i=0;i<5;i++){
        const losses=Math.max(0,target-v)**2/1.72+target*target/1.48;
        target=clamp((rem+losses)/remainingTime,1.4,limit-.28)
      }
@@ -252,7 +331,7 @@ export class Run {
    if(coach&&!manualEB){
      if(!this.auto&&this.overspeed)a=Math.min(a,-.34);
      if(!this.auto&&v>limit-.12&&a>0)a=Math.min(a,(limit-v)*1.65);
-     if((rem<=anticipation+1.8&&v>.6)||rem<3.45||rem<envelope){
+     if(!through&&((rem<=anticipation+1.8&&v>.6)||rem<3.45||rem<envelope)){
        const profile=clamp((envelope-v)*1.33-.728,-1.02,maxT-resistance);
        const fine=rem<1.6?clamp(1.9*(rem-.035)-1.97*v,-1.01,.48):profile;
        if(this.auto||a>fine||rem<3.45&&this.request>=0){
@@ -262,8 +341,8 @@ export class Run {
        }
      }
    }
-   if(rem<-.45&&coach)a=-1.18;
-   if(rem<-2.7)a=-1.34;
+   if(!through&&rem<-.45&&coach)a=-1.18;
+   if(!through&&rem<-2.7)a=-1.34;
    if(v>23.3)a=Math.min(a,-.69);
    if(v<.011&&!this.auto&&this.request<=0)a=Math.min(0,a);
    u=a+resistance;
@@ -279,6 +358,10 @@ export class Run {
    this.s+=.5*(vn+v)*dt;
    this.v=vn;
    if(vn<.017&&a<=0){this.v=0;this.accel=0}
+   if(through){
+      if(this.left<=0)this.advance(true);
+      return
+   }
    const movingToMark=coach&&(this.auto||this.request>0)&&this.left>0&&!manualEB;
    if(this.v<.062&&Math.abs(this.left)<=(movingToMark?.29:2.5)&&
       (this.v<.017||(coach&&Math.abs(this.left)<.18))){
@@ -291,6 +374,6 @@ export class Run {
  get dwellGoal(){
    if(!this.realDwell)return 5;
    const arrival=this.stopsMade.at(-1)?.at??this.time;
-   return Math.max(5,stamp(this.target.departure)-arrival-6.72)
+   return Math.max(5,stamp(this.target.departure)+this.scheduleOffset-arrival-6.72)
  }
 }

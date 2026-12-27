@@ -8,26 +8,29 @@ import {curveSound} from './traffic.js';
 import {rand} from './path.js';
 import cuts from '../data/pa-cuts.json' with {type:'json'};
 const glide=(param,v,time,tau=.059)=>param.setTargetAtTime(v,time,tau);
-// At 4× omit only the transfer paragraph. The recording tool marks the
-// midpoint of each measured pause. Playback pitch and speed never change.
-export function noticeLength(buffer,id,rate){
- return rate===4&&cuts[id]?Math.min(cuts[id],buffer.duration):buffer.duration
+// Every cut is in a recorded pause. Keep the voices at their original speed.
+export function noticeLength(buffer,id,rate,language='standard'){
+ const cue=cuts[id];
+ if(!cue)return buffer.duration;
+ const end=rate>=4?cue.short:language==='ko'?cue.ko:
+    rate>=2||language==='en'||language!=='all'&&!cue.major?cue.en:buffer.duration;
+ return Math.min(end,buffer.duration)
 }
 // The car has its own short stereo response, separate from the railway
 // environment. Mouth consonants stay in the direct path. Early arrivals
 // alternate sides, followed by a diffuse decay and a soft treble roll-off.
-function cabinImpulse(c){
-  const sr=c.sampleRate,tail=c.createBuffer(2,Math.ceil(.38*sr),sr),noise=rand(216);
+function cabinImpulse(c,korean=false){
+  const sr=c.sampleRate,tail=c.createBuffer(2,Math.ceil((korean?.59:.38)*sr),sr),noise=rand(216);
   const taps=[[.0083,.47],[.0137,-.29],[.0214,.27],[.0337,.19],[.046,-.12]];
   for(let ch=0;ch<2;ch++){
     const a=tail.getChannelData(ch);
-    const start=Math.round((.017+ch*.0021)*sr);
+    const start=Math.round(((korean?.029:.017)+ch*.0021)*sr);
     let energy=0;
     for(let i=start;i<a.length;i++){
-       const v=noise(-1,1)*Math.exp(-19.6*(i-start)/sr);
+       const v=noise(-1,1)*Math.exp(-(korean?12.25:19.6)*(i-start)/sr);
        a[i]=v;energy+=v*v
     }
-    const level=.785/Math.sqrt(energy);
+    const level=(korean?.97:.785)/Math.sqrt(energy);
     for(let i=start;i<a.length;i++)a[i]*=level;
     for(const [i,[delay,g]] of taps.entries()){
        const dt=ch?(i%2?-.00172:.00213):0;
@@ -38,7 +41,7 @@ function cabinImpulse(c){
 }
 export class Sound {
  constructor(data){
-   this.data=data;this.enabled=true;this.paused=false;this.voice=true;this.failed=false;
+   this.data=data;this.enabled=true;this.paused=false;this.voice=true;this.language='standard';this.failed=false;
    this.pa=null;this.nodes=new Set();this.buffers={};this.volume=.74;this.effectsVolume=1;
  }
  start(){
@@ -120,8 +123,15 @@ export class Sound {
    this.paBus=this.filter('highpass',148,.70,this.filter('lowpass',5880,.71,body));
    const car=c.createConvolver();car.normalize=false;car.buffer=cabinImpulse(c);
    this.paRoom=this.gain(.176,main);
-   pa.connect(car);
+   // A softly extended room tail on the Korean announcement. Change
+   // sends inside the pause before English. Keep the dry PA level fixed.
+   this.regularSend=this.gain(1,car);
+   pa.connect(this.regularSend);
    car.connect(this.filter('lowpass',4200,.73,this.paRoom));
+   const warm=c.createConvolver();warm.normalize=false;warm.buffer=cabinImpulse(c,true);
+   this.koreanSend=this.gain(0,warm);
+   pa.connect(this.koreanSend);
+   warm.connect(this.filter('lowpass',3950,.72,this.gain(.1155,main)));
    this.pending=new Map();this.recent=[];
    if(this.voice)this.cacheVoice('close');
    this.gear=new RunningGear();
@@ -193,8 +203,16 @@ export class Sound {
    }
    const c=this.ctx,o=this.pa=c.createBufferSource();
    o.buffer=this.buffers[id];
-   const end=noticeLength(o.buffer,id,rate);
-   o.connect(this.paBus);o.start(c.currentTime+delay,0,end);
+   const end=noticeLength(o.buffer,id,rate,this.language);
+   this.playingCall={id,rate,start:c.currentTime+delay,end};
+   const until=this.playingCall.start+Math.min(end,cuts[id]?.ko??end);
+   for(const [send,wet] of [[this.koreanSend,1],[this.regularSend,0]]){
+     send.gain.cancelScheduledValues(c.currentTime);
+     send.gain.setValueAtTime(wet,c.currentTime);
+     send.gain.setValueAtTime(wet,until-.025);
+     send.gain.linearRampToValueAtTime(1-wet,until+.022)
+   }
+   o.connect(this.paBus);o.start(this.playingCall.start,0,end);
    this.remember(o);
    o.addEventListener('ended',()=>{if(this.pa===o)this.pa=null});
  }
@@ -266,7 +284,17 @@ export class Sound {
     const tunnel=smooth(-3,12,coverDepth(sim.route,s));
     const station=1-smooth(-8,15,Math.min(...sim.stops.map(o=>Math.abs(o.s-s-sim.route.lead)-o.length*.5)));
     const speech=sim.target.pa||sim.target.id;
-    if(this.voice&&this.voiceTarget!==speech){this.voiceTarget=speech;this.cacheVoice(this.voiceTarget)}
+   if(this.voice&&!sim.willPass&&this.voiceTarget!==speech){this.voiceTarget=speech;this.cacheVoice(this.voiceTarget)}
+   const call=this.playingCall;
+   if(this.pa&&call&&cuts[call.id]&&sim.rate>call.rate){
+      // A mid-sentence speed change may drop later languages but never a
+      // syllable of the current sentence.
+      const cue=cuts[call.id],elapsed=t-call.start;
+      const limit=noticeLength(this.pa.buffer,call.id,sim.rate,this.language);
+      const next=[cue.short,cue.ko,cue.en,cue.zh].find(at=>at>=limit&&at>elapsed+.02&&at<call.end);
+      if(next){this.pa.stop(call.start+next);call.end=next}
+      call.rate=sim.rate
+   }
     const span=riverSpan(sim.route,s,9),cabin=opt.view===3;
     const bridge=span?smooth(-9,9,Math.min(s-span.lo,span.hi-s)):0;
     const crossing=sim.passing[0],opposite=sim.otherDistance;

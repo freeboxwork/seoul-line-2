@@ -4,7 +4,7 @@ precision highp sampler2D;
 in vec2 tex;
 uniform sampler2D img,halo,depths,aoMap;
 uniform float useAO;
-uniform float wet,inside,speed,clockSec,stroke,rainAge,cab,blur,exposure;
+uniform float wet,inside,speed,clockSec,stroke,rainAge,cab,blur,exposure,daylight;
 uniform vec2 size,sunScreen;
 uniform vec3 front,rt,top;
 uniform vec2 aperture;
@@ -108,7 +108,7 @@ void main(){
  float scatter=exp(-length(dSun)*3.7);
  float flare=texture(halo,clamp(sunScreen,vec2(.003),vec2(.997))).r;
  float sunOpen=smoothstep(.992,1.,textureLod(depths,clamp(sunScreen,.004,.996),0.).r);
- c+=vec3(.083,.055,.028)*scatter*flare*(1.-inside)*smoothstep(-.03,.04,sunScreen.y)*(.3+.7*sunOpen);
+ c+=vec3(.083,.055,.028)*scatter*flare*daylight*(1.-inside)*smoothstep(-.03,.04,sunScreen.y)*(.3+.7*sunOpen);
  float edge=pow(dot(delta,delta)*1.95,1.28);
  c*=1.-.194*edge;
  if(drop.z>0.){

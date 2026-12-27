@@ -48,7 +48,8 @@ export function firstDrive(sim,opt){
     }
     if(ready){
        const destination=sim.target.name.length<=6?sim.target.name+'역':'다음 역';
-       show(1,'start',destination+'으로 출발해 볼까요?',sim.assist?
+       show(1,'start',sim.willPass?'무정차로 출발해 볼까요?':destination+'으로 출발해 볼까요?',sim.willPass?
+          '중간역은 그대로 통과해요. 메뉴에서 정차 운행으로 바꿀 수 있어요.':sim.assist?
           '직접 운전해도 역에 가까워지면 자동으로 감속해요.':'정차 보조가 꺼져 있어요. 제동으로 속도를 줄여 정차하세요.');
        return
     }
@@ -61,19 +62,19 @@ export function firstDrive(sim,opt){
     if(sim.auto){
        if(seconds<7)show(2,'look','창밖을 둘러보세요',touch?
           '드래그하면 시선이 바뀌고, 객실 버튼을 누르면 실내가 보여요.':
-          '드래그로 시선을 돌리고 Q로 객실을 볼 수 있어요.');
+          'Q로 객실에 들어가 WASD로 걷고 드래그로 둘러보세요.');
        else show(3,'manual','직접 운전으로 전환하려면',touch?
-          '가속이나 제동을 누르면 직접 운전으로 바뀌어요.':
+          '레버에서 원하는 단계를 누르면 직접 운전으로 바뀌어요.':
           'W로 가속하거나 S로 제동하면 직접 운전으로 바뀌어요.');
     }else if(seconds<7){
        if(sim.request>=3||sim.kph>35)show(2,'speed','제한 속도를 확인하세요',
           '왼쪽 속도계의 빨간 원 안에 제한 속도가 표시돼요.');
-       else show(2,'power','가속을 길게 눌러 보세요',touch?
-          '가속 버튼을 누르고 있으면 출력이 한 단계씩 올라가요.':
-          'W나 가속 버튼을 누르고 있으면 출력이 올라가요.');
+       else show(2,'power','한 단계씩 가속해 보세요',touch?
+          '오른쪽 아래 레버를 P2, P3 쪽으로 천천히 끌어 보세요.':
+          'W를 누르거나 레버를 오른쪽으로 한 단계씩 끌어 보세요.');
     }else show(3,'slow','속도를 조절해 보세요',touch?
-       '중립을 누르면 가속이 멈춰요. 속도를 줄이려면 제동을 누르세요.':
-       'Space로 중립에 놓고 S로 제동을 걸어요.');
+       '레버를 왼쪽으로 끌어 제동하고, N 쪽으로 한 단계씩 풀어요.':
+       'S로 제동하고 W로 한 단계씩 풀어요. Space는 바로 중립이에요.');
  }
  return {update,dismiss,replay}
 }

@@ -1,6 +1,7 @@
+import {wallTiles} from './wall-atlas.js';
 import {Builder,M} from './mesh.js';
 import {up,side,unit,sub,cross,vadd} from './path.js';
-import {carPitch,doorOffsets,doorOffset,eyeSetback} from './consist.js';
+import {firstCarDoors,carEnds,benches} from './consist.js';
 // A separate camera in the car is centred on a real moving set of paired
 // meshes. Coordinates relative to the inside of the threshold in metres.
 const gasket=0x10191a,aluminium=0xaaa9a2,enamel=0xe0e5e1,rim=0x424b4c;
@@ -52,7 +53,7 @@ export function leaf(sign,tile){
  }
  const ax=.217*sign;
  front(b,ax,1.019,.215,.069,.022,0xffffff,M.sign,tile[sign===1?'pushR':'pushL']);
- front(b,x,1.984,.384,.052,-.003,0xffffff,M.sign,tile.caution);
+ front(b,x,1.959,.384,.052,-.003,0xffffff,M.sign,tile.caution);
  // Steel panel return as the doors pull back into their pockets.
  b.box([.009*sign,1.064,.045],.014,2.116,.045,0x262829);
  return b
@@ -63,8 +64,7 @@ export function leaf(sign,tile){
 // transforms. Fixed fittings for both sides share a single batched mesh.
 const steel=0xb9bfc0,pewter=0x848e90,white=0xe8ede7;
 const floor=.046,lining=1.419,sill=1.51;
-export const firstCarDoors=doorOffsets.slice(0,4).map(d=>d-doorOffset);
-export const carEnds=[-1.071,carPitch-doorOffsets[0]-eyeSetback-.163];
+export {firstCarDoors,carEnds};
 // Rotate an entire freshly-built subassembly around its local Y axis.
 // Turn the normals too, preserving the packed material byte.
 function fit(b,x,z,a,draw){
@@ -124,20 +124,25 @@ function openings(b,tile,n){
 }
 // A swept continuous tube. Parallel transport keeps the rounded corners
 // joined with no cracks on the seat partitions or hand straps.
-function bent(b,points,r,col,m=M.chrome,axis=side,count=10,closed=false){
- let prev,first;
+function bent(b,points,r,col,m=M.chrome,axis=side,count=14,closed=false){
+ const start=b.n;
+ b.reserve(points.length*count,(points.length-(closed?0:1))*6*count);
  for(let i=0;i<points.length;i++){
     const p=points[i],back=points[i-1]||(closed?points.at(-1):p),next=points[i+1]||(closed?points[0]:p);
     const t=unit(sub(next,back)),u=unit(cross(t,axis)),v=cross(u,t);
-    const ring=[];
+    // Share radial normals around the sweep. Flat quads used to break
+    // the reflected light into disconnected stripes at every bend.
     for(let j=0;j<count;j++){
        const a=2*Math.PI*j/count;
-       ring.push(vadd(vadd(p,u,r*Math.cos(a)),v,r*Math.sin(a)))
+       const normal=vadd(u.map(x=>x*Math.cos(a)),v,Math.sin(a));
+       b.vertex(vadd(p,normal,r),normal,0,0,col,m);
+       if(i||closed){
+          const prev=start+((i+points.length-1)%points.length)*count,cur=start+i*count,k=(j+1)%count;
+          b.idx.set([prev+j,prev+k,cur+k,prev+j,cur+k,cur+j],b.t);
+          b.t+=6
+       }
     }
-    if(prev)strip(b,prev,ring,col,m);else first=ring;
-    prev=ring
  }
- if(closed)strip(b,prev,first,col,m)
 }
 function separator(b,x,dx){
  // The cut stainless partitions and the tubular grab rails follow the
@@ -286,7 +291,7 @@ function endCap(b,tile,rear){
  for(const d of [-1,1]){
    const a=(x+.52*d+d*1.405)/2,width=Math.abs(x+.52*d-d*1.405)-.117;
    b.box([a,1.377,-.002],width,.653,.019,pewter,M.metal);
-   front(b,a,1.38,width-.036,.626,-.013,0xf2f7f4,M.sign,d<0?tile.info:tile.guide);
+   front(b,a,1.38,width-.036,.626,-.013,0xf2f7f4,M.sign,wallTiles[(d<0?'info':'map')+(rear?'Rear':'Cab')]);
    b.box([a,.641,-.012],width,.575,.032,0xb3bbba,M.lining);
    b.box([a,.64,-.03],width-.021,.553,.011,0xcdd5cf,M.lining);
    for(let j=0;j<8;j++)b.box([a,.531+j*.03,-.038],width*.59,.014,.009,rim,M.metal);
@@ -346,9 +351,8 @@ export function vestibule(tile){
     const rot=s>0?0:Math.PI;
     for(const [i,x] of firstCarDoors.entries()){
        fit(b,x,0,rot,()=>openings(b,tile,i));
-       const next=firstCarDoors[i+1],priority=next===undefined;
-       const lo=x+.738,hi=priority?end+.018:next-.738;
-       fit(b,(lo+hi)/2,0,rot,()=>sideBay(b,tile,hi-lo,priority,i))
+       const {centre,length,priority}=benches[i];
+       fit(b,centre,0,rot,()=>sideBay(b,tile,length,priority,i))
     }
     fit(b,(start-.739)/2,0,rot,()=>{
        const hw=(-.726-start)*.5;

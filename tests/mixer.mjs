@@ -1,4 +1,5 @@
 // Run against a compiled build, the Pages site, or the local inspection build.
+import {closeUpdates,selectNotch} from './cab-actions.mjs';
 import { chromium } from 'playwright-core';
 import assert from 'node:assert/strict';
 
@@ -12,7 +13,7 @@ try{
  p.on('pageerror',e=>errors.push(e.message));
  p.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,180))});
  const tap=s=>p.locator(s).tap(),key=k=>p.keyboard.press(k);
- const loaded=()=>p.waitForSelector('#loading[hidden]',{state:'attached'});
+ const loaded=async()=>{await p.waitForSelector('#loading[hidden]',{state:'attached'});await closeUpdates(p)};
  const menu=async()=>{
    await tap('#quick [data-do=menu]');
    await p.waitForSelector('#menu[open] #trip');
@@ -47,7 +48,7 @@ try{
  await tap('[data-mute=effectsLevel]');await assertLevels(80,23,61);
  await tap('#resume');
  await p.setViewportSize({width:1440,height:810});
- await tap('#power');await p.waitForSelector('#nowPlaying.on');
+ await selectNotch(p,1,true);await p.waitForSelector('#nowPlaying.on');
  await key('j');await p.waitForSelector('#musicDialog[open]');
  await p.locator('#albumLevel').press('ArrowRight');
  await assertLevels(80,23,62);

@@ -20,6 +20,7 @@ export function routeImage(panel,route){
  else panel.style.setProperty('--panorama','var(--scene-'+key+')')
 }
 const icons={
+ feedback:'M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-5 3v-3H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM7.5 9h9M7.5 13H13',
  search:'M17.25 10.25a7 7 0 11-14 0 7 7 0 0114 0M15.45 15.45l5.3 5.3',
  plus:'M4 12h16M12 4v16',
  minus:'M4 12h16',

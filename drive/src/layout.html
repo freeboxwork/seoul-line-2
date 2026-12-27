@@ -28,6 +28,7 @@
         </div>
         <div id="timing" class="glass" aria-label="도착 예정 시각과 시간표 차이">
           <span data-icon="clock"></span><time id="scheduled"></time><span id="margin"></span><button data-do="routes" id="routePick" title="노선 선택 (L)"><span data-icon="route"></span>노선 선택</button>
+          <a class="feedback" data-feedback="hud" href="https://nullbytestudio.com/feedback/new?game=seoul-line-2" target="_blank" rel="noopener noreferrer" aria-label="피드백 보내기 (새 창)" title="피드백 보내기 (새 창)"><span data-icon="feedback"></span>피드백</a>
         </div>
       </div>
       <div id="route" aria-label="운행 경로"></div>
@@ -216,6 +217,7 @@
       <div class="line-name"><span class="roundel">2</span> 서울 지하철 <span id="serviceLabel">내선순환</span></div>
       <h2 id="menuTitle">운행 일시정지</h2>
     </div>
+    <a class="feedback" data-feedback="menu" href="https://nullbytestudio.com/feedback/new?game=seoul-line-2" target="_blank" rel="noopener noreferrer" aria-label="피드백 보내기 (새 창)" title="피드백 보내기 (새 창)"><span data-icon="feedback"></span>피드백</a>
     <button id="dismiss" class="minor" data-do="resume" aria-label="닫기" data-icon="close" title="닫기 (Esc)"></button>
   </header>
   <nav id="tabs" aria-label="운행 메뉴">
@@ -295,6 +297,8 @@
     </section>
     <section id="settings" hidden>
       <div class="config">
+        <label for="usageSettings" hidden>게임 이용 통계 공유<small>Google 애널리틱스 · 언제든지 변경할 수 있습니다.</small></label>
+        <button id="usageSettings" type="button" class="minor" aria-haspopup="dialog" hidden>선택하기</button>
         <label for="assist">정차 보조<small>속도 조절, 역 제동, 출입문 개폐 보조</small></label><input type="checkbox" id="assist" checked>
         <label for="dwell">시간표에 맞춰 정차<small>해제하면 자동으로 문을 닫을 때 남은 대기 시간을 건너뜁니다.</small></label><input type="checkbox" id="dwell" checked>
         <label for="quality">그래픽 품질</label>
@@ -371,6 +375,14 @@
     <button class="primary" data-do="resume" id="resume"><span data-icon="play"></span>운행 계속</button>
     <button class="primary" id="nextTrip" data-do="continueTrip" hidden>다음 운행<span id="nextGoal"></span><span data-icon="arrow"></span></button>
   </footer>
+</dialog>
+<dialog id="usageChoice" aria-labelledby="usageTitle" aria-describedby="usageInfo">
+  <form method="dialog">
+    <h2 id="usageTitle">게임 이용 통계를 공유할까요?</h2>
+    <p id="usageInfo">동의하면 Google 애널리틱스가 쿠키를 사용해 방문 수, 기기 유형, 운전 모드별 플레이 횟수와 시간, 첫 정차, 완주, 피드백 버튼 클릭을 집계합니다.</p>
+    <p>공유하지 않아도 모든 기능을 이용할 수 있습니다. 메뉴의 설정에서 언제든지 변경할 수 있습니다.</p>
+    <div><button type="submit" class="minor" value="no" autofocus>공유 안 함</button><button type="submit" class="primary" value="yes">공유하기</button></div>
+  </form>
 </dialog>
 @@SCRIPT@@
 </body>

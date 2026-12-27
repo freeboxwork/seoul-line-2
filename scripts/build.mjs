@@ -27,13 +27,13 @@ for(const [key,meta] of Object.entries(voices.clips)){
 assert.deepEqual(JSON.parse(read('drive/data/pa-cuts.json','utf8')),cuts);
 assert.equal(paths.length,107);
 write('drive/data/files.json',JSON.stringify(paths,null,2)+'\n');
-const bundled=await build({entryPoints:['drive/src/main.js'],bundle:true,write:false,minify:true,format:'iife',
+const bundled=await build({absWorkingDir:process.cwd(),entryPoints:['drive/src/main.js'],bundle:true,write:false,minify:true,format:'iife',
   target:['chrome109','safari17','firefox120'],loader:{'.vert':'text','.frag':'text'},legalComments:'inline',
   define:{__TEST__:'false',__PA_REVISIONS__:JSON.stringify(revisions)}});
 const source=bundled.outputFiles[0].contents;
 const digest=data=>createHash('sha256').update(data).digest('hex').slice(0,12);
 write('play.js',source);
-const policy="default-src 'none'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'";
+const policy="default-src 'none'; img-src 'self' blob: data: https://*.google-analytics.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; script-src 'self' https://www.googletagmanager.com; font-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; object-src 'none'; base-uri 'none'; form-action 'none'";
 const license=file=>read(file,'utf8').replaceAll('&','&amp;').replaceAll('<','&lt;');
 const art={opening:'BlueHour',panorama:'Homeward',outer:'outer',seongsu:'seongsu',sinseol:'sinseol',sinjeong:'sinjeong',kkachi:'kkachi'};
 const scenes=Object.entries(art).map(([key,name])=>{

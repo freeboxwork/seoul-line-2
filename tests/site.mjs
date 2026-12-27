@@ -38,6 +38,8 @@ try{
  await p.waitForSelector('#loading[hidden]',{state:'attached'});
  assert.deepEqual([...urls].filter(f=>f.endsWith('.mp3')||f.endsWith('.mp4')),[]);
  console.log(channel,'ready',urls.size,'requests before first input');
+ if(await p.locator('#usageChoice').isVisible())await click('#usageChoice [value=no]');
+ assert.equal(await p.locator('[data-feedback=hud]').getAttribute('href'),'https://nullbytestudio.com/feedback/new?game=seoul-line-2');
  await click('#endLesson');
  await click('#quick [data-do=menu]');await click('[data-tab=mixer]');
  assert.match(await p.locator('label[for=speak]').innerText(),/Supertonic 3 · AI 합성 음성/);

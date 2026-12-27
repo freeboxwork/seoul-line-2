@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' blob: data: https://*.google-analytics.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; script-src 'self' https://www.googletagmanager.com; font-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b171b">
 <title>서울 2호선 | 지하철 운전 시뮬레이터</title>
@@ -860,7 +860,29 @@ dialog:not(.complete) .stop-row{font-size:.92em}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 /* Service and origin selection. The five HUD stops follow the train. */
 #next button,.line-choices{pointer-events:auto}
-#timing:has(#routePick:not([hidden])){pointer-events:auto;padding-block:.18em;padding-right:.25em}
+#timing{pointer-events:auto;padding-block:.18em;padding-right:.25em}
+.feedback{display:inline-flex;align-items:center;justify-content:center;gap:.43em;padding:.4em .78em;min-height:2.16em;color:#ffe4ad;background:linear-gradient(115deg,#5d462a,#382e22);border:1px solid #ffc77478;box-shadow:inset 0 1px #ffffff16;border-radius:4px;font-weight:700;letter-spacing:-.02em;text-decoration:none;white-space:nowrap;touch-action:manipulation}
+.feedback:hover,.feedback:focus-visible{color:#241a0b;background:#ffe1a3}
+#timing .feedback{font-size:.95em}
+#menu .feedback{margin-left:auto;margin-right:.9em;min-height:2.6em;align-self:flex-start}
+#menu.complete .feedback{background:#10202cdd;color:#ffe4ad}
+#menu.complete .feedback:hover{color:#fff}
+#usageSettings{padding:.6em 1em;font-size:.92em;color:var(--mint)}
+#usageChoice{width:min(28em,calc(100vw - 30px));overflow:auto;border-top:3px solid var(--mint)}
+#usageChoice form{padding:1.45em}
+#usageTitle{margin:0;font-size:1.33em;letter-spacing:-.04em}
+#usageChoice p{margin:.7em 0 0}
+#usageChoice form>div{display:flex;gap:.7em;margin-top:1.3em}
+#usageChoice button{flex:1;min-height:3em}
+@media(max-width:480px){
+ #menu .feedback{font-size:.9em;margin-right:.65em;min-height:2.45em}
+ #timing .feedback{padding-inline:.52em}
+ #usageChoice form{padding:1.15em}
+}
+@media(max-width:360px){
+ #timing .feedback span,#menu .feedback span{display:none}
+ #timing{font-size:.86em;gap:.36em}
+}
 #routePick{font-size:.94em;background:#16473c;color:var(--mint);padding:.39em .69em;gap:.5em;min-height:2.16em}
 #routePick:hover{color:white;background:#236251}
 #next.long .dest{font-size:1.52em}
@@ -1308,6 +1330,7 @@ radial-gradient(circle at 87% 72%,#ffffffc7 1.4px,transparent 2.9px);
         </div>
         <div id="timing" class="glass" aria-label="도착 예정 시각과 시간표 차이">
           <span data-icon="clock"></span><time id="scheduled"></time><span id="margin"></span><button data-do="routes" id="routePick" title="노선 선택 (L)"><span data-icon="route"></span>노선 선택</button>
+          <a class="feedback" data-feedback="hud" href="https://nullbytestudio.com/feedback/new?game=seoul-line-2" target="_blank" rel="noopener noreferrer" aria-label="피드백 보내기 (새 창)" title="피드백 보내기 (새 창)"><span data-icon="feedback"></span>피드백</a>
         </div>
       </div>
       <div id="route" aria-label="운행 경로"></div>
@@ -1496,6 +1519,7 @@ radial-gradient(circle at 87% 72%,#ffffffc7 1.4px,transparent 2.9px);
       <div class="line-name"><span class="roundel">2</span> 서울 지하철 <span id="serviceLabel">내선순환</span></div>
       <h2 id="menuTitle">운행 일시정지</h2>
     </div>
+    <a class="feedback" data-feedback="menu" href="https://nullbytestudio.com/feedback/new?game=seoul-line-2" target="_blank" rel="noopener noreferrer" aria-label="피드백 보내기 (새 창)" title="피드백 보내기 (새 창)"><span data-icon="feedback"></span>피드백</a>
     <button id="dismiss" class="minor" data-do="resume" aria-label="닫기" data-icon="close" title="닫기 (Esc)"></button>
   </header>
   <nav id="tabs" aria-label="운행 메뉴">
@@ -1575,6 +1599,8 @@ radial-gradient(circle at 87% 72%,#ffffffc7 1.4px,transparent 2.9px);
     </section>
     <section id="settings" hidden>
       <div class="config">
+        <label for="usageSettings" hidden>게임 이용 통계 공유<small>Google 애널리틱스 · 언제든지 변경할 수 있습니다.</small></label>
+        <button id="usageSettings" type="button" class="minor" aria-haspopup="dialog" hidden>선택하기</button>
         <label for="assist">정차 보조<small>속도 조절, 역 제동, 출입문 개폐 보조</small></label><input type="checkbox" id="assist" checked>
         <label for="dwell">시간표에 맞춰 정차<small>해제하면 자동으로 문을 닫을 때 남은 대기 시간을 건너뜁니다.</small></label><input type="checkbox" id="dwell" checked>
         <label for="quality">그래픽 품질</label>
@@ -1762,6 +1788,14 @@ THE SOFTWARE.</pre></details>
     <button class="primary" id="nextTrip" data-do="continueTrip" hidden>다음 운행<span id="nextGoal"></span><span data-icon="arrow"></span></button>
   </footer>
 </dialog>
-<script src="play.js?v=5fd48f42ff68"></script>
+<dialog id="usageChoice" aria-labelledby="usageTitle" aria-describedby="usageInfo">
+  <form method="dialog">
+    <h2 id="usageTitle">게임 이용 통계를 공유할까요?</h2>
+    <p id="usageInfo">동의하면 Google 애널리틱스가 쿠키를 사용해 방문 수, 기기 유형, 운전 모드별 플레이 횟수와 시간, 첫 정차, 완주, 피드백 버튼 클릭을 집계합니다.</p>
+    <p>공유하지 않아도 모든 기능을 이용할 수 있습니다. 메뉴의 설정에서 언제든지 변경할 수 있습니다.</p>
+    <div><button type="submit" class="minor" value="no" autofocus>공유 안 함</button><button type="submit" class="primary" value="yes">공유하기</button></div>
+  </form>
+</dialog>
+<script src="play.js?v=3df52dc4c5f8"></script>
 </body>
 </html>

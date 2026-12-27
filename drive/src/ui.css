@@ -852,17 +852,9 @@ dialog:not(.complete) .stop-row{font-size:.92em}
 #menu .feedback{margin-left:auto;margin-right:.9em;min-height:2.6em;align-self:flex-start}
 #menu.complete .feedback{background:#10202cdd;color:#ffe4ad}
 #menu.complete .feedback:hover{color:#fff}
-#usageSettings{padding:.6em 1em;font-size:.92em;color:var(--mint)}
-#usageChoice{width:min(28em,calc(100vw - 30px));overflow:auto;border-top:3px solid var(--mint)}
-#usageChoice form{padding:1.45em}
-#usageTitle{margin:0;font-size:1.33em;letter-spacing:-.04em}
-#usageChoice p{margin:.7em 0 0}
-#usageChoice form>div{display:flex;gap:.7em;margin-top:1.3em}
-#usageChoice button{flex:1;min-height:3em}
 @media(max-width:480px){
  #menu .feedback{font-size:.9em;margin-right:.65em;min-height:2.45em}
  #timing .feedback{padding-inline:.52em}
- #usageChoice form{padding:1.15em}
 }
 @media(max-width:360px){
  #timing .feedback span,#menu .feedback span{display:none}

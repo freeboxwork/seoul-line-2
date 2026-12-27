@@ -9,7 +9,6 @@ import {Sound} from './audio.js';
 import {$,initIcons,interfaceFor,routeImage} from './ui.js';
 import {doorCamera} from './door-camera.js';
 import {controls} from './controls.js';
-import {startUsage} from './usage.js';
 
 const canvas=$('world');
 const opt={view:0,framing:1,yaw:0,pitch:0,zoom:1,quality:1,scale:1,snow:true,snowTime:11,rain:false,stroke:0,rainAge:24,idle:0,exposure:1,
@@ -73,9 +72,7 @@ async function start(){
     sim.useRoute(selected,s,short);
     badFrames=rateAccumulator=frameCount=0
  });
- const usage=startUsage(sim);
  sim.events=(name)=>{
-    usage?.event(name);
     sound.event(name,sim);
     if(name==='complete'){actions.release();doneAt=performance.now()+1270}
     if(name==='arrival'||name==='mode'&&sim.waiting){
@@ -93,7 +90,6 @@ async function start(){
  const step=now=>{
     if(freeze)return;
     if(doneAt&&now>=doneAt){ui.menu(true);doneAt=0}
-    usage?.tick(now);
     if(sim.paused&&!dirty){last=0;return}
     const dt=last?Math.max(0,(now-last)/1000):0;
     if(!dirty&&sim.state==='ready'&&!wiping&&dt<.028)return;

@@ -1,6 +1,7 @@
 import {doorText,carCount,routeLabel,routeName,codeOf,windowStart,departureFor,connectingTrip} from './services.js';
 import {clock,clamp,formatMetres,label} from './sim.js';
 import {centimetres,preciseCm,onTimeSeconds,stopReading} from './evaluation.js';
+import {arrivalForecast} from './arrival.js';
 import {leverDisplay} from './lever.js';
 import {firstDrive} from './first-drive.js';
 import {speedDial,rankFor,gradeGuide,medal} from './instruments.js';
@@ -84,6 +85,15 @@ const position=cm=>cm===0?'정위치 0 cm':Math.abs(cm)+' cm '+(cm>0?'초과':'�
 const onTime=delta=>Math.abs(delta)<=onTimeSeconds;
 const timing=delta=>delta===0?'정시':Math.abs(delta)+'초 '+(onTime(delta)?(delta<0?'빠름':'늦음'):delta<0?'조착':'지연');
 const minutes=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
+function forecastText({status,delta}){
+ if(status==='pending')return '도착 예측 대기';
+ // Keep the direction visible even inside the scoring tolerance.
+ if(delta===0)return '정시 도착 예상';
+ const n=Math.abs(delta);
+ const difference=n<60?n+'초':Math.floor(n/60)+'분'+(n%60?' '+n%60+'초':'');
+ if(delta<0)return difference+' 일찍 도착 예상';
+ return difference+(status==='onTime'?' 늦게 도착 예상':' 지연 예상')
+}
 function cue(s){
  const {state,auto,assist,timer,target}=s;
  const last=s.stopsMade.at(-1),guided=auto||assist;
@@ -117,6 +127,21 @@ export function interfaceFor(sim,opt,sound,routes){
  $('dial').innerHTML=speedDial();
  put('gradeGuide',gradeGuide);
  const guide=firstDrive(sim,opt),displayLever=leverDisplay();
+ const forecast=arrivalForecast(),arrival=$('arrival');
+ let shownForecast=null;
+ function updateForecast(){
+   const reading=forecast(sim);
+   if(reading===shownForecast)return;
+   shownForecast=reading;
+   arrival.hidden=!reading;
+   $('hud').classList.toggle('predicting',!!reading);
+   if(!reading)return;
+   arrival.dataset.status=reading.status;
+   put('arrivalStatus',forecastText(reading));
+   put('arrivalTime',reading.at===null?'':clock(reading.at));
+   const inWindow=reading.status==='onTime'&&reading.delta!==0;
+   put('arrivalHint',(inWindow?'정시 범위 · ':'')+reading.hint)
+ }
  let lastSpeed=-1;
  let toastId=0,previous='',restoreTimer=0,clean=false;
  $('route').innerHTML='<div id="pathTrack"><div></div></div>'+'<div class="node"><span></span></div>'.repeat(5)+'<i id="marker"></i>';
@@ -242,6 +267,7 @@ export function interfaceFor(sim,opt,sound,routes){
    put('scheduled',s.untimed?'':clock(s.willPass?s.time:s.due));
    put('margin',s.willPass?'무정차 통과':s.untimed?'':stop?timing(delta):delta<0?minutes(-delta)+' 남음':delta===0?'도착 예정':delta+'초 경과');
    $('timing').classList.toggle('warn',!s.untimed&&!s.willPass&&(stop?!onTime(delta):delta>onTimeSeconds));
+   updateForecast();
    const satisfaction=stop?.comfort??(state==='ready'?100:s.ride.satisfaction);
    const harsh=state==='run'&&s.ride.alertTime>0;
    put('satisfaction',satisfaction+'%');

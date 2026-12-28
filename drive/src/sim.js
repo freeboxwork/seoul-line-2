@@ -12,6 +12,7 @@ export const smooth=(a,b,x)=>{let t=clamp((x-a)/(b-a));return t*t*(3-2*t)};
 export const label=n=>n>0?'P'+n:n===0?'N':n===-8?'EB':'B'+-n;
 export const formatMetres=m=>Math.abs(m)<25?Math.abs(m).toFixed(1):Math.round(Math.abs(m)).toLocaleString('en-US');
 const MAX_A=.918, RATES=[0,.16,.296,.411,.554,.706,.842,1.02,1.31];
+export const brakeGoal=.733; // service braking envelope, m/s²
 const tps=1/90;
 export class Run {
  constructor(route,events=()=>{},routes=[route]) {
@@ -325,7 +326,6 @@ export class Run {
    let u=this.request>0?this.request*.25*maxT:-RATES[-this.request];
    let a=u-resistance;
    const manualEB=this.request===-8;
-   const brakeGoal=.733; // feedback control follows a constant-deceleration envelope
    const envelope=Math.sqrt(Math.max(0,2*brakeGoal*(rem-.055)));
    const beforeBraking=Math.max(0,this.accel)*.73+.30;
    const anticipation=v*beforeBraking+v*v/(2*brakeGoal);

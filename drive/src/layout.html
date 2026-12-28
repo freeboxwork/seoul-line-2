@@ -26,9 +26,15 @@
           <div class="eyebrow"><span id="nextKind">다음 역</span><span class="dot">·</span><span id="code">215</span></div>
           <div class="dest"><strong id="station">잠실나루</strong><span id="metres"><b id="remaining">1,800</b> <span id="unit">m</span></span></div>
         </div>
-        <div id="timing" class="glass" aria-label="도착 예정 시각과 시간표 차이">
-          <span id="timingIcon" data-icon="clock"></span><time id="scheduled"></time><span id="freeLabel" hidden>자유 운전</span><span id="margin"></span><button data-do="routes" id="routePick" title="노선 선택 (L)"><span data-icon="route"></span>노선 선택</button>
-          <a class="feedback" data-feedback="hud" href="https://nullbytestudio.com/feedback/new?game=seoul-line-2" target="_blank" rel="noopener noreferrer" aria-label="피드백 보내기 (새 창)" title="피드백 보내기 (새 창)"><span data-icon="feedback"></span>피드백</a>
+        <div id="timePanel" class="glass">
+          <div id="timing" aria-label="도착 예정 시각과 시간표 차이">
+            <span id="timingIcon" data-icon="clock"></span><time id="scheduled"></time><span id="freeLabel" hidden>자유 운전</span><span id="margin"></span><button data-do="routes" id="routePick" title="노선 선택 (L)"><span data-icon="route"></span>노선 선택</button>
+            <a class="feedback" data-feedback="hud" href="https://nullbytestudio.com/feedback/new?game=seoul-line-2" target="_blank" rel="noopener noreferrer" aria-label="피드백 보내기 (새 창)" title="피드백 보내기 (새 창)"><span data-icon="feedback"></span>피드백</a>
+          </div>
+          <div id="arrival" role="group" aria-label="다음 역 실시간 도착 예측" hidden>
+            <i aria-hidden="true"></i><strong id="arrivalStatus"></strong><time id="arrivalTime" aria-label="예상 도착 시각"></time>
+            <small id="arrivalHint"></small>
+          </div>
         </div>
       </div>
       <div id="route" aria-label="운행 경로"></div>
@@ -164,11 +170,15 @@
     <button id="newsClose" type="button" data-icon="close" aria-label="업데이트 안내 닫기"></button>
   </div>
   <div class="newsBody" tabindex="0" role="region" aria-label="이번 업데이트 내용">
-    <section class="newsLead timetableNews" aria-labelledby="timetableTitle">
-      <div class="timetableHeading">
-        <h3 id="timetableTitle"><span data-icon="clock"></span>운행 시간표를 조정했어요</h3>
+    <section class="newsLead" aria-labelledby="arrivalTitle">
+      <div class="newsHeading">
+        <h3 id="arrivalTitle"><span data-icon="clock"></span>실시간 도착 예측을 추가했어요</h3>
         <time datetime="2026-12-28">2026년 12월 28일</time>
       </div>
+      <p>주행 중 <b>왼쪽 위 시간표 아래</b>에서 다음 역에 얼마나 일찍 또는 늦게 도착할지 확인하세요. <b>1초 차이</b>부터 표시하고, 예정 시각 <b>전후 5초</b>까지는 정시로 봐요.</p>
+    </section>
+    <section class="newsLead" aria-labelledby="timetableTitle">
+      <h3 id="timetableTitle"><span data-icon="route"></span>운행 시간표를 조정했어요</h3>
       <p>플레이어 의견을 반영해 본선과 지선 <b>102개 구간 중 87개</b>의 주행 시간을 조정했어요. 정시로 인정하는 범위도 예정 시각 <b>전후 3초에서 5초로</b> 넓혔어요.</p>
       <a class="timetableLink" href="https://docs.google.com/spreadsheets/d/1-qm78lr4AXrQIMNTNE8ZNLW-LuCxFtHTyXocqWsqZlI" target="_blank" rel="noopener noreferrer" aria-label="구간별 시간표 비교하기 (새 창)">구간별 시간표 비교하기<span data-icon="external"></span></a>
     </section>
@@ -390,6 +400,7 @@
     <section id="keys" hidden>
       <button id="replayGuide" data-do="replayGuide" class="minor"><span data-icon="restart"></span><span>첫 운전 가이드 다시 보기</span></button>
       <p>처음에는 <b>자동 운전</b>으로 경로를 살펴보세요. 레버에서 원하는 단계를 누르거나 손잡이를 끌면 직접 운전으로 바뀝니다. 중립(N)을 넘어갈 때는 손을 떼고 다시 끌어 주세요.</p>
+      <p>왼쪽 위 시간표 아래에서 <b>몇 초 일찍 또는 늦게 도착할지</b> 확인하세요. 직접 운전할 때는 현재 속도와 남은 거리, 앞 구간의 제한 속도와 제동 시간을 반영해요. 예정 시각에서 앞뒤 5초까지는 정시로 인정해요.</p>
       <div class="guide">
         <div><kbd>W</kbd><kbd>S</kbd></div><div>가속 쪽 · 제동 쪽 <small>한 번에 한 단계, 길게 누르면 연속 조절</small></div>
         <div><kbd>Z</kbd><kbd>X</kbd></div><div>제동 풀기 · 가속 줄이기 <small>한 단계씩 줄이며 중립에서 멈춥니다.</small></div>

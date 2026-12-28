@@ -29,7 +29,7 @@ try{
  await page.addInitScript(key=>{
    if(!sessionStorage.getItem('oldNoticeTest')){
       sessionStorage.setItem('oldNoticeTest','1');
-      localStorage.setItem(key,'notches-multilingual-1');
+      localStorage.setItem(key,'timetable-2026-12-28');
    }
  },storage);
  const el=id=>page.locator('#'+id);
@@ -39,11 +39,16 @@ try{
  assert.equal(await el('skipUpdates').isChecked(),false);
  const issue=page.locator('.newsBody > :first-child');
  assert.equal(await issue.locator('time').getAttribute('datetime'),'2026-12-28');
- assert.match(await issue.innerText(),new RegExp(total+'개 구간 중 '+changed+'개'));
- assert.ok((await issue.innerText()).includes('전후 3초에서 '+onTimeSeconds+'초로'));
+ assert.match(await issue.locator('h3').innerText(),/실시간 도착 예측/);
+ const notice=await issue.innerText();
+ assert.match(notice,/왼쪽 위 시간표 아래.*일찍.*늦게/);
+ assert.ok(notice.includes('1초 차이')&&notice.includes('전후 '+onTimeSeconds+'초'));
+ const timetable=page.locator('.newsBody > :nth-child(2)');
+ assert.match(await timetable.innerText(),new RegExp(total+'개 구간 중 '+changed+'개'));
+ assert.ok((await timetable.innerText()).includes('전후 3초에서 '+onTimeSeconds+'초로'));
  assert.equal(await el('updates').locator('h3').filter({hasText:'시간표'}).count(),1);
  const sheet='https://docs.google.com/spreadsheets/d/1-qm78lr4AXrQIMNTNE8ZNLW-LuCxFtHTyXocqWsqZlI';
- const compare=issue.getByRole('link',{name:'구간별 시간표 비교하기 (새 창)'});
+ const compare=timetable.getByRole('link',{name:'구간별 시간표 비교하기 (새 창)'});
  assert.equal(await compare.getAttribute('href'),sheet);
  assert.equal(await compare.getAttribute('target'),'_blank');
  assert.equal(await compare.getAttribute('rel'),'noopener noreferrer');
@@ -56,18 +61,19 @@ try{
  assert.ok(await el('updates').isVisible());
  for(const [width,height] of sizes){
    await page.setViewportSize({width,height});
+   await page.locator('.newsBody').evaluate(region=>region.scrollTop=0);
    const layout=await el('updates').evaluate(dialog=>{
       const bounds=x=>dialog.querySelector(x).getBoundingClientRect();
       const region=dialog.querySelector('.newsBody');
       return {fits:dialog.scrollWidth<=dialog.clientWidth+1&&region.scrollWidth<=region.clientWidth+1,
-        date:bounds('time').bottom<=bounds('.newsBody').bottom,
+        heading:bounds('time').top>=bounds('.newsBody').top&&bounds('#arrivalTitle').bottom<=bounds('.newsBody').bottom,
         actions:bounds('#newsDone').bottom<=innerHeight&&bounds('#skipUpdates').bottom<=innerHeight}
    });
-   assert.deepEqual(layout,{fits:true,date:true,actions:true},width+'px');
+   assert.deepEqual(layout,{fits:true,heading:true,actions:true},width+'px');
    await page.screenshot({path:out+'updated-notice-'+width+'.jpg',quality:93,animations:'disabled'});
  }
  await el('skipUpdates').check();await el('newsDone').click();
- assert.equal(await page.evaluate(k=>localStorage.getItem(k),storage),'timetable-2026-12-28');
+ assert.equal(await page.evaluate(k=>localStorage.getItem(k),storage),'arrival-2026-12-28');
  await page.setViewportSize({width:1280,height:800});
  await page.reload();await ready();assert.ok(await el('updates').isHidden());
  if(await el('endLesson').isVisible())await el('endLesson').click();
@@ -77,5 +83,5 @@ try{
  await el('skipUpdates').uncheck();await el('newsClose').click();
  await page.reload();await ready();assert.ok(await el('updates').isVisible());
  assert.deepEqual(errors,[]);
- console.log('PASS dated first item, time allocations, separate comparison tab, 4 screens, prior dismissal, suppress, reopen, cancel and revisit');
+ console.log('PASS arrival forecast first, time allocations, separate comparison tab, 4 screens, prior dismissal, suppress, reopen, cancel and revisit');
 }finally{await browser.close()}

@@ -38,6 +38,8 @@
 | 성수지선 | [성수 → 신설동](https://freeboxwork.github.io/seoul-line-2/#seongsu/211) · [신설동 → 성수](https://freeboxwork.github.io/seoul-line-2/#sinseol/2114) | 4량 | 5.4 km | 8분 30초 |
 | 신정지선 | [신도림 → 까치산](https://freeboxwork.github.io/seoul-line-2/#sinjeong/234) · [까치산 → 신도림](https://freeboxwork.github.io/seoul-line-2/#kkachi/2344) | 6량 | 6.0 km | 9분 |
 
+주행 중에는 왼쪽 위 시간표 아래에 [**실시간 도착 예측**](drive/src/arrival.js)이 표시됩니다. 예를 들어 예정 시각이 19:02:00이고 예측이 19:01:57이면 **3초 일찍 도착 예상**으로 표시됩니다. 1초 차이부터 알려 주며, 전후 5초까지는 정시입니다. 직접 운전할 때는 출발 후 12 km/h부터 현재 속도와 남은 거리, 앞 구간의 제한 속도와 제동 시간을 반영합니다. 자동 운전에서는 가속과 제동을 함께 계산합니다. 자유 운전과 무정차로 통과하는 역에서는 예측을 표시하지 않습니다.
+
 **2026년 12월 28일 업데이트**에서 실제 게임의 가속과 제동에 맞춰 본선과 지선의 102개 구간 중 87개 구간의 [주행 시간](drive/src/timetable.js)을 조정했습니다. 첫 운행과 본선 한 바퀴의 총 소요 시간은 그대로입니다. [구간별 시간표 비교표](https://docs.google.com/spreadsheets/d/1-qm78lr4AXrQIMNTNE8ZNLW-LuCxFtHTyXocqWsqZlI)에서 변경 전후의 주행 시간과 도착 시각을 확인하세요.
 
 다른 출발역은 `L`로 고릅니다. `N`으로 지도를 열어 역명 · 초성 · 역 번호를 검색해도 됩니다. **역 주변**을 누르면 건물 윤곽과 출입구가 보이고, **내 열차**를 누르면 열차가 있는 곳으로 돌아옵니다. 노선 선택과 지도, 음악 목록을 여는 동안 운행 시간은 정지합니다.

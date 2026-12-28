@@ -15,7 +15,8 @@ import {interiorStyles,styleFor} from '../drive/src/architecture.js';
 import {movingDoors} from '../drive/src/rail.js';
 import {doorCentre,screenLeaf} from '../drive/src/consist.js';
 import {signAtlas,boardDestination,viaStations} from '../drive/src/labels.js';
-const services=network.services;
+import {gameTimetable} from '../drive/src/timetable.js';
+const services=network.services.map(gameTimetable);
 const same=(a,b,tol=1e-6)=>assert.ok(Math.abs(a-b)<=tol,a+' vs '+b);
 const stops=services.flatMap(r=>r.stations);
 
@@ -315,7 +316,7 @@ test('automatic service completes all 102 stops with stationary door cycles and 
      assert.deepEqual(train.stopsMade.map(s=>s.id),ids);
      for(const stop of train.stopsMade){
         assert.ok(Math.abs(stop.cm)<=6,stop.name+' precision '+stop.cm);
-        assert.ok(Math.abs(stop.late)<=15,stop.name+' timing '+stop.late)
+        assert.equal(stop.late,0,stop.name+' timing '+stop.late)
      }
      total+=arrivals.length;
      for(const [i,o] of r.stations.slice(0,-1).entries()){

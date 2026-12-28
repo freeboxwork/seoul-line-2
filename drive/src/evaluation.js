@@ -1,5 +1,5 @@
 // Calibration for this game, in metres, whole timetable seconds and points.
-export const preciseCm=30, onTimeSeconds=3;
+export const preciseCm=30, onTimeSeconds=5;
 export const centimetres=m=>Math.sign(m)*Math.round(Math.abs(m)*100+1e-7)||0;
 // One sign convention for the approach, original stop and recovered stop.
 export function stopReading(s){
@@ -49,12 +49,15 @@ export class Ride {
 }
 
 export function evaluateStop({error,late,comfort,auto,assist,recovered,penalty,ebUsed},previous=0){
- const cm=centimetres(error),seconds=Math.abs(late);
+ const cm=centimetres(error);
  const precision=recovered?0:score(100-.4*Math.abs(cm));
- const punctuality=score(100-3*Math.max(0,seconds-onTimeSeconds));
+ const punctuality=late===null?null:score(100-3*Math.max(0,Math.abs(late)-onTimeSeconds));
  const streak=!auto&&!recovered&&Math.abs(cm)<=preciseCm?previous+1:0;
  const bonus=Math.max(0,streak-1)*(assist?1:2);
  const deductions=Math.round(penalty+(ebUsed?12:0));
- const points=score(.4*precision+.3*comfort+.3*punctuality-deductions);
+ // Untimed stops have no clock component. Keep the other two weights in
+ // their original ratio, with the same deductions and recovery cap.
+ const base=punctuality===null?(4*precision+3*comfort)/7:.4*precision+.3*comfort+.3*punctuality;
+ const points=score(base-deductions);
  return {cm,precision,punctuality,streak,bonus,deductions,points:recovered?Math.min(30,points):points};
 }

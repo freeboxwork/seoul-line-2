@@ -27,7 +27,7 @@
           <div class="dest"><strong id="station">잠실나루</strong><span id="metres"><b id="remaining">1,800</b> <span id="unit">m</span></span></div>
         </div>
         <div id="timing" class="glass" aria-label="도착 예정 시각과 시간표 차이">
-          <span data-icon="clock"></span><time id="scheduled"></time><span id="margin"></span><button data-do="routes" id="routePick" title="노선 선택 (L)"><span data-icon="route"></span>노선 선택</button>
+          <span id="timingIcon" data-icon="clock"></span><time id="scheduled"></time><span id="freeLabel" hidden>자유 운전</span><span id="margin"></span><button data-do="routes" id="routePick" title="노선 선택 (L)"><span data-icon="route"></span>노선 선택</button>
           <a class="feedback" data-feedback="hud" href="https://nullbytestudio.com/feedback/new?game=seoul-line-2" target="_blank" rel="noopener noreferrer" aria-label="피드백 보내기 (새 창)" title="피드백 보내기 (새 창)"><span data-icon="feedback"></span>피드백</a>
         </div>
       </div>
@@ -164,6 +164,14 @@
     <button id="newsClose" type="button" data-icon="close" aria-label="업데이트 안내 닫기"></button>
   </div>
   <div class="newsBody" tabindex="0" role="region" aria-label="이번 업데이트 내용">
+    <section class="newsLead timetableNews" aria-labelledby="timetableTitle">
+      <div class="timetableHeading">
+        <h3 id="timetableTitle"><span data-icon="clock"></span>운행 시간표를 조정했어요</h3>
+        <time datetime="2026-12-28">2026년 12월 28일</time>
+      </div>
+      <p>플레이어 의견을 반영해 본선과 지선 <b>102개 구간 중 87개</b>의 주행 시간을 조정했어요. 정시로 인정하는 범위도 예정 시각 <b>전후 3초에서 5초로</b> 넓혔어요.</p>
+      <a class="timetableLink" href="https://docs.google.com/spreadsheets/d/1-qm78lr4AXrQIMNTNE8ZNLW-LuCxFtHTyXocqWsqZlI" target="_blank" rel="noopener noreferrer" aria-label="구간별 시간표 비교하기 (새 창)">구간별 시간표 비교하기<span data-icon="external"></span></a>
+    </section>
     <section class="newsLead">
       <h3><span data-icon="mixer"></span>브레이크를 한 단계씩 조절할 수 있어요</h3>
       <p>브레이크를 조금만 풀어도 바로 중립이 돼서 정차가 어렵다는 의견이 많았어요. 이제 오른쪽 아래 <b>운전 레버</b>를 한 단계씩 끌거나 원하는 단계를 눌러 보세요.</p>
@@ -175,6 +183,7 @@
       <p class="touchTip">왼쪽은 제동, 오른쪽은 가속이에요. 중립(N)에서 손을 떼고 반대쪽으로 다시 끌어 주세요.</p>
     </section>
     <ul class="newsList">
+      <li><span data-icon="station"></span><h3>자유 운전</h3><p>메뉴 → 운행 구간에서 켜면 시간표 없이 내 속도로 달릴 수 있어요.</p></li>
       <li><span data-icon="center"></span><h3>정차 위치</h3><p>멈춘 뒤 정차 오차를 보고 옆 창에서 정위치 표지를 확인하세요.</p></li>
       <li><span data-icon="loop"></span><h3>무정차·연속 운행</h3><p>중간역을 통과하거나 점수창 없이 계속 달릴 수 있어요.</p></li>
       <li><span data-icon="saloon"></span><h3>객실 이동</h3><p>선명해진 객실을 Q로 열고 WASD로 걸어 보세요.</p></li>
@@ -283,8 +292,9 @@
         <button id="launch" class="primary" data-start="0"><span data-icon="play"></span>새 운행</button>
       </div>
       <div class="tripModes">
-        <label><span><b>무정차 운행</b><small>중간역을 통과하고 종점에만 정차</small></span><input type="checkbox" id="nonstop"></label>
-        <label><span><b>연속 운행</b><small>점수창 없이 본선 순환 · 지선 왕복</small></span><input type="checkbox" id="continuous"></label>
+        <label><span><b>자유 운전</b><small>시간표 없이 운전</small></span><input type="checkbox" id="freeDrive"></label>
+        <label><span><b>무정차 운행</b><small>중간역 통과</small></span><input type="checkbox" id="nonstop"></label>
+        <label><span><b>연속 운행</b><small>본선 순환 · 지선 왕복</small></span><input type="checkbox" id="continuous"></label>
       </div>
       <p class="footnote" id="modeHint" role="status"></p>
       <div class="line-description"><b id="driveLength"></b><span id="consist"></span></div>
@@ -355,7 +365,7 @@
     <section id="settings" hidden>
       <div class="config">
         <label for="assist">정차 보조<small>속도 조절, 역 제동, 출입문 개폐 보조</small></label><input type="checkbox" id="assist" checked>
-        <label for="dwell">시간표에 맞춰 정차<small>해제하면 자동으로 문을 닫을 때 남은 대기 시간을 건너뜁니다.</small></label><input type="checkbox" id="dwell" checked>
+        <label for="dwell">출발 시각까지 대기<small id="dwellHint"></small></label><input type="checkbox" id="dwell">
         <label for="quality">그래픽 품질</label>
         <select id="quality"><option value="0">성능 우선</option><option value="1" selected>표준</option><option value="2">고화질</option><option value="3">최고 화질 · 4K</option></select>
         <label for="camera">운전 시점</label>
@@ -366,7 +376,7 @@
         <label for="autoLook">자동 운전 중 승강장 보기<small>정차하면 문이 열리는 쪽을 보고 출발할 때 복귀합니다.</small></label><input type="checkbox" id="autoLook" checked>
         <label for="season">창밖의 계절<small>지상 구간의 나무와 풍경이 달라집니다.</small></label>
         <select id="season"><option value="spring">봄 · 벚꽃</option><option value="summer">여름 · 녹음</option><option value="autumn">가을 · 단풍</option><option value="winter" selected>겨울 · 설경</option></select>
-        <label for="koreaTime">한국 시간에 맞춘 밝기<small>실제 서울 시각에 따라 낮과 밤이 바뀝니다. 운행 시간표는 유지됩니다.</small></label><input type="checkbox" id="koreaTime">
+        <label for="koreaTime">한국 시간에 맞춘 밝기<small>실제 서울 시각에 따라 낮과 밤이 바뀝니다. 운행 시간에는 영향을 주지 않습니다.</small></label><input type="checkbox" id="koreaTime">
         <label for="snow">눈 내리는 날<small>눈을 켜면 겨울로 바뀝니다. 눈과 비를 끄면 맑아집니다.</small></label><input type="checkbox" id="snow" checked>
         <label for="drops">유리 빗방울</label><input type="checkbox" id="drops">
         <label for="minimap">미니맵<small>N 키로 전체 노선도를 열 수 있습니다.</small></label><input type="checkbox" id="minimap" checked>
@@ -403,7 +413,7 @@
     <section id="about" hidden>
       <button type="button" id="newsAgain"><span data-icon="book"></span>업데이트 안내 다시 보기<span data-icon="arrow"></span></button>
       <h3>서울 2호선 · 본선과 두 지선</h3>
-      <p>평일 열차 시각표와 역간 거리를 바탕으로 만든 운전 게임입니다. 역 위치와 선로 경로에 공개 공간 자료를 사용했습니다. 차량과 승강장 구조, 선형과 경사, 지형과 건물 외관, 운전과 신호 표현에는 추정과 연출이 포함됩니다.</p>
+        <p>평일 열차 시각표와 역간 거리를 바탕으로 게임의 주행 성능에 맞춰 운행 시간을 조정했습니다. 역 위치와 선로 경로에 공개 공간 자료를 사용했습니다. 차량과 승강장 구조, 선형과 경사, 지형과 건물 외관, 운전과 신호 표현에는 추정과 연출이 포함됩니다.</p>
       <h3>노선과 지도</h3>
       <p>지도는 게임 속 열차의 중앙과 진행 방향을 표시합니다. 역 주변의 건물과 번호가 있는 출입구는 지도 제작 당시 자료에서 일부만 표시하며, 현재 개방 여부와 다를 수 있습니다.</p>
       <p>서울교통공사 · 서울 열린데이터광장 · 공공데이터포털<br>국토교통부 브이월드 · 행정안전부 도로명주소 건물<br>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> · ODbL · Geofabrik</p>
@@ -421,10 +431,11 @@
       <details id="rules"><summary aria-label="채점 기준" title="채점 기준"><span data-icon="book"></span><span class="rule-label">채점 기준</span></summary>
         <div class="rule-body">
         <p id="gradeGuide"></p>
-        <p>정차 정확도 40%, 승차감 30%, 정시성 30%로 역마다 100점 만점입니다. 제한 속도 초과와 비상 제동은 추가 감점되며 위치 복구 시 최대 30점입니다.</p>
+        <p id="scoreRule"></p>
+        <p>제한 속도 초과와 비상 제동은 추가 감점되며 위치 복구 시 최대 30점입니다.</p>
         <p>직접 운전으로 정차 오차 <b id="cmRule"></b> 이내를 유지하면 두 번째 역부터 2점, 4점, 6점을 추가합니다. 정차 보조가 개입한 역은 보너스가 절반입니다. 자동 운전이나 위치 복구를 사용하면 연속 기록이 끊깁니다.</p>
         <p>급가속, 급제동과 갑작스러운 가속도 변화는 구간별 승객 만족도를 낮춥니다. Q로 승객의 움직임과 승하차 모습을 볼 수 있습니다.</p>
-        <p>평일 <span id="ruleTrain">2392</span> 열차의 역별 도착 시각을 기준으로 <b id="timeRule"></b>까지 정시입니다. 그보다 이르거나 늦으면 초당 3점씩 정시성 점수가 줄어듭니다.</p>
+        <p id="timedRule">게임 시간표의 도착 예정 시각에서 <b id="timeRule"></b>까지 정시입니다. 그보다 이르거나 늦으면 초당 3점씩 정시성 점수가 줄어듭니다.</p>
         </div>
       </details>
     </section>

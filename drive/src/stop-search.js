@@ -63,7 +63,7 @@ export function stationFinder(dialog,stations,sim,select){
           when.textContent=sim.waiting?'이번 역':sim.willPass?'통과역':'다음 역';item.className='onward'
        }else if(call){
           const info=sim.callInfo(call);
-          when.textContent=info.pass?.endsWith(' 통과')?'통과':info.pass||info.arrival||info.departure
+          when.textContent=info.pass?.endsWith(' 통과')?'통과':info.pass||info.status||info.arrival||info.departure
        }
        else when.textContent=st.id>2340?'신정지선':st.id>2110?'성수지선':'본선';
        item.append(number,name,when);list.append(item)

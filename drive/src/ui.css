@@ -670,6 +670,7 @@ dialog:not(.complete) .stop-row{font-size:.92em}
  .score .medal{width:7.5em}
  .score strong{font-size:3.75em}
  #breakdown{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-block:1.1em}
+ .untimed #breakdown{grid-template-columns:repeat(2,minmax(0,1fr))}
  #breakdown>div{grid-template-columns:1fr auto;gap:.5em .25em;align-items:center;font-size:.96em}
  #breakdown svg{display:none}
  #reward{margin:.24em 0 1.85em}
@@ -1441,11 +1442,19 @@ radial-gradient(circle at 87% 72%,#ffffffc7 1.4px,transparent 2.9px);
 }
 
 
-.tripModes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.72em;margin:0 0 1em}
+.tripModes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.72em;margin:0 0 1em}
 .tripModes label{display:flex;gap:.6em;align-items:center;justify-content:space-between;cursor:pointer;border:1px solid #8cb4cb38;background:#07172396;padding:.8em .92em;border-radius:.42em;font-size:.93em}
 .tripModes label:has(:checked){border-color:#63d89e83;background:#143b34a8;color:var(--mint)}
-.tripModes small{display:block;font-size:.84em;font-weight:500;color:#bdcfdb;margin-top:.2em}
+.tripModes small{display:block;font-size:.84em;font-weight:500;color:#bdcfdb;margin-top:.2em;word-break:keep-all;text-wrap:balance}
 .tripModes input{flex-shrink:0}
+#freeLabel{color:var(--mint)}
+#dwell:disabled{opacity:.45;cursor:default}
+@media(min-width:366px) and (max-width:620px){
+ .tripModes{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tripModes label:first-child{grid-column:1/-1}
+ .tripModes label:first-child small{grid-column:1}
+ .tripModes label:first-child input{grid-row:1/3}
+}
 #trip #modeHint{color:var(--mint);text-align:left;margin:-.24em 0 1.04em}
 #modeHint:empty{display:none}
 @media(max-width:620px){.tripModes{gap:.45em}.tripModes label{font-size:.86em;padding:.7em;display:grid;grid-template-columns:1fr auto;gap:.32em}.tripModes label span{display:contents}.tripModes small{grid-area:2/1/3/3}.tripModes input{grid-area:1/2;zoom:.88}}
@@ -1484,6 +1493,15 @@ radial-gradient(circle at 87% 72%,#ffffffc7 1.4px,transparent 2.9px);
 .newsLead p,.newsList p,.newsInvite p{font-size:.91em;line-height:1.57;color:#c3d3dc;margin:0}
 .newsLead p{margin-top:.53em}
 .newsLead b{color:#f4faff}
+.timetableHeading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.35em .75em}
+.timetableHeading time{font-size:.85em;color:var(--mint);font-weight:700;white-space:nowrap}
+.timetableNews p{text-wrap:pretty}
+.timetableLink{display:inline-flex;align-items:center;gap:.26em;min-height:2.2em;margin:.24em 0 -.4em;color:var(--mint);font-size:.91em;font-weight:700;text-underline-offset:.23em;touch-action:manipulation}
+.timetableLink:hover,.timetableLink:focus-visible{color:#fff}
+.timetableLink [data-icon] svg{width:1.06em;height:1.06em}
+@media(max-width:440px){
+ .timetableHeading{align-items:flex-start;flex-direction:column-reverse}
+}
 .brakeExample{display:grid;grid-template-columns:1fr 1fr;gap:.65em;margin:.9em 0 .8em}
 .brakeExample div{border-radius:.44em;background:#9cd5f40d;border:1px solid #aecdda24;font-size:.88em;line-height:1.5;padding:.76em 1em;color:#c4d6de}
 .brakeExample span{display:block;margin-bottom:.33em}

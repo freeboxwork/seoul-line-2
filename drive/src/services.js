@@ -77,12 +77,13 @@ export function routeZone(route,s,here,target){
  const closest=a&&(!b||s-here.s<target.s-s)?here:target;
  return closest.name+' '+(closest.level==='지상'?'지상':'고가')
 }
-// Short-trip calibration is retained. The extended runs use an independent
-// game speed envelope, not a claim about real civil speed limits.
+// End-exclusive metres and km/h. The speedometer and arrival forecast
+// use the same game limits, including changes between station markers.
+const scenicZones=[{end:1380,kph:80},{end:1835,kph:65},{end:2610,kph:55},{end:Infinity,kph:75}];
+const mainZones=[{end:Infinity,kph:80}],branchZones=[{end:Infinity,kph:75}];
+export const speedZones=route=>!route.outside?scenicZones:route.cars<10?branchZones:mainZones;
 export function lineLimit(route,s){
- if(!route.outside)return s<1380?80:s<1835?65:s<2610?55:75;
- if(route.cars<10)return 75;
- return 80
+ for(const zone of speedZones(route))if(s<zone.end)return zone.kph
 }
 export function portalsOf(route){
  if(!route.outside)return [{s:route.portal,direction:1}];

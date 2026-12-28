@@ -176,10 +176,14 @@ export function winterMix(data,sound,sim,refresh,ui){
  audio.addEventListener('timeupdate',meter);
  audio.addEventListener('playing',redraw);
  audio.addEventListener('pause',redraw);
- document.addEventListener('visibilitychange',()=>{
-    if(document.hidden){audio.pause();token++}
+ // Interrupt playback without forgetting whether the player had paused it.
+ let suspended=false;
+ function syncPlayback(){
+    if(document.hidden||suspended){audio.pause();token++}
     else if(wanted)play()
- });
+ }
+ function suspend(value){suspended=value;syncPlayback()}
+ document.addEventListener('visibilitychange',syncPlayback);
  select(0,false);mini.hidden=!show.checked;mix();
  const clock=setInterval(()=>{if(wanted||dialog.open)mix()},74);
  function dispose(){
@@ -187,5 +191,5 @@ export function winterMix(data,sound,sim,refresh,ui){
     for(const url of [...cover,...source])if(url.startsWith('blob:'))URL.revokeObjectURL(url);
  }
  window.addEventListener('pagehide',e=>{if(!e.persisted)dispose()});
- return {begin,open,pause,mix,toggleMute,audio,get index(){return index}}
+ return {begin,open,pause,suspend,mix,toggleMute,audio,get index(){return index}}
 }

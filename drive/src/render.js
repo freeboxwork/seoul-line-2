@@ -16,7 +16,8 @@ import {carCount,riverSpan,doorSide} from './services.js';
 import {prepareSection,SECTION,movingDoors,ballast} from './rail.js';
 import {ties,routeField} from './track.js';
 import {signAtlas,dashPainter} from './labels.js';
-import {frameSize,shader,texture,maps,field,target,depthTarget,unit as bind} from './gl.js';
+import {frameSize,shaders,texture,maps,field,target,depthTarget,unit as bind} from './gl.js';
+import {mobileFrameSize,uploadImage} from './graphics.js';
 import sceneV from '../glsl/scene.vert';
 import sceneSource from '../glsl/scene.frag';
 import riverSource from '../glsl/river.frag';
@@ -139,34 +140,49 @@ function skylineLight(at=[167,78,-1306]){
  const proj=mat4.ortho(mat4.create(),-1840,1840,-518,904,15,7040);
  return viewMatrix(vadd(at,SUN,3540),SUN.map(a=>-a),up,proj)
 }
-export function createRenderer(canvas,route,data,opt,scenicRoute,monitor){
- const g=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:false,
-    powerPreference:'high-performance',desynchronized:false});
- if(!g)throw Error('이 기기에서 WebGL 2를 사용할 수 없습니다. Chrome 또는 Edge에서 그래픽 가속을 켜 주세요.');
- let path=alignment(route),atlas=signAtlas(route),tiles=atlas.tiles;
+export async function createRenderer(g,route,data,opt,scenicRoute,monitor,progress,check){
+ const {canvas}=g,profile=opt.graphics,{mobile,safe,atlasScale}=profile;
+ const pause=async p=>{
+    progress(p);
+    await new Promise(resolve=>setTimeout(resolve,0));
+    check()
+ };
+ let path=alignment(route);
  const horizon=()=>Math.min(path.end+1632,route.start+route.ds*(route.path.length-4));
  const lastSection=()=>Math.floor(horizon()/SECTION)-1;
  // Grow the horizon by at most one extra section at each boundary.
  // Avoid building 23 distant meshes in the first frame near an exit.
- const endSection=i=>Math.min(lastSection(),i+33-clamp(Math.floor((path.depth(i*SECTION)-553)/SECTION),0,23));
+ const ahead=safe?16:mobile?26:33;
+ const endSection=i=>Math.min(lastSection(),i+ahead-clamp(Math.floor((path.depth(i*SECTION)-553)/SECTION),0,ahead-10));
  const maxTex=g.getParameter(g.MAX_TEXTURE_SIZE),samp=g.getParameter(g.MAX_SAMPLES);
  const maxEdge=Math.min(maxTex,g.getParameter(g.MAX_RENDERBUFFER_SIZE),...g.getParameter(g.MAX_VIEWPORT_DIMS));
- const photo=(id)=>data[id];
- const programs={
-    inset:shader(g,fsV,insetF,'door camera'),
-    geo:shader(g,sceneV,sceneF,'railway'),shadow:shader(g,sceneV,depthF,'shadows'),
-    flurries:shader(g,snowV,snowF,'snow'),
-    sky:shader(g,fsV,skyF,'sky'),cab:shader(g,cabV,cabF,'cab'),
-    bloom:shader(g,fsV,bloomF,'bloom'),grade:shader(g,fsV,finishF,'grade'),ambient:shader(g,fsV,ambientF,'occlusion')
- };
+ await pause(0);
+ const programs=await shaders(g,{
+    inset:[fsV,insetF],geo:[sceneV,sceneF],shadow:[sceneV,depthF],
+    flurries:[snowV,snowF],sky:[fsV,skyF],cab:[cabV,cabF],
+    bloom:[fsV,bloomF],grade:[fsV,finishF],...mobile?{}:{ambient:[fsV,ambientF]}
+ },check);
+ await pause(.15);
  const {geo,shadow,sky,cab,bloom,grade,ambient}=programs;
- texture(g,0,photo('sky'),{clamp:false});
- maps(g,1,Array.from({length:8},(_,i)=>photo('map'+i)));
- let atlasTex=texture(g,2,atlas.canvas,{aniso:8});texture(g,3,photo('park'));
- const surfaceShadow=depthTarget(g,Math.min(maxTex,2048));bind(g,4,surfaceShadow.map);
- const areaShadow=depthTarget(g,1024,false);
- texture(g,5,photo('instruments'),{aniso:4});
- const nightDesk=texture(g,6,photo('instruments-night'),{aniso:4});
+ const photo=(slot,name,options)=>uploadImage(data[name],name,profile,image=>{
+   check();return texture(g,slot,image,options)
+ });
+ function print(slot,sheet){
+   try{return texture(g,slot,sheet,{aniso:8})}
+   finally{sheet.width=sheet.height=0}
+ }
+ await photo(0,'sky',{clamp:false});
+ await maps(g,1,data,'map',8,profile,check,p=>progress(.18+.12*p));
+ await pause(.3);
+ const signs=signAtlas(route,atlasScale);
+ let tiles=signs.tiles,atlasTex=print(2,signs.canvas);
+ await photo(3,'park');
+ // Tier 0 never draws dynamic or platform shadows. Keep the required
+ // sampler types bound without reserving full-size unused depth maps.
+ const surfaceShadow=depthTarget(g,mobile?1:Math.min(maxTex,2048));bind(g,4,surfaceShadow.map);
+ const areaShadow=depthTarget(g,mobile?1:1024,false);
+ await photo(5,'instruments',{aniso:4});
+ const nightDesk=await photo(6,'instruments-night',{aniso:4});
  let prints=null;
  field(g,8,384,384,data.waves);
  const radiance=field(g,11,640,288,data.irradiance);
@@ -186,28 +202,39 @@ export function createRenderer(canvas,route,data,opt,scenicRoute,monitor){
  let footprints=makeFeet();
  const disk=new Builder();disk.card([0,.012,0],1.452,1.169,side,forward,0,M.contact);
  const footprint=disk.upload(g);
- maps(g,5,Array.from({length:15},(_,i)=>photo('outfit'+i)));
+ await pause(.54);
+ await maps(g,5,data,'outfit',15,profile,check,p=>progress(.54+.12*p));
  const cast=passengerModels(g,data);
  const moving=carTypes.map((c,i)=>automobile(c,i===3).upload(g));
- const traffic=districtTraffic(data.city.roads,false,data.city.bankRoads);
- const stones=ballast().upload(g);
+ const traffic=mobile?null:districtTraffic(data.city.roads,false,data.city.bankRoads);
+ const stones=mobile?null:ballast().upload(g);
  let drawTies=ties(g,path),alignmentField=routeField(g,path);
- const cladding=new Builder(1195000);
+ await pause(.7);
+ const cladding=mobile?null:new Builder(1195000);
  const {waterfront,clear}=landscapePlan(scenicRoute,data.network.services);
  const canPlant=plantingClearance(clear,data.city.roads,data.districts.areas);
- const blocks=metropolis(waterfront,data.city,cladding,data.districts.areas[0].sites,clear,canPlant).upload(g,208);
- const trim=cladding.upload(g,113);
+ const blocks=metropolis(waterfront,data.city,cladding,data.districts.areas[0].sites,clear,canPlant,mobile).upload(g,208);
+ const trim=cladding?.upload(g,113);
+ await pause(.92);
  // Each portion of the line keeps a sun depth atlas centred on nearby
  // buildings. Re-bake only after crossing a district or leaving the atlas.
  const districts=[];
  let skylineVP,atlasAt,atlasKey;
- const skyline=depthTarget(g,Math.min(maxTex,opt.quality>0?3072:1024));
+ const skyline=depthTarget(g,Math.min(maxTex,safe?512:mobile?768:opt.quality>0?3072:1024));
  const jobs=[];
  function buildTown(region){
-    return prepareDistrict(g,data.districts.areas[region],clear,canPlant)
+    return prepareDistrict(g,data.districts.areas[region],clear,canPlant,mobile)
  }
  function stream(region,now=false){
     if(districts[region])return;
+    if(mobile){
+       const other=1-region;
+       jobs[other]?.return();jobs[other]=null;
+       if(districts[other]){
+          districts[other].base.free();districts[other].near.free();
+          delete districts[other]
+       }
+    }
     const job=jobs[region]??=buildTown(region);
     const deadline=performance.now()+2.14;
     do{
@@ -228,7 +255,7 @@ export function createRenderer(canvas,route,data,opt,scenicRoute,monitor){
     }
     const extra=expanded?districts[region]:null;
     const jamb=!region&&eye[2]<3750;
-    const city=(test,detail=null)=>(jamb?blocks.draw(false,test)+(detail?trim.draw(false,detail):0):0)
+    const city=(test,detail=null)=>(jamb?blocks.draw(false,test)+(trim&&detail?trim.draw(false,detail):0):0)
          +(extra?extra.base.draw(false,test)+(detail?extra.near.draw(false,detail):0):0);
     const key=(extra?region+1:0)+(jamb?4:0);
     if(!skylineVP||show&&(atlasKey!==key||extra&&Math.hypot(eye[0]-atlasAt[0],eye[2]-atlasAt[2])>802)){
@@ -243,7 +270,9 @@ export function createRenderer(canvas,route,data,opt,scenicRoute,monitor){
     return {city,extra}
  }
  let painted=0;
- let doors=route.stations.map((o,i)=>movingDoors(path,tiles,i).upload(g));
+ // Platform door sets only move when their own station is in range.
+ // A full loop has 44 stops, but at most two are visible together.
+ const doors=new Map();
  const parts=new Map(),upcoming=new Map(),boardCache=new Map();
  function boardsFor(train){
     const id=train.number;
@@ -262,30 +291,30 @@ export function createRenderer(canvas,route,data,opt,scenicRoute,monitor){
  // Course changes keep the renderer, global assets and soundtrack alive.
  function changeRoute(next){
    if(next===route)return;
-   const labels=signAtlas(next);
+   const labels=signAtlas(next,atlasScale);
    for(const job of jobs)job?.return();jobs.length=0;
    for(const x of parts.values())x.mesh.free();
    for(const x of upcoming.values())x.mesh?.free();
    for(const x of boardCache.values())x.free();
    parts.clear();upcoming.clear();boardCache.clear();
    drawTies.free();footprints.free();
-   for(const geom of [...doors,room.pocket,...room.leaves])geom.free();
+   for(const geom of [...doors.values(),room.pocket,...room.leaves])geom.free();
+   doors.clear();
    if(prints){g.deleteTexture(prints);prints=null}
    g.deleteTexture(atlasTex);g.deleteTexture(alignmentField);
-   route=next;path=alignment(next);atlas=labels;tiles=atlas.tiles;
-   atlasTex=texture(g,2,atlas.canvas,{aniso:8});
+   route=next;path=alignment(next);tiles=labels.tiles;
+   atlasTex=print(2,labels.canvas);
    room=saloon(g,tiles);
    people=passengers(path);footprints=makeFeet();
    drawTies=ties(g,path);alignmentField=routeField(g,path);
-   doors=route.stations.map((o,i)=>movingDoors(path,tiles,i).upload(g));
    lastWater=null;prevS=-1
  }
  function buffers(w,h,quality,inset=false){
    const samples=quality<=0?0:Math.min(4,samp);
    const scaled=(ratio,depth=false)=>target(g,Math.max(1,Math.ceil(w*ratio)),Math.max(1,Math.ceil(h*ratio)),depth);
    return {
-      fb:target(g,w,h,true,samples),blur1:scaled(.25),blur2:scaled(.25),ao:scaled(.57),
-      reflection:scaled(inset?0:quality===2?.59:.394,true),
+      fb:target(g,w,h,true,samples),blur1:scaled(.25),blur2:scaled(.25),ao:scaled(quality?.57:0),
+      reflection:scaled(inset||!quality?0:quality===2?.59:.394,true),
       platformMirror:scaled([0,.295,.442][quality],true),screenMirror:scaled([0,.268,.414][quality],true),
       output:inset?target(g,w,h):null
    }
@@ -294,11 +323,14 @@ export function createRenderer(canvas,route,data,opt,scenicRoute,monitor){
    if(set)for(const buffer of Object.values(set))buffer?.free()
  }
  function resize(){
-   const [w,h,quality]=frameSize(canvas.clientWidth,canvas.clientHeight,window.devicePixelRatio,maxEdge,opt.quality,opt.scale);
+   const sizeFor=mobile?mobileFrameSize:frameSize;
+   const [w,h,quality]=sizeFor(canvas.clientWidth,canvas.clientHeight,window.devicePixelRatio,maxEdge,opt.quality,opt.scale,safe);
    const size=w+'x'+h+'q'+quality;
    if(size===lastSize)return quality;
-   lastSize=size;canvas.width=w;canvas.height=h;
-   free(primary);primary=buffers(w,h,quality);
+   free(primary);primary=null;
+   if(canvas.width!==w)canvas.width=w;
+   if(canvas.height!==h)canvas.height=h;
+   primary=buffers(w,h,quality);lastSize=size;
    lastWater=null;
    g.bindFramebuffer(g.FRAMEBUFFER,null);
    return quality
@@ -334,7 +366,7 @@ export function createRenderer(canvas,route,data,opt,scenicRoute,monitor){
    const i=Math.floor(s/SECTION);
    const start=Math.max(-5,i-(pan?3:1)),end=endSection(i);
    for(const [id,x] of parts)if(id<start-2||id>end+3){x.mesh.free();parts.delete(id)}
-   const visible=[],level=i+(opt.quality===0?1:3);
+   const visible=[],level=i+(mobile||opt.quality===0?1:3);
    for(let j=start;j<=end;j++){
       const entry=section(j,j<=level);
       if(j<i-1&&!pan)continue;
@@ -359,9 +391,23 @@ export function createRenderer(canvas,route,data,opt,scenicRoute,monitor){
     const i=Math.floor(s/SECTION);
     const end=endSection(i);
     for(let j=i-1;j<=end;j++){
-       section(j,j<=i+3);
-       if((j-i)%6===0){cb((j-i)/(end-i+1));await new Promise(r=>setTimeout(r,0))}
+       section(j,j<=i+(mobile?1:3));
+       if((j-i)%(mobile?3:6)===0){
+          cb(.7*(j-i)/(end-i+1));await new Promise(r=>setTimeout(r,0));check()
+       }
     }
+    // The initial view used to exhaust the entire district generator
+    // in the first draw call, while the loader already reported 100%.
+    const eye=path.at(s),region=eye[0]>9000?1:0;
+    if(path.depth(s)<66&&(region||eye[2]>-2330)){
+       let pass=0;
+       while(!districts[region]){
+          stream(region);
+          cb(.7+.29*(1-1/(++pass)));
+          await new Promise(r=>setTimeout(r,0));check()
+       }
+    }
+    cb(1)
  }
  // Use a small independent set of render targets. The cab and saloon
  // share route meshes, lights and the same simulation tick, never cameras.
@@ -398,7 +444,7 @@ export function createRenderer(canvas,route,data,opt,scenicRoute,monitor){
     const throughDoor=opt.view===3;
     const cabin=throughDoor&&!opt.looking;
     if(throughDoor){
-       if(!prints)prints=texture(g,6,wallAtlas(route),{aniso:8});
+       if(!prints)prints=print(6,wallAtlas(route,safe?.5:mobile?.75:1));
        else bind(g,6,prints)
     }else bind(g,6,nightDesk);
     const viewing=doorSide(sim.target);
@@ -668,10 +714,14 @@ export function createRenderer(canvas,route,data,opt,scenicRoute,monitor){
     geo.set('mode',0);
     footprints.draw(true,frustum(VP));
     for(let j=visible.length-1;j>=0;j--)visible[j].mesh.draw(true);
-    for(let j=0;j<doors.length;j++){
+    for(let j=0;j<route.stations.length;j++){
        let d=route.stations[j].s-s;
-       if(d< -37||d>579)continue;
-       geo.set('doors',sim.idx===j?sim.open*screenLeaf:0);doors[j].draw(true)
+       if(d< -37||d>579){
+          if(doors.has(j)){doors.get(j).free();doors.delete(j)}
+          continue
+       }
+       if(!doors.has(j))doors.set(j,movingDoors(path,tiles,j).upload(g));
+       geo.set('doors',sim.idx===j?sim.open*screenLeaf:0);doors.get(j).draw(true)
     }
     if(throughDoor)for(const [obj,type,t,y] of actors)if(type===4&&obj.transparent){
        geo.set('mode',type);geo.set('transform',t);geo.set('sOrigin',y);obj.draw(true)
@@ -731,6 +781,6 @@ export function createRenderer(canvas,route,data,opt,scenicRoute,monitor){
     if(!output)prevS=s;
  }
  function stats(){return {voxels:parts.size,triangles:Math.round([...parts.values()].reduce((n,b)=>n+b.mesh.count,0)/3),
-     city:(blocks.count+trim.count+districts.reduce((a,d)=>a+d.base.count+d.near.count,0))/3,cityVisible:painted,passengers:people.length,copy:[canvas.width,canvas.height],s:prevS,error:g.getError()}}
+     city:(blocks.count+(trim?.count||0)+districts.reduce((a,d)=>a+d.base.count+d.near.count,0))/3,cityVisible:painted,passengers:people.length,copy:[canvas.width,canvas.height],s:prevS,error:g.getError()}}
  return {draw,warmup,resize,changeRoute,stats,context:g}
 }

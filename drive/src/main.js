@@ -12,21 +12,63 @@ import {doorCamera} from './door-camera.js';
 import {controls} from './controls.js';
 import {loadScenery} from './daylight.js';
 import {updateNotice} from './updates.js';
+import {graphicsProfile,launchGuard} from './graphics.js';
 
 const canvas=$('world');
 const opt={view:0,framing:1,yaw:0,pitch:0,zoom:1,quality:1,scale:1,snow:true,snowTime:11,rain:false,stroke:0,rainAge:24,idle:0,exposure:1,
  season:'winter',koreaTime:false,shake:!matchMedia('(prefers-reduced-motion: reduce)').matches,minimap:true,adaptive:true,doorMonitor:true,autoLook:true,looking:false};
 loadScenery(opt);
+const guard=launchGuard(),recovery=$('graphicsRecovery');
+let fatal=false,lost=false,epoch=0,losses=0,warning,stopDraw,rebuild;
+function setGraphics(profile){
+ opt.graphics=profile;
+ if(!profile.mobile)return;
+ opt.quality=0;
+ const quality=$('quality');
+ for(const option of quality.options)if(+option.value>(profile.safe?0:1))option.disabled=option.hidden=true;
+ quality.value='0';quality.disabled=profile.safe
+}
+function retry(safe){
+ if(safe&&!guard.retry()){
+    // Storage can be unavailable in a restricted browsing context.
+    const url=new URL(location.href);
+    url.searchParams.set('graphics','safe');
+    location.replace(url);return
+ }
+ if(!safe)guard.clear();
+ location.reload()
+}
+function retryButton(button,safe){
+ button.textContent=safe?'낮은 화질로 다시 시작':'다시 시도';
+ button.onclick=()=>retry(safe)
+}
+recovery.oncancel=e=>e.preventDefault();
+function recoverMessage(title,message,button=false,safe=opt.graphics?.mobile){
+ $('graphicsTitle').textContent=title;
+ $('graphicsMessage').textContent=message;
+ retryButton($('graphicsRetry'),safe);
+ $('graphicsRetry').hidden=!button;
+ if(!recovery.open)recovery.showModal()
+}
 function fail(e){
+ if(fatal)return;
+ fatal=true;clearTimeout(warning);stopDraw?.();
  console.error(e);
  document.body.dataset.error=String(e);
+ delete document.body.dataset.ready;
+ const safe=opt.graphics?.mobile&&e.name!=='NetworkError'&&e.name!=='NotSupportedError';
+ if(recovery.open||document.querySelector('dialog[open]')){
+   recoverMessage('화면을 불러오지 못했어요',e.message,true,safe);
+   return
+ }
  $('loading').hidden=false;$('loading').className='error';
  $('loadMsg').textContent=e.message||'주행 장면을 열 수 없습니다.';
  const b=document.createElement('button');
- b.textContent='다시 시도';b.className='primary';b.onclick=()=>location.reload();
+ b.className='primary';retryButton(b,safe);
  $('loadMsg').appendChild(document.createElement('br'));$('loadMsg').appendChild(b)
 }
 function status(text,p){
+  if(fatal)return;
   const value=Math.round(p*100);
   if($('loadMsg').textContent!==text)$('loadMsg').textContent=text;
   $('loadTrack').setAttribute('aria-valuenow',value);
@@ -34,13 +76,52 @@ function status(text,p){
   $('loadPercent').style.width=value+'%'
 }
 const frame=()=>new Promise(r=>requestAnimationFrame(r));
+function graphicsLost(){
+ if(fatal||lost)return;
+ lost=true;epoch++;losses++;
+ delete document.body.dataset.ready;
+ stopDraw?.();
+ if(losses>1){
+   fail(new Error('그래픽 연결이 다시 끊겼어요. 다른 앱이나 탭을 닫고 다시 시작해 주세요.'));
+   return
+ }
+ recoverMessage('그래픽을 다시 연결하고 있어요','화면이 돌아올 때까지 운행을 잠시 멈췄어요.');
+ warning=setTimeout(()=>recoverMessage('그래픽 연결을 기다리고 있어요','계속 연결되지 않으면 다른 앱이나 탭을 닫고 다시 시작해 주세요.',true),12000)
+}
 async function start(){
  initIcons();
+ // Listen before the first allocation, including during asset loading.
+ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();graphicsLost()});
+ canvas.addEventListener('webglcontextrestored',()=>{
+    if(!lost||fatal)return;
+    lost=false;clearTimeout(warning);
+    recoverMessage('주행 화면을 복구하고 있어요','그래픽을 다시 준비한 뒤 같은 위치에서 이어 갑니다.');
+    rebuild?.()
+ });
+ document.addEventListener('keydown',e=>{
+    if(!document.body.dataset.ready)e.stopImmediatePropagation()
+ },true);
  status('2호선 운행 자료 불러오는 중',.05);
  await frame();
- const data=await loadAssets(p=>status('차량과 도시 불러오는 중',.06+p*.43));
+ // Arm the marker on Apple devices before even asking for a GPU context.
+ // On other devices the texture limit is known only after getContext.
+ opt.graphics=graphicsProfile(navigator,Infinity,location.search);
+ let mode=opt.graphics.mobile?guard.begin():null;
+ const interrupted='화면을 준비하다가 두 번 중단됐어요. 다른 앱이나 탭을 닫고 낮은 화질로 시작해 주세요.';
+ if(mode==='stop')throw Error(interrupted);
+ const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,
+   preserveDrawingBuffer:false,powerPreference:'high-performance',desynchronized:false});
+ if(!gl)throw new DOMException('WebGL 2로 주행 화면을 열 수 없어요. 다른 탭을 닫고 브라우저를 업데이트한 뒤 다시 시도해 주세요.','NotSupportedError');
+ const extent=gl.getParameter(gl.MAX_TEXTURE_SIZE);
+ const profile=safe=>graphicsProfile(navigator,extent,location.search,safe);
+ opt.graphics=profile(false);
+ if(opt.graphics.mobile&&!mode)mode=guard.begin();
+ if(mode==='stop')throw Error(interrupted);
+ setGraphics(profile(mode==='safe'));
+ const data=await loadAssets(p=>status('차량과 도시 불러오는 중',.06+p*.36),opt.graphics);
  delete globalThis.SEOUL_ASSETS;
- status('운전실과 선로 준비 중',.52);await frame();
+ if(fatal)return;
+ status('운전실과 선로 준비 중',.43);await frame();
  const routes=[route,...data.network.services.map(gameTimetable)];
  const startAt=guideDeparture(routes,location.hash);
  const service=startAt?.service||route;
@@ -56,8 +137,7 @@ async function start(){
  const sound=new Sound(data);
  const ui=interfaceFor(sim,opt,sound,routes);
  const monitor=doorCamera(sim,opt);
- const r=createRenderer(canvas,service,data,opt,route,monitor.frame);
- await r.warmup(sim.s,p=>status(sim.here.name+'역 선로 준비 중',.62+p*.33));
+ let r,animation,started=false;
  let last=0,lastUI=0,dirty=true,doneAt=0,freeze=false,badFrames=0;
  let wiping=0,rateAccumulator=0,frameCount=0,fps=0;
  const wipe=()=>{
@@ -130,22 +210,61 @@ async function start(){
     r.draw(sim);dirty=false;
  };
  function loop(t){
-   try{step(t);requestAnimationFrame(loop)}
-   catch(e){sound.pause(true);music.pause();fail(e)}
+   if(lost||fatal)return;
+   try{step(t);animation=requestAnimationFrame(loop)}
+   catch(e){if(gl.isContextLost())graphicsLost();else fail(e)}
  }
- canvas.addEventListener('webglcontextlost',e=>{
-   e.preventDefault();freeze=true;sound.pause(true);music.pause();
-   fail(new Error('그래픽 연결이 끊겼습니다. 복구되면 다시 시도하세요.'))
- });
- status('운행 준비 완료',1);
- updateNotice(sim,refresh);
- ui.update();r.draw(sim);await frame();await frame();
- $('hud').hidden=false;chart.update();$('loading').classList.add('ready');
- setTimeout(()=>{$('loading').hidden=true},440);
- document.body.dataset.ready='true';
- requestAnimationFrame(loop);
+ stopDraw=()=>{
+   cancelAnimationFrame(animation);
+   actions.release();sound.pause(true);music.suspend(true);
+   r=null;last=0
+ };
+ // Only rebuild GPU objects. Keep the train, route, controls and open
+ // dialogs. An abandoned build must never draw over a restored context.
+ rebuild=async()=>{
+   const ticket=epoch;
+   const check=()=>{
+      if(ticket!==epoch||gl.isContextLost()||fatal)throw Error('그래픽 연결이 끊겼습니다.')
+   };
+   const report=(message,p)=>{
+      check();status(message,p);
+      if(recovery.open)$('graphicsMessage').textContent=message+' · '+Math.round(p*100)+'%'
+   };
+   try{
+      if(losses){
+         setGraphics(profile(true));opt.quality=0;opt.scale=1;
+         $('quality').value='0'
+      }
+      const next=await createRenderer(gl,sim.route,data,opt,route,monitor.frame,
+         p=>report('운전실과 도시 준비 중',.44+.31*p),check);
+      check();
+      await next.warmup(sim.s,p=>report(sim.here.name+'역 선로 준비 중',.75+p*.22));
+      check();
+      next.draw(sim);
+      await frame();await frame();check();
+      const error=gl.getError();
+      if(error!==gl.NO_ERROR)throw Error('주행 화면을 준비하지 못했어요. 다른 탭을 닫고 다시 시도해 주세요. ('+error+')');
+      r=next;
+      if(recovery.open)recovery.close();
+      if(!started){
+         started=true;updateNotice(sim,refresh);
+         $('hud').hidden=false;
+      }else ui.toast('주행 화면을 복구했습니다.');
+      if(losses){sound.pause(sim.paused||document.hidden);music.suspend(false)}
+      ui.update();chart.update();refresh();
+      status('운행 준비 완료',1);$('loading').classList.add('ready');
+      setTimeout(()=>{if(!fatal&&ticket===epoch)$('loading').hidden=true},440);
+      document.body.dataset.ready='true';
+      if(opt.graphics.mobile)guard.clear();
+      animation=requestAnimationFrame(loop)
+   }catch(e){
+      if(ticket!==epoch||fatal)return;
+      if(gl.isContextLost())graphicsLost();else fail(e)
+   }
+ };
+ if(!lost&&!fatal)await rebuild();
  if(__TEST__){
-    window.game={opt,sim,r,sound,actions,ui,routes,chart,music,fps:()=>fps,freeze:v=>{freeze=v;refresh()},
+    window.game={opt,sim,get r(){return r},sound,actions,ui,routes,chart,music,fps:()=>fps,freeze:v=>{freeze=v;refresh()},
        show(s,n=0,more={}){
           freeze=true;ui.hide(true,true);$('loading').hidden=true;
           sim.s=s;sim.elapsed=n;Object.assign(opt,more);r.draw(sim);return r.stats()

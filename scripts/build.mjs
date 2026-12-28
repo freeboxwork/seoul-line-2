@@ -4,6 +4,7 @@ import {readFileSync as read,writeFileSync as write,readdirSync,existsSync} from
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
+import {mobileTextures} from '../drive/src/graphics.js';
 
 process.chdir(fileURLToPath(new URL('..',import.meta.url)));
 const inventory=/^(?:(?:map[0-7]|outfit(?:[0-9]|1[0-4]))\.webp|(?:instruments|instruments-night|sky)\.jpg|(?:train|cab|coach|waves|irradiance|rider[0-4])\.bin|park\.webp|(?:city|network|districts|music|streets)\.json|sleeve(?:0[1-9]|10)\.webp|(?:song(?:0[1-9]|10)|paclose|pa(?:211|234)end|pa2(?:[0-3]\d|4[0-3]|11[1-4]|34[1-4]))\.mp3|RailKR(?:Bold)?\.woff2)$/;
@@ -19,6 +20,10 @@ const revisions={},cuts={};
 // Keep unchanged music URLs stable for streaming and repeat visits.
 for(const file of paths)if(!file.endsWith('.mp3')){
   revisions[file]=createHash('sha256').update(read('drive/data/'+file)).digest('hex').slice(0,12);
+  if(Object.hasOwn(mobileTextures,file.split('.')[0])){
+    const small='mobile-'+file;
+    revisions[small]=createHash('sha256').update(read('drive/data/'+small)).digest('hex').slice(0,12)
+  }
 }
 for(const [key,meta] of Object.entries(voices.clips)){
   const file='pa'+key+'.mp3';

@@ -150,12 +150,13 @@ export function liveMap(sim,opt,sound,services,roads,refresh,plan){
        schedule.replaceChildren();
        if(!obj)schedule.textContent='현재 운행 구간 밖';
        else{
-          const {arrival,departure,pass}=sim.callInfo(obj);
+          const {arrival,departure,pass,status}=sim.callInfo(obj);
           const times=[];
           if(pass)times.push(pass);
+          if(status)times.push(status);
           if(arrival)times.push('도착 '+arrival);
           if(departure)times.push('출발 '+departure);
-          if(arrival)times.push(doorText(obj)+' 문');
+          if(arrival||status&&status!=='출발역')times.push(doorText(obj)+' 문');
           for(const label of times){
              const part=document.createElement('span');
              part.textContent=label;

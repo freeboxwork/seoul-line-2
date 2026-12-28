@@ -10,7 +10,8 @@ import {mapAlignment} from '../drive/src/line-map.js';
 import {mapCalls} from '../drive/src/stop-search.js';
 import {noticeLength} from '../drive/src/audio.js';
 
-const routes=[short,...network.services];
+import {gameTimetable} from '../drive/src/timetable.js';
+const routes=[short,...network.services.map(gameTimetable)];
 const end=(run)=>{
   run.setAuto(true);
   for(let i=0;i<12000&&!run.complete;i++)run.tick(.25);
@@ -43,7 +44,7 @@ test('four-stop sections continue through Gangnam, around Seongsu and back to Ga
    assert.equal(legs.length,5);
    if(trip===1){
      assert.deepEqual(legs.map(o=>o.name),['종합운동장','삼성','선릉','역삼','강남']);
-     assert.equal(run.time,stamp('19:08:30'));
+     assert.equal(run.time,stamp('19:08:55'));
    }
    const model=mapAlignment(streets.axis,run.route);
    const course=model.fromStop(first,final);
@@ -95,11 +96,12 @@ test('a loop retains direction and both branch returns use the connecting depart
    assert.equal(run.target,routes[to].stations[1])
  }
 });
-test('all 106 approaches finish the correct PA sentences before the doors are open, at 1×, 2× and 4×',()=>{
+for(const freeDrive of [false,true])test((freeDrive?'free':'scheduled')+' drive: all 106 approaches finish the correct PA sentences at 1×, 2× and 4×',()=>{
  let count=0;
  const heard=new Set();
  for(const route of routes){
    const run=new Run(route);
+   run.freeDrive=freeDrive;
    run.rate=4;
    let from=null;
    run.events=e=>{

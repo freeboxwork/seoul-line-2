@@ -5,7 +5,8 @@ import short from '../drive/data/route.json' with {type:'json'};
 import {Run,stamp} from '../drive/src/sim.js';
 import {stopReading} from '../drive/src/evaluation.js';
 import {seoulLight} from '../drive/src/daylight.js';
-const routes=[short,...network.services];
+import {gameTimetable} from '../drive/src/timetable.js';
+const routes=[short,...network.services.map(gameTimetable)];
 function drive(route=short){
  const s=new Run(route,undefined,routes);s.realDwell=true;s.rate=4;return s
 }

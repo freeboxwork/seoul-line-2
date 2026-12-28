@@ -24,14 +24,22 @@ test('symmetric centimetres and a bonus only for consecutive player stops',()=>{
 
 test('timetable compares both early and late arrivals with the displayed scheduled second',()=>{
   for(const sign of [-1,1]){
-    assert.equal(mark({late:sign*3}).punctuality,100);
-    assert.equal(mark({late:sign*4}).punctuality,97);
-    assert.equal(mark({late:sign*18}).punctuality,55);
+    assert.equal(mark({late:sign*5}).punctuality,100);
+    assert.equal(mark({late:sign*6}).punctuality,97);
+    assert.equal(mark({late:sign*18}).punctuality,61);
     assert.equal(mark({late:sign*65}).punctuality,0);
   }
   assert.equal(mark({comfort:50}).points,85);
   assert.equal(mark({penalty:3,ebUsed:true}).points,85);
   assert.equal(mark({penalty:300}).points,0);
+});
+test('untimed arrivals redistribute the two scored components and retain safety penalties',()=>{
+  assert.equal(mark({late:null}).punctuality,null);
+  assert.equal(mark({late:null,comfort:30}).points,70);
+  assert.equal(mark({late:null,error:1.75}).points,60);
+  assert.equal(mark({late:null,penalty:3,ebUsed:true}).points,85);
+  assert.ok(mark({late:null,recovered:true}).points<=30);
+  assert.equal(mark({late:null},2).bonus,4);
 });
 
 test('real arrival chain, rollover to next leg, incident interruption and reset',()=>{

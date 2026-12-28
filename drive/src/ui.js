@@ -83,7 +83,7 @@ function diff(m){
 const position=cm=>cm===0?'정위치 0 cm':Math.abs(cm)+' cm '+(cm>0?'초과':'전');
 const onTime=delta=>Math.abs(delta)<=onTimeSeconds;
 const timing=delta=>delta===0?'정시':Math.abs(delta)+'초 '+(onTime(delta)?(delta<0?'빠름':'늦음'):delta<0?'조착':'지연');
-const countdown=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0')+' 남음';
+const minutes=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
 function cue(s){
  const {state,auto,assist,timer,target}=s;
  const last=s.stopsMade.at(-1),guided=auto||assist;
@@ -135,16 +135,25 @@ export function interfaceFor(sim,opt,sound,routes){
     const through=sim.nonstop&&sim.continuous&&carCount(r)===10;
     const plan=through?'계속 통과':sim.nonstop?'종점만 정차':n+'회 정차';
     const hint=through?'본선에서는 계속 달립니다. 지선은 종점에 정차한 뒤 돌아옵니다.':
-      sim.continuous?'자동 운전(A)을 켜면 다음 구간까지 계속 운행합니다.':
+      sim.continuous?'점수창 없이 다음 구간으로 이어집니다. 자동 운전(A)을 켜면 계속 달립니다.':
       sim.nonstop?'중간역에서는 정차 보조와 출입문이 작동하지 않습니다.':'';
     const locked=sim.state==='run'&&sim.passLocked!==null;
-    put('modeHint',(locked?sim.target.name+'역 '+(sim.willPass?'통과':'정차')+' 확정 · 변경은 다음 역부터 적용됩니다. ': '')+hint);
+    const timingHint=sim.freeDrive?'일찍 도착하거나 늦어도 감점이 없어요. 정차 위치와 승차감은 계속 평가해요.':
+      sim.freeLeg&&!sim.complete?'현재 구간은 자유 운전으로 마치고 다음 구간부터 시간표를 적용해요.':'';
+    put('modeHint',[timingHint,locked?sim.target.name+'역 '+(sim.willPass?'통과':'정차')+' 확정 · 무정차 변경은 다음 역부터 적용됩니다.':'',hint].filter(Boolean).join(' '));
+    $('dwell').disabled=sim.freeDrive;
+    $('dwell').checked=!sim.freeDrive&&sim.realDwell;
+    put('dwellHint',sim.freeDrive?'자유 운전 중에는 승하차 후 바로 출발할 수 있습니다.':'끄면 문이 닫힐 때 남은 대기 시간을 건너뜁니다.');
+    put('now',sim.freeDrive?'자유 운전':clock(sim.time));
     put('consist',plan+'  ·  '+carCount(r)+'량  ·  '+(r.train||2392)+' 열차');
     $('launch').dataset.start=first.s;$('launch').dataset.service=index;
     $('map').innerHTML=stops.slice(base,base+5).map((o,i)=>{
        const a=i+base;
+       let when=o===first?o.departure:o.arrival;
+       if(sim.freeDrive)when=o===first?'출발':a<+origin.value?'':o===last?'종점':'정차';
+       if(sim.nonstop&&a>+origin.value)when=through||o!==last?'통과':'정차';
        return '<button '+(a===stops.length-1?'disabled':'data-start="'+o.s+'" data-service="'+index+'"')+
-         (o===first?' class="current"':'')+'><span></span><span>'+codeOf(o)+'</span><b>'+o.name+'</b><small>'+o.level+'</small><time>'+(o===first?o.departure:sim.nonstop&&a>+origin.value?(through||o!==last?'통과':'정차'):o.arrival)+'</time></button>'
+         (o===first?' class="current"':'')+'><span></span><span>'+codeOf(o)+'</span><b>'+o.name+'</b><small>'+o.level+'</small><time>'+when+'</time></button>'
     }).join('');
     put('courseHint',(stops.length>5?'출발역 목록에서 전 구간을 선택할 수 있습니다. ':'')+'역을 누르면 그 역에서 새로 출발합니다.')
  }
@@ -154,7 +163,7 @@ export function interfaceFor(sim,opt,sound,routes){
     origin.value=Math.min(station,origin.length-1);preview()
  }
  selector.addEventListener('change',()=>choose(+selector.value));
- for(const mode of ['nonstop','continuous'])$(mode).addEventListener('input',e=>{
+ for(const mode of ['freeDrive','nonstop','continuous'])$(mode).addEventListener('input',e=>{
     sim[mode]=e.target.checked;preview()
  });
  origin.addEventListener('change',preview);
@@ -182,13 +191,18 @@ export function interfaceFor(sim,opt,sound,routes){
    const hold=waiting||s.complete;
    const control=auto||s.assisting?s.notch:s.request;
    const base=s.firstDisplayed;
-   const key=[service(),idx,state,auto,s.assist,s.rate,control,s.assisting,s.limit,s.zone,sound.enabled,opt.view,!!document.fullscreenElement,!!s.overspeed,s.timer>=3,s.willPass,s.continuous].join('/');
+   const key=[service(),idx,state,auto,s.assist,s.rate,control,s.assisting,s.limit,s.zone,sound.enabled,opt.view,!!document.fullscreenElement,!!s.overspeed,s.timer>=3,s.willPass,s.continuous,s.untimed].join('/');
    if(key!==previous){
      previous=key;
      $('hud').classList.toggle('side-view',opt.view===3);
      put('code',codeOf(target));put('station',target.name);
      $('next').classList.toggle('long',target.name.length>5);
      $('routePick').hidden=state!=='ready';
+     glyph($('timingIcon'),s.untimed?'station':'clock');
+     $('timing').setAttribute('aria-label',s.untimed?'자유 운전':'도착 예정 시각과 시간표 차이');
+     $('freeLabel').hidden=!s.untimed;
+     $('scheduled').hidden=s.untimed;
+     $('margin').hidden=s.untimed&&!s.willPass;
      put('nextKind',hold?'이번 역':s.willPass?'통과역':'다음 역');
      put('rate',s.rate+'×');quick('rate').dataset.fast=s.rate>1;
      put('limit',s.limit);put('pilot',auto?'자동 운전':s.assisting?'자동 제동':s.assist?'정차 보조':'수동 운전');
@@ -224,10 +238,10 @@ export function interfaceFor(sim,opt,sound,routes){
      $('speedBox').classList.toggle('excess',s.overspeed)
    }
    const stop=hold?s.stopsMade.at(-1):null;
-   const delta=stop?stop.late:Math.floor(s.time)-s.due;
-   put('scheduled',clock(s.willPass?s.time:s.due));
-   put('margin',s.willPass?'무정차 통과':stop?timing(delta):delta<0?countdown(-delta):delta===0?'도착 예정':delta+'초 경과');
-   $('timing').classList.toggle('warn',!s.willPass&&(stop?!onTime(delta):delta>onTimeSeconds));
+   const delta=s.untimed?null:stop?stop.late:Math.floor(s.time)-s.due;
+   put('scheduled',s.untimed?'':clock(s.willPass?s.time:s.due));
+   put('margin',s.willPass?'무정차 통과':s.untimed?'':stop?timing(delta):delta<0?minutes(-delta)+' 남음':delta===0?'도착 예정':delta+'초 경과');
+   $('timing').classList.toggle('warn',!s.untimed&&!s.willPass&&(stop?!onTime(delta):delta>onTimeSeconds));
    const satisfaction=stop?.comfort??(state==='ready'?100:s.ride.satisfaction);
    const harsh=state==='run'&&s.ride.alertTime>0;
    put('satisfaction',satisfaction+'%');
@@ -283,8 +297,15 @@ export function interfaceFor(sim,opt,sound,routes){
    $('sheets').scrollTop=0
  }
  function summary(){
-   put('ruleTrain',sim.route.train||2392);
    const stops=sim.stopsMade,n=stops.length;
+   const timed=stops.filter(o=>o.punctuality!==null);
+   const freeOnly=n?timed.length===0:sim.untimed;
+   const mixed=timed.length>0&&timed.length<n;
+   const standardRule='정차 정확도 40%, 승차감 30%, 정시성 30%로 역마다 100점 만점입니다.';
+   const freeRule='자유 운전은 도착 시각과 관계없이 정차 정확도와 승차감을 4 대 3 비율로 평가해요. 역마다 100점 만점입니다.';
+   put('scoreRule',freeOnly?freeRule:mixed?standardRule+' '+freeRule:standardRule);
+   $('timedRule').hidden=freeOnly;
+   $('result').classList.toggle('untimed',freeOnly);
    $('result').classList.toggle('empty',!n);
    $('result').classList.toggle('extended',n>4);
    $('report').scrollTop=0;
@@ -297,7 +318,7 @@ export function interfaceFor(sim,opt,sound,routes){
    const length=(sim.stops[last.index].s-first.s)/1000;
    let mode=stops.every(o=>o.auto)?'자동 운전':stops.some(o=>o.auto)?'혼합 운전':'직접 운전';
    if(sim.preview)mode='장면 주행';
-   const mean=key=>Math.round(stops.reduce((sum,o)=>sum+o[key],0)/n);
+   const mean=(rows,key)=>Math.round(rows.reduce((sum,o)=>sum+o[key],0)/rows.length);
    const bonus=stops.reduce((sum,o)=>sum+o.bonus,0);
    const best=Math.max(...stops.map(o=>o.streak));
    const grade=rankFor(sim.scores);
@@ -305,19 +326,23 @@ export function interfaceFor(sim,opt,sound,routes){
    $('runTitle').innerHTML='<div class="journey"><b>'+(n===43?routeLabel(sim.route)+' 한 바퀴':first.name+icon('arrow')+last.name)+'</b>'+
      '<span>'+mode+'<i></i>'+n+'개 역 정차'+(sim.preview?'':'<i></i>'+length.toFixed(1)+' km')+'</span></div>'+
      '<div class="score">'+medal(grade,sim.scores)+'<div><span>누적 점수</span><strong>'+sim.total+'<em> 점</em></strong></div></div>';
-   $('breakdown').innerHTML=[['정밀 정차','precision','center'],['승차감','comfort','wave'],['정시 운행','punctuality','clock']].map(([label,key,symbol])=>{
-     const value=mean(key);
+   const categories=[['정밀 정차','precision','center'],['승차감','comfort','wave']];
+   if(!freeOnly)categories.push(['정시 운행','punctuality','clock']);
+   $('breakdown').innerHTML=categories.map(([label,key,symbol])=>{
+     const value=mean(key==='punctuality'?timed:stops,key);
      return '<div>'+icon(symbol)+'<span>'+label+'</span><b>'+value+(key==='comfort'?'%':'점')+'</b><i><i style="width:'+value+'%"></i></i></div>'
    }).join('');
-   $('report').innerHTML='<h3>'+icon('flag')+'역별 기록</h3>'+
-     '<div class="columns"><span>도착역</span><span>정차 오차</span><span>승차감</span><span>시간표</span><span>점수</span></div>'+
+   $('report').innerHTML='<h3>'+icon('flag')+(freeOnly?'자유 운전 · ':'')+'역별 기록</h3>'+
+     '<div class="columns"><span>도착역</span><span>정차 오차</span><span>승차감</span><span>'+(freeOnly?'주행 시간':'시간표')+'</span><span>점수</span></div>'+
      stops.map(o=>{
        const status=o.recovered?'복구 전':o.auto?'자동':o.assist?'보조':'수동';
        const cm=o.cm===0?'0 cm':(o.cm<0?'−':'+')+Math.abs(o.cm)+' cm';
        const extra=o.bonus?'<small class="good">+'+o.bonus+'점</small>':o.deductions&&!o.recovered?'<small class="off">−'+o.deductions+'점 반영</small>':'';
-       return '<div class="stop-row"><div><i>'+codeOf(sim.stops[o.index])+'</i><b>'+o.name+'</b><small>'+clock(o.at)+' 도착</small></div>'+
+       const schedule=o.late===null?'<div>'+(freeOnly?minutes(Math.round(o.duration)):'자유 운전')+'</div>':
+          '<div class="'+(onTime(o.late)?'good':'off')+'">'+(onTime(o.late)?'정시':timing(o.late))+'<small>'+clock(o.due)+'</small></div>';
+       return '<div class="stop-row"><div><i>'+codeOf(sim.stops[o.index])+'</i><b>'+o.name+'</b>'+(o.late===null?'':'<small>'+clock(o.at)+' 도착</small>')+'</div>'+
          '<div class="'+(Math.abs(o.cm)<=preciseCm?'good':'')+'">'+cm+'<small>'+status+'</small></div>'+
-         '<div>'+o.comfort+'%</div><div class="'+(onTime(o.late)?'good':'off')+'">'+(onTime(o.late)?'정시':timing(o.late))+'<small>'+clock(o.due)+'</small></div>'+
+         '<div>'+o.comfort+'%</div>'+schedule+
          '<div><b>'+o.points+' 점</b>'+extra+'</div></div>'
      }).join('');
    $('reward').innerHTML='<span>평균 <b>'+sim.scores+'점</b></span><span>최고 연속 <b>'+icon('streak')+best+'회</b></span><span>보너스 <b>+'+bonus+'점</b></span>';
@@ -342,17 +367,17 @@ export function interfaceFor(sim,opt,sound,routes){
     }
     else $('result').append($('rules'));
     if(!done)sound.pause(true);
-    put('menuTitle',done?'운행 완료':'운행 일시정지');put('now',clock(s.time));
+    put('menuTitle',done?'운행 완료':'운행 일시정지');
     put('place',s.waiting||done?s.target.name+' 정차':s.here.name+' → '+s.target.name+' · '+measure(s.left));
     put('serviceLabel',routeLabel(s.route));routeImage($('menu'),s.route);
-    $('nonstop').checked=s.nonstop;$('continuous').checked=s.continuous;
+    $('freeDrive').checked=s.freeDrive;$('nonstop').checked=s.nonstop;$('continuous').checked=s.continuous;
     choose(service(),s.waiting||done?s.idx:s.idx-1);
     $('tabs').hidden=done;$('dismiss').hidden=done;
     $('restart').hidden=done;
     $('resume').innerHTML=icon(done?'restart':'play')+(done?'다시 운전하기':'운행 계속');
     $('replayGuide').lastElementChild.textContent=s.waiting||s.state==='missed'?'다음 출발 때 첫 운전 가이드 보기':'첫 운전 가이드 다시 보기';
     tab(done?'result':'trip');
-    $('assist').checked=s.assist;$('dwell').checked=s.realDwell;$('drops').checked=opt.rain;$('snow').checked=opt.snow;
+    $('assist').checked=s.assist;$('drops').checked=opt.rain;$('snow').checked=opt.snow;
     $('doorMonitor').checked=opt.doorMonitor;
     $('season').value=opt.season;$('koreaTime').checked=opt.koreaTime;
     $('autoLook').checked=opt.autoLook;$('minimap').checked=opt.minimap;

@@ -1,3 +1,5 @@
+import {uploadImage} from './graphics.js';
+
 // Pixel budget, minimum scene samples per CSS pixel on each axis, and
 // the shading/geometry tier. Ultra shares the high-detail shaders and
 // meshes. It increases the sampling grid without duplicating any assets.
@@ -14,19 +16,37 @@ export function frameSize(width,height,dpr,limit,mode,scale=1){
  return [Math.max(12,Math.round(w*k)),Math.max(12,Math.round(h*k)),quality]
 }
 
-export function shader(g,vertex,pixel,name){
- function make(src,type){
-   let v=g.createShader(type);
-   g.shaderSource(v,src);g.compileShader(v);
-   if(!g.getShaderParameter(v,g.COMPILE_STATUS)){
-     let err=g.getShaderInfoLog(v);g.deleteShader(v);throw Error(name+' / '+err)
+// Submit every link before waiting for the first one. Reading COMPILE_STATUS
+// synchronously after each shader can stall the loading UI for seconds.
+export async function shaders(g,sources,check){
+ const ext=g.getExtension('KHR_parallel_shader_compile');
+ const programs={},pending=[];
+ for(const [name,[vertex,pixel]] of Object.entries(sources)){
+   const program=g.createProgram();
+   for(const [src,type] of [[vertex,g.VERTEX_SHADER],[pixel,g.FRAGMENT_SHADER]]){
+     const part=g.createShader(type);
+     g.shaderSource(part,src);g.compileShader(part);
+     g.attachShader(program,part);g.deleteShader(part)
    }
-   return v
+   g.linkProgram(program);pending.push([name,program])
  }
- let program=g.createProgram();
- for(let s of [make(vertex,g.VERTEX_SHADER),make(pixel,g.FRAGMENT_SHADER)]){g.attachShader(program,s);g.deleteShader(s)}
- g.linkProgram(program);
- if(!g.getProgramParameter(program,g.LINK_STATUS))throw Error(name+' / '+g.getProgramInfoLog(program));
+ let polls=0;
+ for(const [name,program] of pending){
+   check();
+   while(ext&&!g.getProgramParameter(program,ext.COMPLETION_STATUS_KHR)){
+     if(++polls>1800)throw Error('그래픽 준비가 오래 걸리고 있어요. 다른 탭을 닫고 다시 시도해 주세요.');
+     await new Promise(resolve=>setTimeout(resolve,16));
+     check()
+   }
+   if(!g.getProgramParameter(program,g.LINK_STATUS)){
+     const logs=g.getAttachedShaders(program).map(part=>g.getShaderInfoLog(part));
+     throw Error([name,g.getProgramInfoLog(program),...logs].filter(Boolean).join(' / '))
+   }
+   programs[name]=uniforms(g,program)
+ }
+ return programs
+}
+function uniforms(g,program){
  const loc={},size=g.getProgramParameter(program,g.ACTIVE_UNIFORMS);
  for(let i=0;i<size;i++){
     let u=g.getActiveUniform(program,i);
@@ -78,15 +98,31 @@ export function texture(g,slot,image,{clamp=true,aniso=0,mip=true}={}){
  }
  return t
 }
-export function maps(g,slot,images){
+export async function maps(g,slot,data,prefix,count,profile,check,progress){
  const t=g.createTexture(),d=g.TEXTURE_2D_ARRAY;unit(g,slot,t,d);
- const {width,height}=images[0];
- if(images.some(i=>i.width!==width||i.height!==height))throw Error('Texture array dimensions');
- g.texStorage3D(d,1+Math.floor(Math.log2(Math.max(width,height))),g.RGBA8,width,height,images.length);
- images.forEach((image,i)=>g.texSubImage3D(d,0,0,0,i,width,height,1,g.RGBA,g.UNSIGNED_BYTE,image));
+ // Only small, equal-sized layers overlap. Never queue the whole atlas,
+ // and keep the original layer index even when decode order changes.
+ let width,height,index=0,done=0;
+ async function layer(){
+   while(index<count){
+     const i=index++,name=prefix+i;
+     await uploadImage(data[name],name,profile,image=>{
+       check();
+       if(!width){
+          width=image.width;height=image.height;
+          g.texStorage3D(d,1+Math.floor(Math.log2(Math.max(width,height))),g.RGBA8,width,height,count)
+       }
+       if(image.width!==width||image.height!==height)throw Error('Texture array dimensions');
+       g.texSubImage3D(d,0,0,0,i,width,height,1,g.RGBA,g.UNSIGNED_BYTE,image);
+       progress(++done/count)
+     })
+   }
+ }
+ await Promise.all(Array.from({length:4},layer));
+ check();
  g.texParameteri(d,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);g.texParameteri(d,g.TEXTURE_MAG_FILTER,g.LINEAR);
  g.generateMipmap(d);
- const e=g.getExtension('EXT_texture_filter_anisotropic');if(e)g.texParameterf(d,e.TEXTURE_MAX_ANISOTROPY_EXT,4);
+ const e=g.getExtension('EXT_texture_filter_anisotropic');if(e)g.texParameterf(d,e.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(4,g.getParameter(e.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
  return t
 }
 const valid=g=>{

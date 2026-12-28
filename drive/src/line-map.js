@@ -247,7 +247,7 @@ export function liveMap(sim,opt,sound,services,roads,refresh,plan){
     if(small&&(!opt.minimap||compact||id('hud').hidden))return;
     const w=canvas.clientWidth,h=canvas.clientHeight;
     if(!w||!h)return;
-    const dpr=Math.min(window.devicePixelRatio||1,2);
+    const dpr=Math.min(window.devicePixelRatio||1,2,opt.graphics?.mobile?Math.sqrt(1500000/(w*h)):2);
     const at=model.locate(sim.s);
     const fullScale=overview(w,h);
     if(!small)zoom=Math.min(zoom,maxZoom());
@@ -442,6 +442,7 @@ export function liveMap(sim,opt,sound,services,roads,refresh,plan){
  }
  onDismiss(expand,()=>{
     finder.hide(false);
+    if(opt.graphics?.mobile)large.width=large.height=0;
     small=true;drag=null;fingers.clear();frameKey='';sim.paused=paused;
     if(proposal){
        const selected=proposal;proposal=null;

@@ -141,10 +141,13 @@ export function viaStations(route,index,other=false){
  }
  return out
 }
-export function signAtlas(route){
+export function signAtlas(route,scale=1){
  const long=route.stations.length>6,service=routeLabel(route),english=labelEn(route);
  const trip=long?service+'  ·  성수 순환':route.stations[0].name+'   →   '+route.stations.at(-1).name;
- const W=4096,H=long?4096:2688,c=canvas(W,H),tiles={},pending=[];
+ // Pack in the same coordinate system on every device. Only the physical
+ // canvas shrinks, so route changes never alter sign UVs or door markings.
+ const W=4096,H=long?4096:2688,c=canvas(W*scale,H*scale),tiles={},pending=[];
+ c.scale(scale,scale);
  const sign=(k,w,h,bg,draw)=>{
    const factor=!long?1:/^(returnClock|clock)/.test(k)?.56:/^green/.test(k)?.5:/^exit/.test(k)?.58:/^other/.test(k)?.41:/^name/.test(k)?.685:/^local/.test(k)?.94:1;
    pending.push({k,w,h,bg,draw,factor,width:Math.floor(w*factor),height:Math.floor(h*factor)})

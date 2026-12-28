@@ -11,8 +11,9 @@ const prints=[
 export const wallTiles=Object.fromEntries(prints.map(({key,x,y,w,h})=>
  [key,[2+(x+1)/W,(y+h-1)/H,2+(x+w-1)/W,(y+1)/H]]));
 
-export function wallAtlas(route){
- const c=canvas(W,H),paper='#f7f8f2',navy='#122f35',green='#00864e',line='#39b16f',grey='#475c65';
+export function wallAtlas(route,scale=1){
+ const c=canvas(W*scale,H*scale),paper='#f7f8f2',navy='#122f35',green='#00864e',line='#39b16f',grey='#475c65';
+ c.scale(scale,scale);
  const rect=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)};
  const dot=(x,y,r,color)=>{c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=color;c.fill()};
  const text=(s,x,y,h,color=navy,w=999,align='left',weight=700)=>type(c,s,x,y,h,color,align,w,weight);

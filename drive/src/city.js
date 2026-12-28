@@ -161,7 +161,9 @@ function* cityBuildings(b,trim,geo){
     const floor=Math.min(levels,70);
     const seed=rng(2,65)|0;
     const distance=range!=null?range*6:Math.hypot(ox-clamp(oy-1930,0,392)*.785,Math.max(0,1000-oy,oy-2250));
-    const dressed=range!=null?height>12&&range<(height>27?87:46):distance<645&&height>10;
+    // Mobile keeps the footprints, roofs and window shaders. Individual
+    // window frames and rooftop equipment are only in the detail batch.
+    const dressed=!!trim&&(range!=null?height>12&&range<(height>27?87:46):distance<645&&height>10);
     const roof=verts.length<=20||detail;
     const n=verts.length;
     for(let j=0;j<n;j+=2){
@@ -177,7 +179,7 @@ function* cityBuildings(b,trim,geo){
           blank?M.endWall:type===1?M.office:type===2?M.shop:M.flat,[u,0,nx+u,floor],[.59,.59,1,1]);
        if(dressed&&l>2.3){
          envelope(trim,v(x,y,base),[p-x,0,y-q],l,unit([q-y,0,p-x]),height,floor,type,blank,color,seed,distance);
-       }else if(detail&&height>=42&&l>14){
+       }else if(trim&&detail&&height>=42&&l>14){
          b.beam(v(x,y,top-.74),v(p,q,top-.74),.61,0xbdbab0,0,.687,null,.93,false);
        }
     }
@@ -185,7 +187,7 @@ function* cityBuildings(b,trim,geo){
     const tris=roof||height>33?roofTriangles(verts):[];
     const at=i=>v(verts[i],verts[i+1],top);
     for(let [i,j,k] of tris)b.tri(at(i),at(j),at(k),0x9a968d);
-    if(range!=null&&range<175&&height<=33&&tris.length&&span>5&&dir){
+    if(trim&&range!=null&&range<175&&height<=33&&tris.length&&span>5&&dir){
        const [x,y,radius]=plantRoom(verts,tris,x0,y0);
        const side=cross(up,dir),w=Math.min(4.34,radius*.98);
        if(w>1.36){
@@ -257,14 +259,15 @@ function landmark(b,tower){
    }
  }
 }
-function ridges(b,[w,h,x0,y0,dx,dy,z]){
+function ridges(b,[w,h,x0,y0,dx,dy,z],step=1){
  const p=(j,k)=>v(x0+dx*j,y0+dy*k,z[k*w+j]-1.2);
  const rng=rand(27);
- for(let j=0;j<w-1;j++){
-   for(let k=0;k<h-1;k++){
-     if(z[k*w+j]<14&&z[(k+1)*w+j]<14)continue;
+ for(let j=0;j<w-1;j+=step){
+   for(let k=0;k<h-1;k+=step){
+     const a=Math.min(w-1,j+step),c=Math.min(h-1,k+step);
+     if(z[k*w+j]<14&&z[c*w+j]<14)continue;
      const shade=tint(0x475346,rng(.89,1));
-     b.quad(p(j,k),p(j+1,k),p(j+1,k+1),p(j,k+1),shade,M.grass)
+     b.quad(p(j,k),p(a,k),p(a,c),p(j,c),shade,M.grass)
    }
  }
 }
@@ -499,11 +502,11 @@ export function districtTraffic(roads,extended=false,bank=null){
    }
  }
 }
-export function metropolis(path,geo,trim=null,sites=null,clear=railwayClearance(path),canPlant=plantingClearance(clear,geo.roads,[])){
- const b=new Builder(trim?721000:1900000);
+export function metropolis(path,geo,trim=null,sites=null,clear=railwayClearance(path),canPlant=plantingClearance(clear,geo.roads,[]),mobile=false){
+ const b=new Builder(mobile?600000:trim?721000:1900000);
  const tree=plant.bind(null,b,canPlant);
- ridges(b,geo.terrain);han(b,geo,tree,clear);roads(b,geo.roads,tree,clear,geo.bankRoads);
- const stages=cityBuildings(b,trim||b,geo);
+ ridges(b,geo.terrain,mobile?2:1);han(b,geo,tree,clear);roads(b,geo.roads,tree,clear,geo.bankRoads);
+ const stages=cityBuildings(b,mobile?null:trim||b,geo);
  while(!stages.next().done){}
  landmark(b,geo.tower);
  primeCenter(b,sites?.[175320352]);
@@ -605,10 +608,10 @@ function* yardScenery(b,lines,clear){
  }
 }
 
-function* districtGround(b,geo,plantTree,clear){
+function* districtGround(b,geo,plantTree,clear,mobile){
  let budget=0;
  const rnd=rand(925537);
- ridges(b,geo.terrain);yield;
+ ridges(b,geo.terrain,mobile?2:1);yield;
  for(const [data,h,col,mat] of [[geo.land,8.11,0x776f62,M.grass],[geo.water,3.35,0x778493,M.river],[geo.grass,8.155,0x617444,M.grass]]){
     for(let j=0;j<data.length;j+=6){
       if(++budget===540){budget=0;yield}
@@ -689,7 +692,7 @@ function* mappedStreets(b,trim,list,plantTree,clear){
            b.box(at(d,0,-1.41),w*.98,.994,2.88,0x868378,1,r,up,f)
         }
      }
-     if((!near&&!bridge)||l<3)continue;
+     if(!trim||(!near&&!bridge)||l<3)continue;
      if(near&&lanes>1){
        for(let j=1;j<lanes;j++){
           const x=(j/lanes-.5)*w,y=j*2===lanes;
@@ -731,25 +734,25 @@ function sectorBatches(g,sector){
     free(){for(const part of parts)part.free();parts.length=0}
  }
 }
-export function* prepareDistrict(g,geo,clear,canPlant=plantingClearance(clear,[],[geo])){
- const b=new Builder(78700),trim=new Builder(78700);
+export function* prepareDistrict(g,geo,clear,canPlant=plantingClearance(clear,[],[geo]),mobile=false){
+ const b=new Builder(78700),trim=mobile?null:new Builder(78700);
  const base=sectorBatches(g,246),near=sectorBatches(g,116);
  const dry=vergeCheck(geo);
  const tree=plant.bind(null,b,(p,r)=>canPlant(p,r)&&(p[1]<6||dry(p[0],-p[2])));
  let ready=false;
  try{
-    const parts=[districtGround(b,geo,tree,clear),skyline(b,geo),trails(b,geo),yardScenery(b,geo.yard,clear),
+    const parts=[districtGround(b,geo,tree,clear,mobile),skyline(b,geo),trails(b,geo),yardScenery(b,geo.yard,clear),
         mappedStreets(b,trim,geo.roads,tree,clear),cityBuildings(b,trim,geo)];
     for(const steps of parts){
        while(!steps.next().done){
           yield;
           if(b.n>=47700){base.flush(b);yield}
-          if(trim.n>=47700){near.flush(trim);yield}
+          if(trim&&trim.n>=47700){near.flush(trim);yield}
        }
     }
     base.flush(b);yield;
-    near.flush(trim);yield;
-    const traffic=districtTraffic(geo.roads,true);
+    if(trim){near.flush(trim);yield}
+    const traffic=mobile?null:districtTraffic(geo.roads,true);
     ready=true;
     return {base,near,traffic}
  }finally{

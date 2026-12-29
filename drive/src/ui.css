@@ -1349,16 +1349,16 @@ radial-gradient(circle at 87% 72%,#ffffffc7 1.4px,transparent 2.9px);
  min-width:0;pointer-events:auto;gap:0;
  background:#06121cdb;border:1px solid #acc8d441;border-radius:.35em
 }
-#controls .auxiliary{
+#controls :is(.switches,.auxiliary){
  display:grid;grid-template-columns:1fr 1.17fr .84fr;gap:0;
  border-bottom:1px solid var(--rule)
 }
-#controls .auxiliary button{
+#controls :is(.switches,.auxiliary) button{
  position:relative;min-height:2.92em;gap:.52em;padding:.1em .18em;
  background:none;border:0;border-radius:0;box-shadow:none;clip-path:none;
  color:#f0f7fb;outline-offset:-3px
 }
-#controls .auxiliary button+button:before{
+#controls :is(.switches,.auxiliary) button+button:before{
  content:'';position:absolute;left:0;top:26%;height:48%;width:1px;background:var(--rule)
 }
 #controls .auxiliary #emergency{color:#ffaaa1}
@@ -1370,7 +1370,7 @@ radial-gradient(circle at 87% 72%,#ffffffc7 1.4px,transparent 2.9px);
 #controls .auxiliary button.ready kbd{border-color:#a2ffcd87}
 #controls #emergency kbd{border-color:#ffb5a969}
 @media(hover:hover){
- #controls .auxiliary button:enabled:hover{background-color:#cedeec1c}
+ #controls :is(.switches,.auxiliary) button:enabled:hover{background-color:#cedeec1c}
  #controls .auxiliary #emergency:enabled:hover{background:#ff62582b}
 }
 #lever{
@@ -1463,6 +1463,84 @@ radial-gradient(circle at 87% 72%,#ffffffc7 1.4px,transparent 2.9px);
  #controls .auxiliary button>span[data-icon]{display:none}
  .leverTrack b{width:1.28em}
 }
+
+/* Cab switches share the same columns and dividers as the door row.
+   Leave the lever at the same height on all touch layouts. */
+#controls .switches{font-size:.92em}
+#controls .switches button{min-height:max(36px,2.9em);color:#e6f0f6}
+#controls .switches svg{width:1.42em;height:1.42em}
+#controls .switches [aria-pressed=true] [data-icon=ignition]{color:var(--mint)}
+#controls #lightsBtn[data-beam=high] [data-icon]{color:#89d9ff}
+#controls #lightsBtn[data-beam=low] [data-icon],#controls #lightsBtn[data-beam=auto]{color:var(--mint)}
+#controls .switches [aria-pressed=false] [data-icon]{color:#91a6b4}
+#controls #hornBtn{touch-action:none;-webkit-touch-callout:none;user-select:none}
+#controls #hornBtn.invite{color:var(--gold);box-shadow:inset 0 0 0 1px #ffcf6c91}
+#controls #hornBtn.sounding{background:var(--gold);color:var(--ink)}
+#hud[data-supply=off] #ignitionBtn{background:var(--mint);color:var(--ink);border-radius:.31em 0 0}
+#hud[data-supply=off] #ignitionBtn [data-icon]{color:inherit}
+#hud[data-supply=starting] #ignitionBtn{opacity:1;color:var(--gold)}
+#hud:not([data-supply=on]) #pilot{color:var(--gold)}
+#hud:not([data-supply=on]) #pilotLamp{box-shadow:none;background:var(--gold)}
+#hud:not([data-supply=on]) :is(#speedBox,.notch,#comfort){opacity:.47}
+@media(max-width:1200px){
+ #firstDrive,#firstDrive:has(~#straight:not([hidden])){bottom:calc(var(--bottom) + 166px)}
+ #hud:not(.side-view) #notice{bottom:calc(var(--bottom) + 163px)}
+}
+@media(max-height:550px){
+ #firstDrive,#firstDrive:has(~#straight:not([hidden])){bottom:calc(var(--bottom) + 154px)}
+ #hud:not(.side-view) #notice{bottom:calc(var(--bottom) + 154px)}
+}
+@media(max-width:620px){
+ #controls .switches{grid-template-columns:1.1fr 1.36fr .85fr;font-size:11px}
+ #controls .switches button{gap:.38em}
+ #telemetry{height:calc(150px + 5em)}
+ #firstDrive,#firstDrive:has(~#straight:not([hidden])){bottom:calc(var(--bottom) + 213px)}
+ #hud:not(.side-view) #notice{bottom:calc(var(--bottom) + 213px)}
+}
+@media(max-width:370px){
+ #controls .switches button{gap:.18em;font-size:10.7px}
+ #controls .switches svg{width:1.19em}
+}
+/* A phone turned on its side has room for one row of six switches. */
+@media(min-width:465px) and (max-width:850px) and (max-height:510px){
+ #controls{grid-template-columns:.91fr 1.09fr}
+ #controls #lever{grid-column:1/-1}
+ #controls :is(.auxiliary,.switches){font-size:10.7px;grid-template-columns:1fr 1.42fr .91fr}
+ #controls :is(.auxiliary,.switches) button{flex-direction:column;gap:2px;line-height:1.15;min-height:41px;padding:1px}
+ #controls :is(.auxiliary,.switches) button svg{width:1.38em;height:1.38em}
+ #controls .switches{border-right:1px solid var(--rule)}
+ #controls .switches button+button:before,#controls .auxiliary button+button:before{height:65%;top:17%}
+}
+@media(min-width:621px) and (max-width:850px) and (max-height:510px){
+ #controls{width:max(302px,38vw)}
+ #firstDrive,#firstDrive:has(~#straight:not([hidden])),#hud #notice{bottom:calc(var(--bottom) + 121px)}
+ #hud #notice{top:auto}
+ #hud #firstDrive[data-step="1"] .lessonCopy p{display:none}
+}
+@media(min-width:621px) and (max-width:860px){
+ #hud #toast{max-width:calc(100vw - 474px);white-space:normal;width:max-content;padding:.45em .68em;text-align:center}
+}
+@media(min-width:621px) and (max-width:810px) and (min-height:551px){
+ #hud.side-view #notice{top:calc(var(--top) + 6.25em);max-width:34vw}
+}
+@media(min-width:465px) and (max-width:620px) and (max-height:510px){
+ #telemetry{height:calc(118px + 5em)}
+ #firstDrive,#firstDrive:has(~#straight:not([hidden])),#hud:not(.side-view) #notice{bottom:calc(var(--bottom) + 175px)}
+ #hud #top~#toast{top:calc(var(--top) + 3.9em);left:auto;right:var(--pad);transform:none;max-width:calc(100vw - 21em);white-space:normal;padding:.5em .75em;margin:0}
+ #hud.predicting #top~#toast{top:calc(var(--top) + 11em);left:50%;right:auto;transform:translateX(-50%);text-align:center}
+ #hud:not(.predicting):has(#toast.show) #nowPlaying{display:none}
+}
+@media(min-width:465px) and (max-width:620px) and (max-height:389px){
+ #timePanel{top:calc(100% + .24em)}
+ #firstDrive,#firstDrive:has(~#straight:not([hidden])){bottom:calc(var(--bottom) + 174px);animation:none}
+ #firstDrive[data-step="1"]{padding-block:.23em}
+ #hud:not(.side-view) #notice{bottom:calc(var(--bottom) + 172px);padding-block:.32em}
+ #hud #top~:is(#miniMap,#nowPlaying){display:none}
+ #hud.predicting #top~#toast{top:calc(var(--top) + 3.9em);left:auto;right:var(--pad);transform:none}
+ #hud.side-view #notice{max-width:calc(100vw - 24em);top:calc(var(--top) + 3.85em);left:auto;right:var(--pad);transform:none;margin:0}
+ #hud.side-view #straight{top:var(--top);right:calc(var(--pad) + 18em)}
+ #hud.side-view #noteIcon{display:none}
+}
 /* A lateral cue keeps the vanishing point and signal clear. */
 #stopOffset{
  --ink:var(--mint);--pin:50%;
@@ -1550,6 +1628,21 @@ radial-gradient(circle at 87% 72%,#ffffffc7 1.4px,transparent 2.9px);
 .newsLead b{color:#f4faff}
 .newsHeading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.35em .75em}
 .newsHeading time{font-size:.85em;color:var(--mint);font-weight:700;white-space:nowrap}
+.newsLead .newsCredit,.newsLead .cabTry{display:flex;align-items:center;gap:.55em;font-size:.87em}
+.newsLead .newsCredit{margin-top:.37em}
+.newsCredit [data-icon],.newsCredit b,.cabGuide strong{color:var(--gold)}
+.cabGuide{margin:.75em 0 0}
+.cabGuide>div{display:grid;grid-template-columns:8.25em minmax(0,1fr);gap:1.1em;padding:.76em 0;border-top:1px solid #b1daed21}
+.cabGuide dt{display:flex;align-items:center;gap:.57em;align-self:start;font-size:.95em;font-weight:700;line-height:1.5;white-space:nowrap}
+.cabGuide dt [data-icon],.cabTry [data-icon]{color:var(--mint)}
+.cabGuide dt [data-icon=headlightsLow]{color:#89d9ff}
+.cabGuide dt [data-icon=horn]{color:var(--gold)}
+.cabGuide kbd{margin-left:auto;font-size:.9em}
+.cabGuide dd{margin:0;color:#c3d3dc;font-size:.91em;line-height:1.55;text-wrap:pretty}
+.cabGuide dd b{white-space:nowrap}
+.newsLead .cabTry{align-items:flex-start;margin:.08em 0 0}
+.cabTry [data-icon]{margin-top:.1em}
+.cabTry b{color:var(--mint)}
 .timetableLink{display:inline-flex;align-items:center;gap:.26em;min-height:2.2em;margin:.24em 0 -.4em;color:var(--mint);font-size:.91em;font-weight:700;text-underline-offset:.23em;touch-action:manipulation}
 .timetableLink:hover,.timetableLink:focus-visible{color:#fff}
 .timetableLink [data-icon] svg{width:1.06em;height:1.06em}
@@ -1597,7 +1690,11 @@ radial-gradient(circle at 87% 72%,#ffffffc7 1.4px,transparent 2.9px);
  .newsHero h2{font-size:1.74em}
  .newsLead{padding:.8em 0}
  .newsLead h3{font-size:1.12em}
- .newsLead p,.newsList p,.newsInvite p{font-size:.93em}
+ .newsLead p,.newsList p,.newsInvite p,.cabGuide dd{font-size:.93em}
+ .cabGuide{margin-top:.6em}
+ .cabGuide>div{grid-template-columns:1fr;gap:.34em;padding:.7em 0}
+ .cabGuide dt{font-size:1em}
+ .cabGuide kbd{margin-left:0}
  .brakeExample{gap:.5em;margin:.65em 0}
  .brakeExample div{padding:.61em .66em;font-size:.88em;line-height:1.45}
  .brakeExample strong{display:block;font-size:1.16em}

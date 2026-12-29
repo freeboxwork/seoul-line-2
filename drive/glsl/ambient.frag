@@ -8,7 +8,7 @@ uniform vec2 aperture,pixels;
 uniform sampler2DShadow shadows,skylineDepth;
 uniform mat4 lightVP,skylineVP;
 uniform vec3 eye,sun,forward,screenRight,screenUp,along,across;
-uniform float inside,pathS,station;
+uniform float inside,pathS,station,headlight,dipped;
 uniform vec3 carriage;
 uniform vec2 coachRange;
 uniform int quality;
@@ -49,8 +49,9 @@ float volume(vec3 pos,float seed){
       // Single scattering in the near headlight cone and around the closest
       // two wayside lights. Integrate only up to the first visible surface.
       float side=dot(ray,across);
-      float distanceToBeam=length(vec2(side,ray.y+.086));
+      float distanceToBeam=length(vec2(side,ray.y-along.y+mix(.086,.18,dipped)));
       float lamp=exp(-distanceToBeam*5.74)*(1.-exp(-reach*.053));
+      lamp*=mix(1.,.64*smoothstep(.01,.11,along.y-ray.y),dipped);
       float ahead=mod(.51-pathS,12.);
       float back=0.;
       for(int i=0;i<2;i++){
@@ -60,7 +61,7 @@ float volume(vec3 pos,float seed){
          vec3 offset=delta-ray*k;
          back+=exp(-2.15*length(offset))*(1.-exp(-k*.72));
       }
-      return (.373*lamp+.751*back)*(1.-station*.74)*inside;
+      return (.373*lamp*headlight+.751*back)*(1.-station*.74)*inside;
    }
    return 0.;
 }

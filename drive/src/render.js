@@ -5,7 +5,7 @@ import {alignment,landscapePlan,sub,vadd,side,up,forward,unit,cross,rand,deg} fr
 import {model,Builder,M,frustum} from './mesh.js';
 import {automobile,metropolis,districtTraffic,prepareDistrict,plantingClearance} from './city.js';
 import {bridgeTraffic} from './river-roads.js';
-import {driver,pivot} from './cab.js';
+import {driver,pivot,panelKey} from './cab.js';
 import {wallAtlas} from './wall-atlas.js';
 import {passengerFlow} from './passengers.js';
 import {passengerModels} from './rider-mesh.js';
@@ -411,7 +411,10 @@ export async function createRenderer(g,route,data,opt,scenicRoute,monitor,progre
  }
  // Use a small independent set of render targets. The cab and saloon
  // share route meshes, lights and the same simulation tick, never cameras.
- let inset=null,insetQuality=-1,lastStop=null,lastFrame=-Infinity,lastOpen=-1;
+ let inset=null,insetQuality=-1,lastStop=null,lastFrame=-Infinity,lastOpen=-1,deskVP;
+ function switchAt(x,y){
+   return panelKey(deskVP,2*x/canvas.clientWidth-1,1-2*y/canvas.clientHeight)
+ }
  function draw(sim,now=performance.now()){
     const quality=resize(),panel=monitor?.(now);
     if(!panel)lastStop=null;
@@ -474,6 +477,7 @@ export async function createRenderer(g,route,data,opt,scenicRoute,monitor,progre
     const lateral=cabin?opt.walk?.z??0:throughDoor?.019-.713*viewing:0;
     const cam=cameras(aspect,yaw,pitch,roll,k,{half,offset},[sway*.009*speedSway+lateral-.019,sin(s*.15)*.004*speedSway]);
     const {eye,VP,cabVP,aperture}=cam;
+    if(!output)deskVP=throughDoor||openView?null:cabVP;
     // The fixed side lens sees only the immediate platform. Don't advance
     // or evict any of the driver's streaming jobs for this second pass.
     const visible=output?[-2,-1,0,1].map(d=>section(Math.floor(s/SECTION)+d,true)):makeParts(s,Math.abs(yaw)>40);
@@ -495,7 +499,9 @@ export async function createRenderer(g,route,data,opt,scenicRoute,monitor,progre
     const river=!output&&show&&quality>0&&!!riverSpan(route,s,267);
     const clip=threshold?[threshold.p[0],threshold.p[2],threshold.f[0]*gate.direction,threshold.f[2]*gate.direction]:[0,0,0,0];
     // Driver eye adapts gradually to the portal. The near lighting retains headlight detail.
-    const uniforms={eye,VP,daylight,twilight,season,projectOrigin:[0,0,0],portalClip:clip,portalLevel:threshold?.p[1]||0,
+    const beam=throughDoor?'off':sim.cab.beam;
+    const headlight=beam==='off'?0:1,dipped=beam==='auto'||beam==='low'?1:0;
+    const uniforms={eye,VP,daylight,twilight,season,headlight,dipped,projectOrigin:[0,0,0],portalClip:clip,portalLevel:threshold?.p[1]||0,
         carriage:k.point(0,1.155).slice(0,3),saloonMessage:tiles['carNext'+sim.idx],doorLamp:sim.open*viewing,gripSway:opt.shake?-sim.ride.bag*.56:0,along:k.f,across:k.r,lightVP:sunMap,clockSec:ts,inside,aperture,sun:SUN,sky:0,surfaces:1,labels:2,park:3,wardrobe:5,wallPrints:6,
         shadows:4,shadowEnable:solar?1:0,platformEdge:edge,snow:opt.snow?1:0,wet:opt.rain?1:0,doors:0,
         lightExp:1+.76*smooth(3,46,depth)-.38*station*inside,
@@ -748,11 +754,13 @@ export async function createRenderer(g,route,data,opt,scenicRoute,monitor,progre
       }
       const glint=.08+Math.pow(.5+.5*cos((s-.51)*.52359878),4);
       const lit=(1.-station*.8)*(1.-dark)*(.94-.7*smooth(1.3,0,Math.abs(s%36-12)));
-      cab.use({VP:cabVP,transform:ID,mode:0,dayDesk:5,nightDesk:6,meter:7,dark,station,glint,lit});
+      const boot=sim.cab.progress;
+      cab.use({VP:cabVP,transform:ID,mode:0,dayDesk:5,nightDesk:6,meter:7,dark,station,glint,lit,boot});
       driverCab.draw();
       cab.set('mode',1);desk.live.draw();desk.frame.draw();
-      cab.set('transform',desk.speed.matrix(-136+clamp(sim.kph,0,120)*2.27));desk.speed.mesh.draw();
-      cab.set('transform',desk.brake.matrix(-133+sim.brake*93.1));desk.brake.mesh.draw();
+      const check=sim.cab.power==='starting'?Math.sin(Math.PI*boot)**2:0;
+      cab.set('transform',desk.speed.matrix(-136+clamp(sim.kph,0,120)*2.27+check*211));desk.speed.mesh.draw();
+      cab.set('transform',desk.brake.matrix(-133+sim.brake*93.1+check*115));desk.brake.mesh.draw();
       const move=mat4.fromTranslation(mat4.create(),pivot);
       const sweep=opt.stroke*2.025;
       mat4.rotateZ(move,move,-sweep);cab.set('transform',move);desk.wiper.draw();
@@ -765,7 +773,7 @@ export async function createRenderer(g,route,data,opt,scenicRoute,monitor,progre
     fb.finish();g.disable(g.DEPTH_TEST);
     bind(g,12,fb.depthMap);
     if(quality>0){
-       ao.bind();ambient.use({depths:12,aperture,pixels:[fb.w,fb.h],forward:cam.v,screenRight:cam.root,screenUp:cam.vert,
+       ao.bind();ambient.use({depths:12,aperture,headlight,dipped,pixels:[fb.w,fb.h],forward:cam.v,screenRight:cam.root,screenUp:cam.vert,
          eye,along:k.f,across:k.r,pathS:s,carriage:uniforms.carriage,coachRange:throughDoor?carEnds:[0,0],sun:SUN,inside,station,shadows:4,skylineDepth:10,lightVP:sunMap,skylineVP,
          quality});rect()
     }
@@ -782,5 +790,5 @@ export async function createRenderer(g,route,data,opt,scenicRoute,monitor,progre
  }
  function stats(){return {voxels:parts.size,triangles:Math.round([...parts.values()].reduce((n,b)=>n+b.mesh.count,0)/3),
      city:(blocks.count+(trim?.count||0)+districts.reduce((a,d)=>a+d.base.count+d.near.count,0))/3,cityVisible:painted,passengers:people.length,copy:[canvas.width,canvas.height],s:prevS,error:g.getError()}}
- return {draw,warmup,resize,changeRoute,stats,context:g}
+ return {draw,warmup,resize,changeRoute,switchAt,stats,context:g}
 }

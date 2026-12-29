@@ -42,7 +42,7 @@ export function firstDrive(sim,opt){
     }
     const ready=sim.state==='ready';
     if(ready){seconds=0;previousMode=null}
-    if(occupied||opt.view===3||sim.paused){
+    if(occupied||!sim.cab.ready||opt.view===3||sim.paused){
        if(!panel.hidden)hide();
        return
     }

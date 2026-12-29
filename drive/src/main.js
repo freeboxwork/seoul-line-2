@@ -2,6 +2,7 @@ import route from '../data/route.json';
 import {winterMix} from './music.js';
 import {liveMap} from './line-map.js';
 import {Run,clamp} from './sim.js';
+import {beamLabels} from './cab-systems.js';
 import {gameTimetable} from './timetable.js';
 import {createRenderer} from './render.js';
 import {loadAssets} from './assets.js';
@@ -141,7 +142,7 @@ async function start(){
  let last=0,lastUI=0,dirty=true,doneAt=0,freeze=false,badFrames=0;
  let wiping=0,rateAccumulator=0,frameCount=0,fps=0;
  const wipe=()=>{
-   if(wiping>0)return;
+   if(!sim.cab.ready||wiping>0)return;
    wiping=.0001;sound.event('wiper',sim)
  };
  const refresh=()=>{dirty=true;last=0};
@@ -155,10 +156,17 @@ async function start(){
     r.changeRoute(selected);
     sim.useRoute(selected,s,short,board);
     badFrames=rateAccumulator=frameCount=0
- });
+ },(x,y)=>r?.switchAt(x,y));
  sim.events=(name)=>{
     if(name==='connection'){r.changeRoute(sim.route);monitor.clear()}
     sound.event(name,sim);
+    if(name==='powerLocked')ui.toast('역에서 문을 닫고 중립(N)일 때 끌 수 있어요.');
+    if(name==='powerOn')ui.toast('운전 준비 완료 · '+beamLabels[sim.cab.beam]);
+    if(name==='powerOff'){wiping=0;opt.stroke=0}
+    if(name==='headlights')ui.toast(sim.cab.beam==='auto'?'자동 하향 · 열차가 지나면 상향등으로 돌아와요.':beamLabels[sim.cab.beam],1350);
+    if(name==='greetingHint')ui.toast('경적으로 인사해 보세요.',2200);
+    if(name==='greeting')ui.toast(sim.cab.greeting.reply?'맞은편 열차의 답인사 · 짧은 경적':'맞은편 열차가 경적으로 인사했어요.',2100);
+    if(name==='returnedGreeting')ui.toast('맞은편 열차와 인사를 나눴어요.');
     if(name==='complete'){actions.release();doneAt=performance.now()+1270}
     if(name==='arrival'||name==='mode'&&sim.waiting){
        if(sim.auto&&opt.autoLook)actions.sideView(true,true);

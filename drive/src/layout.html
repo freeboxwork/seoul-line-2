@@ -107,6 +107,11 @@
         <div class="notch"><b id="gear">N</b><div id="marks"></div><span id="force">중립</span></div>
       </section>
       <div id="controls" aria-label="열차 조작">
+        <div class="switches" role="group" aria-label="운전실 스위치">
+          <button id="ignitionBtn" data-do="ignition" aria-label="열차 전원" aria-keyshortcuts="O" aria-pressed="true" title="열차 전원 (O)"><span data-icon="ignition"></span><span>전원</span><kbd>O</kbd></button>
+          <button id="lightsBtn" data-do="lights" aria-label="전조등 상향등" aria-keyshortcuts="I" aria-pressed="true" title="전조등 (I)"><span data-icon="headlights"></span><span id="beamLabel">상향등</span><kbd>I</kbd></button>
+          <button id="hornBtn" data-do="horn" aria-label="경적" aria-keyshortcuts="K" title="경적 (K) · 누르는 동안 울려요"><span data-icon="horn"></span><span>경적</span><kbd>K</kbd></button>
+        </div>
         <div class="row auxiliary">
           <button class="glass" data-do="door" id="doorBtn" aria-label="출입문 조작" title="출입문 조작 (D)"><span data-icon="door"></span><span id="doorText">출입문</span><kbd>D</kbd></button>
           <button class="glass" id="auto" data-do="auto" aria-pressed="false" title="자동 운전 전환 (A)"><span id="autoGlyph" data-icon="play"></span><span id="autoTxt">자동 운전</span><kbd>A</kbd></button>
@@ -175,6 +180,28 @@
     <button id="newsClose" type="button" data-icon="close" aria-label="업데이트 안내 닫기"></button>
   </div>
   <div class="newsBody" tabindex="0" role="region" aria-label="이번 업데이트 내용">
+    <section class="newsLead" aria-labelledby="cabTitle">
+      <div class="newsHeading">
+        <h3 id="cabTitle"><span data-icon="station"></span>운전 레버 위에 버튼 3개가 생겼어요</h3>
+        <time datetime="2026-12-29">2026년 12월 29일</time>
+      </div>
+      <p class="newsCredit"><span data-icon="idea"></span><span><b>오스트랄로 피테쿠스</b>님의 아이디어</span></p>
+      <dl class="cabGuide">
+        <div>
+          <dt><span data-icon="ignition"></span>열차 전원<kbd>O</kbd></dt>
+          <dd>처음엔 전원이 켜져 있어요. 역에서 문을 닫고 레버를 <b>중립(N)</b>에 두면 끌 수 있어요. 직접 켜고 출발하려면 <b>메뉴 → 설정</b>에서 <b>실제 운전 준비 절차</b>를 켜세요.</dd>
+        </div>
+        <div>
+          <dt><span data-icon="headlightsLow"></span>전조등<kbd>I</kbd></dt>
+          <dd>누를 때마다 <b>상향등 → 끔 → 하향등</b> 순으로 바뀌어요. 상향등을 쓰면 맞은편 열차가 다가올 때 <b>자동 하향</b>으로 바뀌고, 마지막 칸이 지나면 상향등으로 돌아와요.</dd>
+        </div>
+        <div>
+          <dt><span data-icon="horn"></span>경적 인사<kbd>K</kbd></dt>
+          <dd>누르는 동안 경적이 울려요. <b>메뉴 → 설정</b>에서 <b>경적 인사</b>를 켜고 경적 버튼이 <strong>금색</strong>일 때 짧게 눌러 보세요. 맞은편 열차가 먼저 인사하거나 답해요.</dd>
+        </div>
+      </dl>
+      <p class="cabTry"><span data-icon="route"></span><span><b>메뉴 → 운행 구간 → 장면 바로 가기 → 잠실철교</b>에서 체험해 보세요.</span></p>
+    </section>
     <section class="newsLead" aria-labelledby="mobileTitle">
       <div class="newsHeading">
         <h3 id="mobileTitle"><span data-icon="devices"></span>아이폰·아이패드 로딩을 개선했어요</h3>
@@ -384,6 +411,8 @@
     <section id="settings" hidden>
       <div class="config">
         <label for="assist">정차 보조<small>속도 조절, 역 제동, 출입문 개폐 보조</small></label><input type="checkbox" id="assist" checked>
+        <label for="manualStart">실제 운전 준비 절차<small>출발역에서 전원을 직접 켜고 계기판이 켜지면 출발해요. 장면 바로 가기는 자동으로 준비돼요.</small></label><input type="checkbox" id="manualStart">
+        <label for="hornGreetings">경적 인사<small>맞은편 열차가 경적으로 먼저 인사하거나 내 경적에 답해요. 꺼도 경적은 직접 울릴 수 있어요.</small></label><input type="checkbox" id="hornGreetings">
         <label for="dwell">출발 시각까지 대기<small id="dwellHint"></small></label><input type="checkbox" id="dwell">
         <label for="quality">그래픽 품질</label>
         <select id="quality"><option value="0">성능 우선</option><option value="1" selected>표준</option><option value="2">고화질</option><option value="3">최고 화질 · 4K</option></select>
@@ -417,6 +446,9 @@
         <kbd>E</kbd><div>비상 제동 <small>중립으로 해제</small></div>
         <kbd>D</kbd><div>문 열기 · 닫기 또는 정차 위치 복구</div>
         <div><kbd>A</kbd><kbd>T</kbd></div><div>자동 운전 · 배속 전환</div>
+        <kbd>O</kbd><div>열차 전원 <small>역에서 문을 닫고 중립(N)일 때 끌 수 있어요. 출발할 때 직접 켜려면 설정에서 ‘실제 운전 준비 절차’를 켜세요.</small></div>
+        <kbd>I</kbd><div>전조등 <small>누를 때마다 상향등 → 끔 → 하향등 순으로 바뀌어요. 상향등은 맞은편 열차가 다가오면 자동으로 낮아지고 마지막 칸이 지나면 돌아와요.</small></div>
+        <kbd>K</kbd><div>경적 <small>누르는 동안 울려요. 설정에서 ‘경적 인사’를 켜면 경적 버튼이 금색일 때 맞은편 열차와 인사할 수 있어요.</small></div>
         <div><kbd>V</kbd><kbd>C</kbd></div><div>운전 시점 전환 · 정면으로</div>
         <kbd>G</kbd><div>운전실 앞창 <small>넓은 시야 · 창틀 전체 · 표준 시야</small></div>
         <kbd>Q</kbd><div>객실 보기 · 이전 시점으로 복귀 <small>객실에서는 WASD로 걷고 드래그로 둘러보세요. 운전은 레버와 화면 버튼으로 할 수 있어요.</small></div>

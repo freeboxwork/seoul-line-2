@@ -6,9 +6,13 @@ import {$} from './ui.js';
 import {clamp} from './sim.js';
 import {saveScenery} from './daylight.js';
 
-export function controls(sim,opt,sound,ui,wipe,refresh,switchRoute){
+export function controls(sim,opt,sound,ui,wipe,refresh,switchRoute,switchAt){
  const canvas=$('world'),menu=$('menu');
+ const cab=sim.cab,manualStart='seoul-line2.manual-start',hornGreetings='seoul-line2.horn-greetings';
+ try{if(localStorage.getItem(manualStart)==='on')cab.configure(true)}catch{}
+ try{cab.setHornGreetings(localStorage.getItem(hornGreetings)==='on')}catch{}
  const keys={
+   KeyO:'ignition',KeyI:'lights',KeyK:'horn',
    KeyW:'power',ArrowUp:'power',KeyS:'brake',ArrowDown:'brake',Space:'neutral',KeyE:'emergency',
    KeyZ:'releaseBrake',KeyX:'reducePower',
    KeyA:'auto',KeyD:'door',KeyV:'view',KeyT:'rate',KeyR:'wiper',KeyB:'drops',
@@ -54,11 +58,12 @@ export function controls(sim,opt,sound,ui,wipe,refresh,switchRoute){
    straighten();previous=null;opt.looking=false;opt.view=0;opt.stroke=0;opt.rainAge=24;
    if(board){sim.rate=1;sideView(true,true)}
    if(depart){
+     cab.reset(false);
      if(automatic)sim.setAuto(true);
      else sim.command(1)
    }
-   sound.start();if(!board)ui.music.begin();refresh();ui.update();
-   ui.toast(board?sim.target.name+' · '+doorText(sim.target)+' 출입문':sim.preview?sim.zone+' · 자동 운전':sim.here.name+'에서 출발합니다.')
+   sound.start();if(!board&&cab.ready)ui.music.begin();refresh();ui.update();
+   if(cab.ready)ui.toast(board?sim.target.name+' · '+doorText(sim.target)+' 출입문':sim.preview?sim.zone+' · 자동 운전':sim.here.name+'에서 출발합니다.')
  }
  function pause(){
    stopMoving();
@@ -76,6 +81,20 @@ export function controls(sim,opt,sound,ui,wipe,refresh,switchRoute){
    power:()=>sim.stepNotch(1),brake:()=>sim.stepNotch(-1),
    releaseBrake:()=>sim.easeNotch(-1),reducePower:()=>sim.easeNotch(1)
  };
+ const hornHolds=new Set();
+ function hornDown(id){
+   if(sim.paused||sim.complete)return;
+   if(!cab.ready){powerHint();return}
+   gesture();hornHolds.add(id);cab.setHorn(true);ui.update()
+ }
+ function hornUp(id){
+   if(id===undefined)hornHolds.clear();
+   else if(!hornHolds.delete(id))return;
+   if(!hornHolds.size&&cab.horn){cab.setHorn(false);ui.update()}
+ }
+ function powerHint(){
+   ui.toast(cab.power==='starting'?'운전 준비가 끝나면 출발할 수 있어요.':'먼저 전원 버튼을 눌러 주세요.')
+ }
  function action(name){
    if(name==='menu')name='pause';
    if(name==='neutral'||name==='emergency'||name==='auto')release();
@@ -96,10 +115,18 @@ export function controls(sim,opt,sound,ui,wipe,refresh,switchRoute){
      return
    }
    if(sim.paused&&!['resume','restart','pause','hide','full'].includes(name))return;
+   if(!cab.ready&&(Object.hasOwn(handles,name)||['auto','neutral','emergency','door','lights','wiper'].includes(name))){
+     release();powerHint();return
+   }
    if(name!=='audio'&&name!=='pause'&&name!=='music')gesture();
    if(name==='auto'||name==='power')ui.music.begin();
    if(Object.hasOwn(handles,name))handles[name]();
    else switch(name){
+     case 'ignition':
+       if(cab.canShutDown){release();hornUp()}
+       cab.togglePower();break;
+     case 'lights':cab.toggleLights();break;
+     case 'horn':hornDown('tap');hornUp('tap');break;
      case 'neutral':sim.command(0);break;
      case 'emergency':sim.command(-8);break;
      case 'door':sim.door();break;
@@ -135,6 +162,7 @@ export function controls(sim,opt,sound,ui,wipe,refresh,switchRoute){
  }
  function startRepeat(button,dir,code){
    release();
+   if(!cab.ready){powerHint();return}
    held=button;activeKey=code;
    held?.classList.add('press');
    action(dir);
@@ -155,7 +183,7 @@ export function controls(sim,opt,sound,ui,wipe,refresh,switchRoute){
  });
  const walking=new Set(),directions=['KeyW','KeyA','KeyS','KeyD'];
  function stopMoving(){
-   walking.clear();release();drag=null
+   walking.clear();release();hornUp();drag=null
  }
  function walk(dt){
    if(!walking.size)return;
@@ -173,6 +201,20 @@ export function controls(sim,opt,sound,ui,wipe,refresh,switchRoute){
      if(drag){drag.yaw+=90*side-180;drag.pitch-=.58}
    }
  }
+ const horn=$('hornBtn');
+ function holdHorn(el,e){
+   if(e.button!==0||sim.paused)return;
+   e.preventDefault();el.setPointerCapture(e.pointerId);
+   hornDown(e.pointerId)
+ }
+ horn.addEventListener('pointerdown',e=>holdHorn(horn,e));
+ horn.addEventListener('contextmenu',e=>e.preventDefault());
+ for(const el of [horn,canvas])for(const type of ['pointerup','pointercancel','lostpointercapture'])
+   el.addEventListener(type,e=>{
+     // On touch devices user activation can start on release instead of press.
+     if(type==='pointerup'&&hornHolds.has(e.pointerId)&&sound.ctx?.state==='suspended')gesture();
+     hornUp(e.pointerId)
+   });
  document.addEventListener('click',e=>{
     let btn=e.target.closest('button');
     if(!btn||btn.disabled)return;
@@ -180,6 +222,8 @@ export function controls(sim,opt,sound,ui,wipe,refresh,switchRoute){
     // Blur before opening a dialog. Otherwise closing it restores focus
     // to the tapped HUD button and the next Space activates it again.
     if(e.detail>0&&!btn.closest('dialog'))btn.blur();
+    // A pointer already sounded the horn on press. Keep direct AT clicks.
+    if(key==='horn'&&e.detail>0)return;
     if(key)action(key);
     else if(tab)ui.tab(tab);
     else if(start!==undefined)begin(+start,btn.hasAttribute('data-boarding'),+(btn.dataset.service||0));
@@ -204,11 +248,13 @@ export function controls(sim,opt,sound,ui,wipe,refresh,switchRoute){
    // the emergency latch must always be releasable with Space.
    if(e.code==='Space'&&sim.request!==-8&&document.activeElement?.matches('button:focus-visible'))return;
    e.preventDefault();if(e.repeat)return;
-   if(repeatable(k))startRepeat($('lever'),k,e.code);
+   if(k==='horn')hornDown(e.code);
+   else if(repeatable(k))startRepeat($('lever'),k,e.code);
    else{if(k==='neutral'||k==='emergency'||k==='auto')release();action(k)}
  });
  document.addEventListener('keyup',e=>{
     walking.delete(e.code);
+    if(e.code==='KeyK')hornUp(e.code);
     if(e.code===activeKey)release()
  });
  menu.addEventListener('cancel',e=>{
@@ -222,6 +268,14 @@ export function controls(sim,opt,sound,ui,wipe,refresh,switchRoute){
    if(e.clientX<a.left||e.clientX>a.right||e.clientY<a.top||e.clientY>a.bottom)pause()
  });
  for(const [el,set] of Object.entries({
+   manualStart:input=>{
+     cab.configure(input.checked);
+     try{localStorage.setItem(manualStart,input.checked?'on':'off')}catch{}
+   },
+   hornGreetings:input=>{
+     cab.setHornGreetings(input.checked);
+     try{localStorage.setItem(hornGreetings,input.checked?'on':'off')}catch{}
+   },
    assist:input=>sim.assist=input.checked,
    dwell:input=>sim.realDwell=input.checked,
    quality:input=>{opt.quality=+input.value;opt.scale=1;opt.adaptive=false},
@@ -251,10 +305,13 @@ export function controls(sim,opt,sound,ui,wipe,refresh,switchRoute){
  let drag=null,lastClick=0;
  canvas.addEventListener('pointerdown',e=>{
    if(e.button!==0||drag!==null||sim.paused)return;
+   const key=switchAt(e.clientX,e.clientY);
+   if(key==='horn'){holdHorn(canvas,e);return}
    gesture();canvas.setPointerCapture(e.pointerId);
-   drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw:opt.yaw,pitch:opt.pitch}
+   drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw:opt.yaw,pitch:opt.pitch,key}
  });
  canvas.addEventListener('pointermove',e=>{
+   if(!drag&&e.pointerType==='mouse')canvas.style.cursor=switchAt(e.clientX,e.clientY)?'pointer':'';
    if(!drag||drag.id!==e.pointerId)return;
    const f=opt.zoom*96/Math.min(1260,Math.max(550,canvas.clientWidth));
    move(drag.yaw+(drag.x-e.clientX)*f*1.32,drag.pitch+(e.clientY-drag.y)*f*.92)
@@ -262,6 +319,9 @@ export function controls(sim,opt,sound,ui,wipe,refresh,switchRoute){
  function end(e){
    if(!drag||drag.id!==e.pointerId)return;
    if(e.type==='pointerup'&&Math.abs(drag.x-e.clientX)+Math.abs(drag.y-e.clientY)<7){
+     if(drag.key&&switchAt(e.clientX,e.clientY)===drag.key){
+       action(drag.key);drag=null;return
+     }
      const now=performance.now();
      if(now-lastClick<290)action('straight');else ui.showHandle();
      lastClick=now

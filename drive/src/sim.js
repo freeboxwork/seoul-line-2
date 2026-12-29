@@ -3,6 +3,7 @@ import {initialRiders,exchange} from './passengers.js';
 import {approaching} from './traffic.js';
 import {Ride,evaluateStop} from './evaluation.js';
 import {stamp,clock} from './timetable.js';
+import {CabSystems} from './cab-systems.js';
 export {stamp,clock};
 // Continuous one-dimensional dynamics. Route values are metres, seconds, m/s.
 // Acceleration, speed limits and braking profiles are game calibration values.
@@ -19,6 +20,7 @@ export class Run {
    this.route=route;this.stops=route.stations;this.events=events;
    this.routes=routes;this.nonstop=false;this.continuous=false;this._freeDrive=false;
    this.assist=true;this.rate=1;this.auto=false;this.realDwell=false;
+   this.cab=new CabSystems(this);
    this.reset();
  }
  useRoute(route,metres=0,short=false,board=false){
@@ -43,6 +45,7 @@ export class Run {
    this.open=0;this.paused=false;this.state='ready';
    this.thisTrip=0;this.recordStart=this.time;this.announced=false;this.penalty=0;
    this.assistUsed=false;this.ebUsed=false;this.wasAuto=false;
+   this.cab.reset();
    this.events('reset');
  }
  // Scenic starts are advanced using the same controller and grade as a normal
@@ -52,6 +55,7 @@ export class Run {
    if(!Number.isFinite(metres)||index<0||index>=this.stops.length-1)throw RangeError('구간');
    this.reset(index,short);
    if(metres===this.s)return;
+   this.cab.reset(false);
    // A door preview requests a single stop, even during express operation.
    if(board)this.passLocked=false;
    const notify=this.events;
@@ -136,7 +140,7 @@ export class Run {
    }else{
      this.open=this.notch=this.request=0;this.state='ready'
    }
-   if(final)this.events('connection');
+   if(final){this.cab.clearTraffic();this.events('connection')}
    this.events(through?'pass':'closed');
    if(!through&&this.auto)this.depart()
  }
@@ -185,7 +189,7 @@ export class Run {
  get scores(){return Math.round(this.stopsMade.reduce((sum,v)=>sum+v.points,0)/(this.stopsMade.length||1))}
  get total(){return this.stopsMade.reduce((sum,v)=>sum+v.points+v.bonus,0)}
  setAuto(on=!this.auto) {
-   if(this.complete||this.paused)return;
+   if(this.complete||this.paused||!this.cab.ready)return;
    this.auto=on;
    if(on){
      this.request=0;
@@ -197,7 +201,7 @@ export class Run {
    this.events('mode')
  }
  depart(){
-   if(this.state!=='ready'||this.open!==0)return;
+   if(!this.cab.ready||this.state!=='ready'||this.open!==0)return;
    this.state='run';this.announced=false;this.ebUsed=false;
    this.freeLeg=this.freeDrive;
    this.ride.begin();
@@ -205,7 +209,7 @@ export class Run {
    this.assistUsed=false;this.wasAuto=this.auto;this.events('departure')
  }
  command(notch) {
-   if(this.complete||this.paused||this.state==='missed')return;
+   if(!this.cab.ready||this.complete||this.paused||this.state==='missed')return;
    if(this.waiting){this.events('locked');return}
    if(this.auto)this.setAuto(false);
    this.assisting=false;
@@ -226,7 +230,7 @@ export class Run {
    if(was*side>0)this.stepNotch(-side);
  }
  door(){
-   if(this.paused||this.complete)return;
+   if(!this.cab.ready||this.paused||this.complete)return;
    if(this.state==='missed'){this.recover();return}
    if(this.state==='aligned'){this.moveDoors(true);return}
    if(this.state==='dwell'&&this.timer>=3&&!this.auto&&(this.idx!==this.finishIndex||this.continuing)){this.moveDoors(false);return}
@@ -260,12 +264,14 @@ export class Run {
  }
  tick(dt){
    if(this.paused||this.complete||!Number.isFinite(dt)||dt<=0)return;
-   this.clockCarry+=Math.min(dt,.25)*this.rate;
+   dt=Math.min(dt,.25);
+   this.clockCarry+=dt*this.rate;
    while(this.clockCarry>=tps){
      this.clockCarry-=tps;
      this.integrate(tps);
      if(this.complete)break;
    }
+   this.cab.tick(dt)
  }
  integrate(dt){
    const state=this.state;

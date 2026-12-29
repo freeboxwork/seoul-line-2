@@ -1,4 +1,5 @@
 import {destination} from './traffic.js';
+import {beamLabels} from './cab-systems.js';
 import {stopReading} from './evaluation.js';
 import {clock,label,formatMetres,clamp,smooth} from './sim.js';
 import {styleFor} from './architecture.js';
@@ -495,13 +496,14 @@ export function signAtlas(route,scale=1){
 export function dashPainter(){
  const c=canvas(1024,768);let last='';
  return function(sim){
-   let spec=[Math.round(sim.time*7),sim.idx,sim.target.id,sim.notch,sim.auto,sim.state,sim.assisting,sim.assist,sim.willPass,Math.round(sim.kph)].join('-');
+   const cab=sim.cab,step=Math.floor(cab.progress*12),beam=cab.beam;
+   let spec=[Math.round(sim.time*7),sim.idx,sim.target.id,sim.notch,sim.auto,sim.state,sim.assisting,sim.assist,sim.willPass,Math.round(sim.kph),cab.power,step,beam,cab.horn].join('-');
    if(last===spec)return;
    last=spec;const o=sim.target,t=(...args)=>type(c,...args),b=(...args)=>block(c,...args);
    const bright='#cef7ed',white='#f6fff7',muted='#83adb6',gold='#ffcd72';
    b(0,0,1024,768,'#07141e');
    b(0,0,1024,59,'#1b3f50');b(0,0,14,59,'#21dfa2');
-   t('열차 운행 정보',43,26,31,bright,'left');t(routeLabel(sim.route),545,27,29,bright);
+   t(sim.auto?'자동 운전':sim.assist?'정차 보조':'수동 운전',43,26,31,bright,'left');t(routeLabel(sim.route),545,27,29,bright);
    t(clock(sim.time),976,26,36,'#f4fff8','right');
    t(sim.waiting||sim.complete?'정차역':sim.willPass?'통과역':'다음 역',38,117,33,muted,'left');
    circle(c,98,238,67,'#00a667');t(codeOf(o),98,230,51,white,'center',115);
@@ -521,14 +523,21 @@ export function dashPainter(){
      t(sim.stops[i].name,x,475,29,i===sim.idx?white:muted,'center',i===base||i===base+4?139:195);
    }
    b(0,532,1024,236,'#07141e');
-   const lamps=[['운전',sim.state==='run'],['출입문',sim.open>0],['상용',sim.brake>.07&&sim.notch!==-8],['비상',sim.notch===-8],['보조',sim.assist],['자동',sim.auto],['전원',true],[label(sim.notch),true]];
+   const lamps=[['운전',sim.state==='run'],['출입문',sim.open>0],['상용',sim.brake>.07&&sim.notch!==-8],['비상',sim.notch===-8],['전원',cab.power!=='off'],[cab.lights?beamLabels[beam]:'전조등',cab.lights],['경적',cab.horn],[label(sim.notch),cab.ready]];
    for(let i=0;i<8;i++){
      let [text,on]=lamps[i],x=i%4*168+6,y=538+(i>>2)*111;
-     const color=on?i===3?'#ff6248':i===2||i===4?'#ffbd56':'#90ecaf':'#253334';
+     const color=on?i===3?'#ff6248':i===2||i===6||!cab.ready?'#ffbd56':i===5&&beam==='high'?'#87d9ff':'#90ecaf':'#253334';
      b(x,y,156,98,color);t(text,x+78,y+47,33,on?'#203933':'#8d9690');
    }
    b(684,534,340,234,'#11131a');
-   t(Math.round(sim.kph),850,638,188,gold);
+   if(cab.ready)t(Math.round(sim.kph),850,638,188,gold);
+   else{
+     b(0,0,1024,531,'#081219');
+     if(cab.power==='starting'){
+       t('운전 준비 중',512,216,66,bright);
+       b(193,320,638,12,'#283d45');b(193,320,638*step/12,12,'#37ed9b')
+     }
+   }
    return c.canvas
  }
 }

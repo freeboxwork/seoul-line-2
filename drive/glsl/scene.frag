@@ -17,6 +17,7 @@ uniform sampler2D sky,park,labels,mirror;
 uniform vec2 viewport;
 uniform float waterMode;
 uniform float trainReflection;
+uniform float headlight,dipped;
 uniform sampler2DArray surfaces,wardrobe;
 uniform vec4 body,reaction;
 uniform sampler2DShadow shadows;
@@ -241,6 +242,7 @@ void main(){
     stationFinish(m,vec2(sideX,trackLocal.y),uv,V,N,col,occ,rough,metal,specular,emission);
  }else if(m==6||m==24){
    emission=m==6?2.72:6.;
+   if(m==24&&mode==1)emission*=mix(.55,1.,smoothstep(255.,315.,dist));
  }else if(m==72){
     // Destination LEDs. Resolve individual dots only at close range.
     vec3 art=texture(labels,tex).rgb;
@@ -359,11 +361,16 @@ void main(){
    }
    vec3 headlightOrigin=-along*1.25+vec3(0.,-1.,0.);
    vec3 toLight=eye+headlightOrigin-P;
-   float fy=sat(dot(normalize(-toLight),normalize(along+vec3(.0,-.071,.0))));
+   // Tilt the cone relative to the grade and cut off the upper part of
+   // the low beam. The rail bed nearby should still be clearly lit.
+   vec3 ray=normalize(-toLight);
+   float fy=sat(dot(ray,normalize(along-vec3(0.,mix(.071,.17,dipped),0.))));
    float headlights=(pow(fy,47.)+.167*pow(fy,7.))*smoothstep(.21,4.,longitudinal);
-   float strength=(143./(32.+dot(toLight,toLight))+.017)*headlights*nearLight*(max(dark,1.-daylight)+.002)*(1.-cover*.265);
+   float fall=along.y*dot(along,ray)-ray.y;
+   headlights*=mix(1.,.84*smoothstep(.026,.095,fall),dipped);
+   float strength=headlight*(143./(32.+dot(toLight,toLight))+.017)*headlights*nearLight*(max(dark,1.-daylight)+.002)*(1.-cover*.265);
    vec3 beamColor=vec3(.938,.887,.736);
-   artificial+=beamColor*strength*(.34+sat(dot(N,normalize(toLight))));
+   artificial+=beamColor*strength*(.34+sat(dot(N,-ray)));
    float nearSurface=1.-smoothstep(44.,124.,dist);
    if(rail){
      float polished=1.-smoothstep(.018,.031,abs(tex.x));

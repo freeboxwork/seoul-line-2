@@ -1,5 +1,5 @@
 import {Builder,M} from './mesh.js';
-import {mat4} from 'gl-matrix';
+import {mat4,vec3} from 'gl-matrix';
 import {up,side,forward,vadd,deg} from './path.js';
 import {eyeSetback} from './consist.js';
 const blk=0x111718,edge=0x394144,silver=0x647071;
@@ -7,6 +7,23 @@ export const glassZ=eyeSetback, pivot=[-.084,-.533,-glassZ];
 const panelY=1.065,panelZ=2.13;
 const cos=Math.cos(-.37),sin=Math.sin(-.37),high=[0,cos,sin];
 const p=(x,z,d=0)=>[x,panelZ-2.65+sin*d+cos*z,-(panelY+cos*d-sin*z)];
+const keyX=j=>-.128+(j%2)*.062,keyZ=j=>.067-(j>>1)*.0376;
+// Hit-test the keys drawn on the sloping TCMS panel itself. The projection
+// includes the current cab framing, pitch, roll and pinch/wheel zoom.
+export function panelKey(vp,x,y){
+  if(!vp)return;
+  const inv=mat4.invert(mat4.create(),vp);
+  const ray=vec3.transformMat4(vec3.create(),[x,y,0],inv);
+  const origin=p(0,0,-.026),normal=[0,-sin,cos];
+  const depth=vec3.dot(normal,origin)/vec3.dot(normal,ray);
+  if(depth<=0)return;
+  const hit=vec3.scale(ray,ray,depth);
+  const z=vec3.dot(high,vec3.subtract(hit,hit,origin));
+  for(let j=4;j<7;j++){
+    if(Math.abs(hit[0]-keyX(j))<.028&&Math.abs(z-keyZ(j))<.016)
+       return ['ignition','lights','horn'][j-4]
+  }
+}
 // Twin sliding lights in a common reveal. Coordinates are in metres relative
 // to the seated eye. The deep laminated edge is part of the cab, so it keeps
 // correct parallax at the furthest left and right viewing angles.
@@ -184,7 +201,7 @@ export function driver(gl){
  card(-.363,-.002,.294,.163,-.033,[.002,.685,.998,.002]);
  for(let j=0;j<8;j++){
     let u=(j%4)*168+7,v=538+111*(j>>2);
-    card(-.097-.031+(j%2)*.062,.067-(j>>1)*.0376,.054,.03,-.026,[u/1024,(v+97)/768,(u+155)/1024,v/768])
+    card(keyX(j),keyZ(j),.054,.03,-.026,[u/1024,(v+97)/768,(u+155)/1024,v/768])
  }
  card(.099,-.0416,.057,.031,-.04,[.671,.997,.991,.699]);
  function needle(x,z,r,c){

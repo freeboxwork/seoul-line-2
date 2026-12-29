@@ -46,7 +46,7 @@ vec3 beamGlow(vec4 lamp,float depth){
  if(z<lamp.z-max(.0000026,.00185*lamp.w))return vec3(0.);
  vec3 center=textureLod(img,lamp.xy,0.).rgb;
  float seen=smoothstep(.39,.883,center.r+.057);
- float strength=seen*(.29+.71*smoothstep(.00015,.004,lamp.w));
+ float strength=seen*(.29+.38*smoothstep(.00015,.004,lamp.w));
  float r=length(axis);
  float fog=.303*exp(-r*.58)+.325*exp(-r*r*.45);
  float streak=.092*exp(-axis.x*.226-axis.y*4.6);

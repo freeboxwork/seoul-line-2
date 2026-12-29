@@ -2,6 +2,7 @@ import {doorText,carCount,routeLabel,routeName,codeOf,windowStart,departureFor,c
 import {clock,clamp,formatMetres,label} from './sim.js';
 import {centimetres,preciseCm,onTimeSeconds,stopReading} from './evaluation.js';
 import {arrivalForecast} from './arrival.js';
+import {beamLabels} from './cab-systems.js';
 import {leverDisplay} from './lever.js';
 import {firstDrive} from './first-drive.js';
 import {speedDial,rankFor,gradeGuide,medal} from './instruments.js';
@@ -22,6 +23,12 @@ export function routeImage(panel,route){
  else panel.style.setProperty('--panorama','var(--scene-'+key+')')
 }
 const icons={
+ idea:'M9 17h6c0-3.5 3.25-3.7 3.25-8a6.25 6.25 0 1 0-12.5 0C5.75 13.3 9 13.5 9 17ZM9.5 20h5M11 22h2M12 17v-5l-2-2m2 2 2-2',
+ ignition:'M12 2v9M6.5 5.4a8.8 8.8 0 1 0 11 0',
+ headlights:'M12 5c4.8 0 10 2 10 7s-5.2 7-10 7c-2.4-3.5-2.4-10.5 0-14ZM2 7h5M2 12h5M2 17h5',
+ headlightsLow:'M12 5c4.8 0 10 2 10 7s-5.2 7-10 7c-2.4-3.5-2.4-10.5 0-14ZM2 10l5-3M2 15l5-3M2 20l5-3',
+ headlightsOff:'M12 5c4.8 0 10 2 10 7 0 1.85-.68 3.29-1.86 4.36M16.4 18.34c-1.42.43-2.96.66-4.4.66a13 13 0 0 1-1.75-8M2 12h4M2 17h5M3 3l18 18',
+ horn:'M3 10h4l9-5v14l-9-5H3zM7 10v4M6 14l1.5 5h3l-1.2-4M19 9a5 5 0 0 1 0 6M21 6a9 9 0 0 1 0 12',
  devices:'M11 19H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v1M8 16h1M15 9h5a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2M17 19h1',
  sun:'M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.45 1.45m11.3 11.3 1.45 1.45m0-14.2-1.45 1.45m-11.3 11.3L4.9 19.1',
  external:'M6 18 18 6M7 6h11v11',
@@ -97,6 +104,9 @@ function forecastText({status,delta}){
 }
 function cue(s){
  const {state,auto,assist,timer,target}=s;
+ if(!s.cab.ready)return s.cab.power==='off'?
+   ['ignition','열차 전원이 꺼져 있어요','전원 버튼이나 O 키를 눌러 주세요.']:
+   ['ignition','운전 준비 중','계기판을 점검하고 있어요.','',s.cab.progress];
  const last=s.stopsMade.at(-1),guided=auto||assist;
  const manual=!guided;
  const report=last?(last.recovered?'복구 전 ':'')+position(last.cm).replace(/ 전$/,' 미달'):'';
@@ -213,11 +223,12 @@ export function interfaceFor(sim,opt,sound,routes){
  }
  function update(){
    if(clean)return;
-   const s=sim,{auto,state,kph,waiting,idx,target}=s;
+   const s=sim,{auto,state,kph,waiting,idx,target,cab}=s;
    const hold=waiting||s.complete;
    const control=auto||s.assisting?s.notch:s.request;
    const base=s.firstDisplayed;
-   const key=[service(),idx,state,auto,s.assist,s.rate,control,s.assisting,s.limit,s.zone,sound.enabled,opt.view,!!document.fullscreenElement,!!s.overspeed,s.timer>=3,s.willPass,s.continuous,s.untimed].join('/');
+   const beam=cab.beam,invite=cab.meeting&&!cab.meeting.answered;
+   const key=[service(),idx,state,auto,s.assist,s.rate,control,s.assisting,s.limit,s.zone,sound.enabled,opt.view,!!document.fullscreenElement,!!s.overspeed,s.timer>=3,s.willPass,s.continuous,s.untimed,cab.power,beam,cab.horn,invite].join('/');
    if(key!==previous){
      previous=key;
      $('hud').classList.toggle('side-view',opt.view===3);
@@ -231,10 +242,23 @@ export function interfaceFor(sim,opt,sound,routes){
      $('margin').hidden=s.untimed&&!s.willPass;
      put('nextKind',hold?'이번 역':s.willPass?'통과역':'다음 역');
      put('rate',s.rate+'×');quick('rate').dataset.fast=s.rate>1;
-     put('limit',s.limit);put('pilot',auto?'자동 운전':s.assisting?'자동 제동':s.assist?'정차 보조':'수동 운전');
+     put('limit',s.limit);put('pilot',!cab.ready?cab.power==='off'?'전원 꺼짐':'준비 중':auto?'자동 운전':s.assisting?'자동 제동':s.assist?'정차 보조':'수동 운전');
+     $('hud').dataset.supply=cab.power;
+     pressed($('ignitionBtn'),cab.power!=='off');pressed($('lightsBtn'),cab.lights);
+     const lamp=$('lightsBtn');
+     lamp.dataset.beam=beam;
+     put('beamLabel',beamLabels[beam]);
+     lamp.setAttribute('aria-label',beam==='off'?beamLabels[beam]:'전조등 · '+beamLabels[beam]);
+     lamp.title=beam==='auto'?'맞은편 열차가 지나면 상향등으로 돌아와요. 누르면 꺼져요. (I)':'전조등 (I) · 상향등 → 끔 → 하향등 → 상향등';
+     glyph(lamp.firstElementChild,beam==='off'?'headlightsOff':beam==='high'?'headlights':'headlightsLow');
+     $('ignitionBtn').disabled=cab.power==='starting'||s.complete;
+     $('ignitionBtn').title=cab.ready?'열차 전원 끄기 (O) · 역에서 문을 닫고 중립일 때':'열차 전원 켜기 (O)';
+     $('lightsBtn').disabled=$('hornBtn').disabled=$('doorBtn').disabled=!cab.ready||s.complete;
+     $('hornBtn').classList.toggle('sounding',cab.horn);
+     $('hornBtn').classList.toggle('invite',!!invite);
      put('area',(s.continuous?'∞ ':'')+s.zone);
      $('limitPointer').setAttribute('transform','rotate('+(s.limit*2.4-120)+' 90 90)');
-     displayLever(control,hold||state==='missed',opt.view===3);
+     displayLever(control,!cab.ready||hold||state==='missed',opt.view===3,cab.ready);
      put('gear',label(control));put('force',hold?'정차':control===-8?'비상':control===0?'중립':control>0?'가속':'제동');
      for(let j=0;j<12;j++){
         const t=j-7;
@@ -404,7 +428,9 @@ export function interfaceFor(sim,opt,sound,routes){
     $('resume').innerHTML=icon(done?'restart':'play')+(done?'다시 운전하기':'운행 계속');
     $('replayGuide').lastElementChild.textContent=s.waiting||s.state==='missed'?'다음 출발 때 첫 운전 가이드 보기':'첫 운전 가이드 다시 보기';
     tab(done?'result':'trip');
-    $('assist').checked=s.assist;$('drops').checked=opt.rain;$('snow').checked=opt.snow;
+    $('assist').checked=s.assist;$('manualStart').checked=s.cab.manualStart;
+    $('hornGreetings').checked=s.cab.hornGreetings;
+    $('drops').checked=opt.rain;$('snow').checked=opt.snow;
     $('doorMonitor').checked=opt.doorMonitor;
     $('season').value=opt.season;$('koreaTime').checked=opt.koreaTime;
     $('autoLook').checked=opt.autoLook;$('minimap').checked=opt.minimap;

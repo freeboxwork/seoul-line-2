@@ -172,6 +172,41 @@ export class Sound {
    this.transient(delay,.167,416,gain,'noise',p,97);
    this.transient(delay,.054,2700,gain*.23,'noise',p,518);
  }
+ // Two air reeds share a valve. Open it just once per press, then let
+ // pressure fall away on release. Both paths use the existing tunnel bus.
+ horn(distance=null){
+   const c=this.ctx,t=c.currentTime,other=distance!==null;
+   const pan=other?-.56:-.045;
+   const volume=other?.205/(1+distance/275):.234;
+   const envelope=this.gain(0,this.position(pan,this.effects));
+   const throat=this.filter('lowpass',other?1860:3150,.69,envelope);
+   const gain=envelope.gain;
+   gain.setValueAtTime(.0001,t);
+   gain.linearRampToValueAtTime(volume,t+.041);
+   gain.linearRampToValueAtTime(volume*.85,t+.116);
+   this.transient(0,.129,1180,volume*.48,'noise',pan,530);
+   this.reed??=c.createPeriodicWave(new Float32Array(10),
+     Float32Array.of(0,.84,.66,.48,.27,.13,.17,.085,.052,.026));
+   const voices=(other?[391,491]:[363,456]).map((f,i)=>{
+     const o=c.createOscillator(),start=t+.012*i;
+     o.setPeriodicWave(this.reed);o.connect(this.gain(i?.72:1,throat));
+     o.frequency.setValueAtTime(f*.944,start);
+     o.frequency.exponentialRampToValueAtTime(f*1.004,start+.052);
+     o.frequency.exponentialRampToValueAtTime(f,start+.122);
+     o.start(start);this.remember(o);return {o,f}
+   });
+   const release=at=>{
+     const end=Math.max(t+.16,at);
+     gain.setValueAtTime(volume*.85,end);
+     gain.exponentialRampToValueAtTime(.0001,end+.154);
+     for(const {o,f} of voices){
+       o.frequency.setTargetAtTime(f*.954,end,.062);
+       o.stop(end+.16)
+     }
+   };
+   if(other)release(t+.27);
+   else this.releaseHorn=()=>{this.releaseHorn=null;release(c.currentTime)}
+ }
  cacheVoice(name){
    const id=String(name);
    if(this.buffers[id])return Promise.resolve(this.buffers[id]);
@@ -218,11 +253,23 @@ export class Sound {
  }
  event(id,sim){
    if(id==='reset'){
+     this.releaseHorn=null;
      this.paStop();for(const n of this.nodes)n.stop();
      this.gear=new RunningGear();return
    }
+   if(id==='hornOff'){this.releaseHorn?.();return}
    if(!this.enabled||!this.ctx||this.paused)return;
    switch(id){
+     case 'hornOn':if(!this.releaseHorn)this.horn();break;
+     case 'greeting':this.horn(sim.cab.greeting.distance);break;
+     case 'startup':
+        this.strike(.19,.26);
+        this.transient(.063,1.47,56,.078,'sine',-.18,115);
+        this.transient(.115,1.35,208,.182,'noise',.13,671);
+        this.strike(-.25,.155,.37);break;
+     case 'powerOn':this.transient(0,.245,927,.061);break;
+     case 'powerOff':this.strike(.22,.21);this.transient(.01,.54,92,.046,'sine',0,41);break;
+     case 'headlights':this.strike(-.23,.095);break;
      case 'notch':this.strike(.39,.156);break;
      case 'mode':this.transient(0,.125,818,.049);break;
      case 'departure':
@@ -319,11 +366,11 @@ export class Sound {
     set('deck',bridge*roll*floor*(.27+.36*velocity)*grain,106+v*1.14);
     set('inside',tunnel*roll*(.277+.34*velocity),129+3.1*v);
     set('outside',(1-tunnel)*velocity*(cabin ? .028 : .056)*(1-station*.74),775+v*28);
-    set('air',.055+.051*sim.open+station*.032,322+sim.open*164);
+    set('air',.055*sim.cab.progress+.051*sim.open+station*.032,322+sim.open*164);
     set('whoosh',pass*gaps*.49,207+velocity*117);
     set('traffic',pass*gaps*.157*relative,782+530*relative+99*gaps);
     set('rain',opt.rain?(1-station)*.031*(1-tunnel):0,5141);
-    set('idler',.0064,59.95);
+    set('idler',.0064*sim.cab.progress,59.95);
     const bend=curve*roll*(.59+.22*Math.sin(s*.49)+.19*Math.cos(wheel));
     set('flange',bend*.214,2080+v*9+37*Math.sin(s*.72));
     set('curve',bend*.007,1242+v*3.36+14*Math.sin(s*1.31));

@@ -29,7 +29,7 @@ try{
  await page.addInitScript(key=>{
    if(!sessionStorage.getItem('oldNoticeTest')){
       sessionStorage.setItem('oldNoticeTest','1');
-      localStorage.setItem(key,'arrival-2026-12-28');
+      localStorage.setItem(key,'ios-loading-2026-12-28');
    }
  },storage);
  const el=id=>page.locator('#'+id);
@@ -38,18 +38,29 @@ try{
  await el('updates').waitFor();
  assert.equal(await el('skipUpdates').isChecked(),false);
  const issue=page.locator('.newsBody > :first-child');
- assert.equal(await issue.locator('time').getAttribute('datetime'),'2026-12-28');
- assert.match(await issue.locator('h3').innerText(),/아이폰·아이패드 로딩/);
- assert.match(await issue.innerText(),/화면이 멈추거나 새로고침이 반복/);
- assert.equal(await issue.locator('b').innerText(),await el('graphicsRetry').textContent());
- assert.equal(await issue.locator('h3 svg').count(),1);
- const arrival=page.locator('.newsBody > :nth-child(2)');
+ assert.equal(await issue.locator('time').getAttribute('datetime'),'2026-12-29');
+ assert.equal(await issue.locator('.newsCredit').textContent(),'오스트랄로 피테쿠스님의 아이디어');
+ assert.equal(await issue.locator('.cabGuide dt svg').count(),3);
+ assert.deepEqual(await issue.locator('.cabGuide kbd').allTextContents(),
+    await page.locator('#controls .switches button').evaluateAll(buttons=>buttons.map(b=>b.getAttribute('aria-keyshortcuts'))));
+ const [power,lights,horn]=await issue.locator('.cabGuide dd').allTextContents();
+ assert.match(power,/문을 닫고.*중립.*메뉴 → 설정.*실제 운전 준비 절차/);
+ assert.match(lights,/상향등 → 끔 → 하향등.*자동 하향.*마지막 칸.*상향등/);
+ assert.match(horn,/메뉴 → 설정.*경적 인사.*금색.*짧게/);
+ assert.match(await issue.locator('.cabTry').textContent(),/메뉴 → 운행 구간 → 장면 바로 가기 → 잠실철교/);
+ const mobile=page.locator('.newsBody > [aria-labelledby=mobileTitle]');
+ assert.equal(await mobile.locator('time').getAttribute('datetime'),'2026-12-28');
+ assert.match(await mobile.locator('h3').innerText(),/아이폰·아이패드 로딩/);
+ assert.match(await mobile.innerText(),/화면이 멈추거나 새로고침이 반복/);
+ assert.equal(await mobile.locator('b').innerText(),await el('graphicsRetry').textContent());
+ assert.equal(await mobile.locator('h3 svg').count(),1);
+ const arrival=page.locator('.newsBody > [aria-labelledby=arrivalTitle]');
  assert.equal(await arrival.locator('h3').textContent(),'실시간 도착 예측 기능이 추가됐어요');
  const range='전후 '+onTimeSeconds+'초 이내';
  assert.equal(await arrival.locator('p').textContent(),
    '주행 중 왼쪽 위 시간표 아래에서 다음 역에 예정보다 얼마나 빠르거나 늦을지 확인할 수 있어요. 1초 차이부터 표시되며, 예정 시각 '+range+'는 정시로 인정돼요.');
  assert.deepEqual(await arrival.locator('p b').allTextContents(),['왼쪽 위 시간표 아래','1초 차이',range]);
- const timetable=page.locator('.newsBody > :nth-child(3)');
+ const timetable=page.locator('.newsBody > [aria-labelledby=timetableTitle]');
  assert.match(await timetable.innerText(),new RegExp(total+'개 구간 중 '+changed+'개'));
  assert.ok((await timetable.innerText()).includes('전후 3초에서 '+onTimeSeconds+'초로'));
  assert.equal(await el('updates').locator('h3').filter({hasText:'시간표'}).count(),1);
@@ -72,22 +83,24 @@ try{
       const bounds=x=>dialog.querySelector(x).getBoundingClientRect();
       const region=dialog.querySelector('.newsBody');
       return {fits:dialog.scrollWidth<=dialog.clientWidth+1&&region.scrollWidth<=region.clientWidth+1,
-        heading:bounds('time').top>=bounds('.newsBody').top&&bounds('#mobileTitle').bottom<=bounds('.newsBody').bottom,
+        heading:bounds('time').top>=bounds('.newsBody').top&&bounds('.newsCredit').bottom<=bounds('.newsBody').bottom,
+        guide:innerHeight<740||bounds('.cabTry').bottom<=bounds('.newsBody').bottom+1,
         actions:bounds('#newsDone').bottom<=innerHeight&&bounds('#skipUpdates').bottom<=innerHeight}
    });
-   assert.deepEqual(layout,{fits:true,heading:true,actions:true},width+'px');
    await page.screenshot({path:out+'updated-notice-'+width+'.jpg',quality:93,animations:'disabled'});
+   assert.deepEqual(layout,{fits:true,heading:true,guide:true,actions:true},width+'px');
  }
  await el('skipUpdates').check();await el('newsDone').click();
- assert.equal(await page.evaluate(k=>localStorage.getItem(k),storage),'ios-loading-2026-12-28');
+ assert.equal(await page.evaluate(k=>localStorage.getItem(k),storage),'cab-2026-12-29');
  await page.setViewportSize({width:1280,height:800});
  await page.reload();await ready();assert.ok(await el('updates').isHidden());
  if(await el('endLesson').isVisible())await el('endLesson').click();
  await page.keyboard.press('Escape');
  await page.locator('[data-tab=about]').click();await el('newsAgain').click();
  assert.ok(await issue.isVisible());assert.ok(await el('skipUpdates').isChecked());
+ assert.equal(await page.locator('.newsBody').evaluate(region=>region.scrollTop),0);
  await el('skipUpdates').uncheck();await el('newsClose').click();
  await page.reload();await ready();assert.ok(await el('updates').isVisible());
  assert.deepEqual(errors,[]);
- console.log('PASS iOS notice first, arrival forecast, time allocations, comparison tab, 6 screens, prior dismissal, suppress, reopen, cancel and revisit');
+ console.log('PASS cab guide, player credit, iOS, arrival forecast, timetable, comparison tab, 6 screens, prior dismissal, suppress, reopen, cancel and revisit');
 }finally{await browser.close()}

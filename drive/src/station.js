@@ -3,6 +3,7 @@ import {styleFor} from './architecture.js';
 import {canopyFor,roofStrips,truss,windows,pillar,backGates,rearWall,stair,islandModule,headBand,atrium,outerRoad,terminal,platformBackdrop,sideDeck,deckEnd} from './platform-parts.js';
 import {openAir,doorSide,carCount} from './services.js';
 import {doorCentre,screenLeaf} from './consist.js';
+import {samseongColumn,samseongBay,samseongServices,samseongLights,samseongTrackLights,samseongMonitors} from './samseong.js';
 const iron=0x646867,steel=0xb6b7b3,cream=0xe8e6dc,white=0xffffff,black=0x20272a;
 const line=0x00875a;
 const bayOffset=1.622,bayPitch=8.336,signOffset=.76;
@@ -278,15 +279,19 @@ function platformScreen(r,lo,hi,side,id,detail,belongs){
  function fixed(a,b,end,poster){
     const span=b-a;
     if(span<=0)return;
-    const count=Math.max(1,Math.ceil(span/2.12));
+    // Keep one clear end pane in the driver's sightline to the monitors.
+    const monitor=stop.id===219&&b===hi&&!o;
+    const count=Math.max(1,Math.ceil(span/(monitor?4:2.12)));
     for(let i=0;i<count;i++){
        const start=a+span*i/count,finish=a+span*(i+1)/count;
        if(!belongs(start))continue;
        if(i>0||start===lo)post(start,.078,steel);
        r.wall(start,finish,q(1.842),1.218,top,0x567376,M.glass,o);
        if(end){
-          r.wall(start,finish,q(1.833),2.177,2.239,0xc2cecb,M.paint,o);
-          r.wall(start,finish,q(1.833),2.149,2.158,0x96ada8,M.paint,o);
+          if(!monitor||i!==count-1){
+             r.wall(start,finish,q(1.833),2.177,2.239,0xc2cecb,M.paint,o);
+             r.wall(start,finish,q(1.833),2.149,2.158,0x96ada8,M.paint,o)
+          }
           r.box((start+finish)*.5,q(1.846),1.393,.104,.131,finish-start,iron,M.metal,o)
        }
     }
@@ -343,8 +348,10 @@ function platformScreen(r,lo,hi,side,id,detail,belongs){
 // share the central floor, ceiling and furnishings, but have their own doors.
 function island(r,lo,hi,lower,upper,id,detail,belongs){
  const style=profile(r,id);
+ const samseong=style.id===219;
  const junction=style.form==='junction',twin=style.form==='twin';
  const [accent,wall,roof,bulb]=style.colors;
+ if(samseong&&belongs(hi-.72))samseongMonitors(r,hi);
  for(const end of [lo,hi]){
     if(!belongs(end))continue;
     if(twin)truss(r,end,style,true);
@@ -373,7 +380,7 @@ function island(r,lo,hi,lower,upper,id,detail,belongs){
     if(twin)roofStrips(r,s,e,style);
     else r.plane(s,e,-10.65,10.65,5.89,roof,M.tunnel,.5,.79);
     r.plane(s,e,-5.54,5.54,1.161,style.floor,style.paving,.5,.94);
-    if(!twin)r.plane(s,e,-5.37,5.37,4.266,style.soffit,M.ceiling,.5);
+    if(!twin)r.plane(s,e,-5.37,5.37,4.266,style.soffit,samseong?M.concrete:M.ceiling,.5);
     for(const side of [-1,1]){
        const o=side>0?1:0,q=x=>side*x;
        if(junction)outerRoad(r,s,e,side,o,style,id);
@@ -386,8 +393,11 @@ function island(r,lo,hi,lower,upper,id,detail,belongs){
        }else{
           r.wall(s,e,q(-3.245),-.653,5.901,wall,style.tiles,o);
           r.slab(s,e,q(-3.188),2.419,.121,.15,line,M.paint,o);
-          r.slab(s,e,q(-3.103),3.792,.284,.672,accent,M.rib,o);
-          r.slab(s,e,q(-3.001),3.439,.239,.062,bulb,M.diffuser,o);
+          if(samseong)samseongServices(r,s,e,side,o,detail);
+          else{
+             r.slab(s,e,q(-3.103),3.792,.284,.672,accent,M.rib,o);
+             r.slab(s,e,q(-3.001),3.439,.239,.062,bulb,M.diffuser,o);
+          }
           r.slab(s,e,q(-2.736),.114,1.009,1.362,0x897f71,M.tunnel,o);
           for(let h of [1.023,1.363,1.701])r.slab(s,e,q(-3.074),h,.306,.113,iron,M.brushed,o);
        }
@@ -407,11 +417,15 @@ function island(r,lo,hi,lower,upper,id,detail,belongs){
  }
  for(let s=lo+1.53;s+1.49<hi;s+=3.01){
     if(!belongs(s))continue;
-    for(const side of [-1,1])lightGrid(r,s,x=>x*side,side>0?1:0,bulb,twin,detail,style)
+    for(const side of [-1,1]){
+       if(samseong)samseongLights(r,s,x=>x*side,side>0?1:0,bulb,detail);
+       else lightGrid(r,s,x=>x*side,side>0?1:0,bulb,twin,detail,style)
+    }
  }
  for(let j=0,p=lo+bayOffset;p<hi-1;++j,p+=bayPitch){
     if(!belongs(p))continue;
-    if(twin){truss(r,p,style);pillar(r,p,0,.5,style,1.165,8.49,.87)}
+    if(samseong){samseongColumn(r,p,detail);samseongTrackLights(r,p,detail)}
+    else if(twin){truss(r,p,style);pillar(r,p,0,.5,style,1.165,8.49,.87)}
     else if(style.form!=='arch'&&style.form!=='closet')pillar(r,p,0,.5,style);
     if(style.form==='city'){
        r.box(p-.644,0,2.621,.738,1.375,.073,silver,M.brushed,.5);
@@ -435,6 +449,7 @@ function island(r,lo,hi,lower,upper,id,detail,belongs){
        }
     }
     if(p>hi-7)continue;
+    if(samseong&&samseongBay(r,p,j,id,bayPitch,detail))continue;
     if(p+8.336<hi&&islandModule(r,p,j,id,style))continue;
     const w=j%2===0;
     if(w){

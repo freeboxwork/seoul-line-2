@@ -1,5 +1,6 @@
 // Calibration for this game, in metres, whole timetable seconds and points.
 export const preciseCm=30, onTimeSeconds=5;
+export const earlyLoss=6, lateLoss=3; // Punctuality points per second outside the grace period.
 export const centimetres=m=>Math.sign(m)*Math.round(Math.abs(m)*100+1e-7)||0;
 // One sign convention for the approach, original stop and recovered stop.
 export function stopReading(s){
@@ -51,7 +52,8 @@ export class Ride {
 export function evaluateStop({error,late,comfort,auto,assist,recovered,penalty,ebUsed},previous=0){
  const cm=centimetres(error);
  const precision=recovered?0:score(100-.4*Math.abs(cm));
- const punctuality=late===null?null:score(100-3*Math.max(0,Math.abs(late)-onTimeSeconds));
+ const rate=late<0?earlyLoss:lateLoss;
+ const punctuality=late===null?null:score(100-rate*Math.max(0,Math.abs(late)-onTimeSeconds));
  const streak=!auto&&!recovered&&Math.abs(cm)<=preciseCm?previous+1:0;
  const bonus=Math.max(0,streak-1)*(assist?1:2);
  const deductions=Math.round(penalty+(ebUsed?12:0));

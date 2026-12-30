@@ -85,14 +85,15 @@ export class Builder {
      return [vadd(l,u,-h/2),vadd(t,u,-h/2),vadd(t,u,h/2),vadd(l,u,h/2)]};
    this.shell(ring(a),ring(b),col,m,caps,ao);
  }
- pipe(a,b,r,col,m=3,n=8,caps=false){
+ // A wrapped label runs along the pipe in U and once around it in V.
+ pipe(a,b,r,col,m=3,n=8,caps=false,uv=null){
    const z=unit(sub(b,a)),x=unit(cross(z,Math.abs(z[1])<.96?up:side)),y=cross(z,x);
    this.reserve(2*(n+1),6*n);
-   let prev;
    for(let j=0;j<=n;j++){
      const ang=2*Math.PI*j/n,dir=vadd(x.map(e=>e*Math.cos(ang)),y,Math.sin(ang)),
         p=vadd(a,dir,r),q=vadd(b,dir,r),k=this.n,i=this.t,t=this.idx;
-     this.vertex(p,dir,0,j/n,col,m);this.vertex(q,dir,1,j/n,col,m);
+     const v=uv?uv[1]+(uv[3]-uv[1])*j/n:j/n;
+     this.vertex(p,dir,uv?uv[0]:0,v,col,m);this.vertex(q,dir,uv?uv[2]:1,v,col,m);
      if(j){
         t[i]=k-2;t[i+1]=k;t[i+2]=k+1;t[i+3]=k-2;t[i+4]=k+1;t[i+5]=k-1;this.t+=6;
      }

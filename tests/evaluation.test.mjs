@@ -22,13 +22,12 @@ test('symmetric centimetres and a bonus only for consecutive player stops',()=>{
   assert.equal(mark({error:2.5}).precision,0);
 });
 
-test('timetable compares both early and late arrivals with the displayed scheduled second',()=>{
-  for(const sign of [-1,1]){
-    assert.equal(mark({late:sign*5}).punctuality,100);
-    assert.equal(mark({late:sign*6}).punctuality,97);
-    assert.equal(mark({late:sign*18}).punctuality,61);
-    assert.equal(mark({late:sign*65}).punctuality,0);
-  }
+test('only seconds outside the on-time window cost points, twice as many when early',()=>{
+  for(const [late,points] of [[-22,0],[-21,4],[-18,22],[-10,70],[-6,94],[-5,100],
+      [0,100],[5,100],[6,97],[10,85],[18,61],[38,1],[39,0]])
+    assert.equal(mark({late}).punctuality,points,'arrival offset '+late);
+  assert.equal(mark({late:-10}).points,91);
+  assert.equal(mark({late:10}).points,96);
   assert.equal(mark({comfort:50}).points,85);
   assert.equal(mark({penalty:3,ebUsed:true}).points,85);
   assert.equal(mark({penalty:300}).points,0);
@@ -53,6 +52,7 @@ test('real arrival chain, rollover to next leg, incident interruption and reset'
     const o=sim.stopsMade[i];
     assert.equal(o.cm,[2,-10,24,29][i]);
     assert.equal(o.late,[0,-8,0,9][i]);
+    assert.equal(o.punctuality,[100,82,100,88][i]);
     assert.equal(o.streak,i+1);assert.equal(o.bonus,2*i);
     sim.door();until(()=>sim.state==='dwell');
     if(i<3){

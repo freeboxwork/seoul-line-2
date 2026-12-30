@@ -3,7 +3,7 @@ import {chromium} from 'playwright-core';
 import {mkdirSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {gameTimetable,stamp} from '../drive/src/timetable.js';
-import {onTimeSeconds} from '../drive/src/evaluation.js';
+import {onTimeSeconds,earlyLoss,lateLoss} from '../drive/src/evaluation.js';
 import network from '../drive/data/network.json' with {type:'json'};
 
 const url=process.argv[2]||'http://127.0.0.1:4176/';
@@ -29,7 +29,7 @@ try{
  await page.addInitScript(key=>{
    if(!sessionStorage.getItem('oldNoticeTest')){
       sessionStorage.setItem('oldNoticeTest','1');
-      localStorage.setItem(key,'ios-loading-2026-12-28');
+      localStorage.setItem(key,'cab-2026-12-29');
    }
  },storage);
  const el=id=>page.locator('#'+id);
@@ -37,7 +37,19 @@ try{
  await page.goto(url);await ready();
  await el('updates').waitFor();
  assert.equal(await el('skipUpdates').isChecked(),false);
- const issue=page.locator('.newsBody > :first-child');
+ const latest=page.locator('.newsBody > :first-child');
+ assert.equal(await latest.locator('time').getAttribute('datetime'),'2026-12-30');
+ assert.match(await latest.innerText(),/공사 중인 삼성역/);
+ assert.equal(await latest.locator('.newsCredit').textContent(),'귀요미님의 아이디어');
+ const early=page.locator('.newsBody > [aria-labelledby=earlyTitle]');
+ assert.equal(await early.locator('.newsCredit').textContent(),'flying_anchovy님의 피드백');
+ const copy=await early.innerText();
+ for(const phrase of ['전후 '+onTimeSeconds+'초까지는 정시','조착은 초당 '+earlyLoss+'점',
+     '지연은 초당 '+lateLoss+'점','10초 일찍 도착하면 정시성은 70점','자유 운전에는 시간 감점이 없어요'])
+   assert.ok(copy.includes(phrase),phrase);
+ assert.equal(await el('earlyRule').textContent(),earlyLoss+'점');
+ assert.equal(await el('lateRule').textContent(),lateLoss+'점');
+ const issue=page.locator('.newsBody > [aria-labelledby=cabTitle]');
  assert.equal(await issue.locator('time').getAttribute('datetime'),'2026-12-29');
  assert.equal(await issue.locator('.newsCredit').textContent(),'오스트랄로 피테쿠스님의 아이디어');
  assert.equal(await issue.locator('.cabGuide dt svg').count(),3);
@@ -84,14 +96,14 @@ try{
       const region=dialog.querySelector('.newsBody');
       return {fits:dialog.scrollWidth<=dialog.clientWidth+1&&region.scrollWidth<=region.clientWidth+1,
         heading:bounds('time').top>=bounds('.newsBody').top&&bounds('.newsCredit').bottom<=bounds('.newsBody').bottom,
-        guide:innerHeight<740||bounds('.cabTry').bottom<=bounds('.newsBody').bottom+1,
+        guide:innerHeight<740||bounds('[aria-labelledby=earlyTitle] p:last-child').bottom<=bounds('.newsBody').bottom+1,
         actions:bounds('#newsDone').bottom<=innerHeight&&bounds('#skipUpdates').bottom<=innerHeight}
    });
    await page.screenshot({path:out+'updated-notice-'+width+'.jpg',quality:93,animations:'disabled'});
    assert.deepEqual(layout,{fits:true,heading:true,guide:true,actions:true},width+'px');
  }
  await el('skipUpdates').check();await el('newsDone').click();
- assert.equal(await page.evaluate(k=>localStorage.getItem(k),storage),'cab-2026-12-29');
+ assert.equal(await page.evaluate(k=>localStorage.getItem(k),storage),'samseong-2026-12-30');
  await page.setViewportSize({width:1280,height:800});
  await page.reload();await ready();assert.ok(await el('updates').isHidden());
  if(await el('endLesson').isVisible())await el('endLesson').click();
@@ -102,5 +114,5 @@ try{
  await el('skipUpdates').uncheck();await el('newsClose').click();
  await page.reload();await ready();assert.ok(await el('updates').isVisible());
  assert.deepEqual(errors,[]);
- console.log('PASS cab guide, player credit, iOS, arrival forecast, timetable, comparison tab, 6 screens, prior dismissal, suppress, reopen, cancel and revisit');
+ console.log('PASS Samseong, early deductions, cab guide, player credits, iOS, arrival forecast, timetable, comparison tab, six screens, prior dismissal, suppress, reopen, cancel and revisit');
 }finally{await browser.close()}

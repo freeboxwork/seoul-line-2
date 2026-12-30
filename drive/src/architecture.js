@@ -22,7 +22,7 @@ const profiles={
 216:[0x915568,0xead8bc,0xbdb8b7,0xc6b89e,'stone', 'plain', 'square', -1,'rose',    '분홍빛 상단 띠와 베이지색 석재, 환승 안내'],
 217:[0xb4bcbf,0xe3e1da,0xc4ccd0,0xcdc8c0,'panel', 'small', 'square',  1,'split',   '밝은 벽의 회색 하단과 흰색 상단, 설비함'],
 218:[0x774640,0xe2dfda,0xaea69b,0xa99f90,'panel', 'band',  'square', -1,'sport',   '적갈색 상단과 백색 벽 패널, 황색 유도선'],
-219:[0x8c6761,0xe1ddd1,0x9fa3a0,0xd6cfc1,'panel', 'band',  'steel',   0,'duct',    '상부 노출 설비와 금속 기둥, 밝은 바닥'],
+219:[0x727c7b,0xd6d2bb,0xaaa69b,0xd6cfc1,'square','band',  'steel',   0,'duct',    '노출 배관과 작업등, 검정·노랑 줄무늬 지지대와 역명 기둥'],
 220:[0x454547,0xdedbd4,0xbeb8a7,0xbba58f,'panel', 'small', 'black',  -1,'square',  '흰색 사각 기둥과 검은 안내판, 황갈색 바닥'],
 221:[0x865047,0xabc5b0,0xb5b4aa,0xc0ae9c,'square','small', 'square',  0,'gallery', '녹색 유리 타일, 적갈색 띠와 벽면 광고함'],
 222:[0x939b9e,0xe2e2d9,0xbac1c1,0xb2a69a,'panel', 'small', 'square',  1,'stairs',  '밝은 계단 벽과 노란 출구 표지, 가로 유도선'],

@@ -3,6 +3,7 @@ import {beamLabels} from './cab-systems.js';
 import {stopReading} from './evaluation.js';
 import {clock,label,formatMetres,clamp,smooth} from './sim.js';
 import {styleFor} from './architecture.js';
+import {samseongSigns} from './samseong.js';
 export function canvas(w,h){
   const el=document.createElement('canvas');el.width=w;el.height=h;return el.getContext('2d',{alpha:true})
 }
@@ -249,6 +250,8 @@ export function signAtlas(route,scale=1){
       }
     });
  }
+ const samseong=route.stations.findIndex(o=>o.id===219);
+ if(samseong>=0)samseongSigns(sign,c,route.stations[samseong-1],route.stations[samseong+1]);
  sign('alert',440,104,'#282932',(t,b,d)=>{
     t('⚠',53,45,63,amber);t('발빠짐 주의!',243,32,36,amber);
     t('Watch your step',238,77,21,'#fff')

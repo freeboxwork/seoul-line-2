@@ -2,7 +2,7 @@ import {$,onDismiss} from './ui.js';
 
 // Dismissal belongs to this issue of the bulletin, separately from the tutorial.
 const issue='seoul-line-2.updates';
-const version='cab-2026-12-29';
+const version='samseong-2026-12-30';
 
 export function updateNotice(sim,refresh){
   const dialog=$('updates'),skip=$('skipUpdates'),warning=$('newsStorage');

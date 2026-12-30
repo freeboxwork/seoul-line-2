@@ -12,7 +12,9 @@ import {alignment} from '../drive/src/path.js';
 import {traceBlocks,consistSegments} from '../drive/src/map-detail.js';
 import {openAir,doorSide,carCount,codeOf,guideDeparture,departureFor,connections,transferName} from '../drive/src/services.js';
 import {interiorStyles,styleFor} from '../drive/src/architecture.js';
-import {movingDoors} from '../drive/src/rail.js';
+import {movingDoors,SECTION,Strip} from '../drive/src/rail.js';
+import {platform} from '../drive/src/station.js';
+import {Builder,M} from '../drive/src/mesh.js';
 import {doorCentre,screenLeaf} from '../drive/src/consist.js';
 import {signAtlas,boardDestination,viaStations} from '../drive/src/labels.js';
 import {gameTimetable} from '../drive/src/timetable.js';
@@ -278,6 +280,8 @@ test('full sign sheets pack without shared pixels or missing stop art',()=>{
   try{
     for(const r of [short,...services]){
       const {tiles}=signAtlas(r);
+      for(const tag of ['ssPillar','ssReturn','ssSleeve','ssWorks','ssPanel','ssCctv'])
+        assert.equal(!!tiles[tag],r.stations.some(o=>o.id===219),tag);
       for(let i=0;i<r.stations.length;i++)for(const prefix of ['name','other','local','exit','carNext','green','clock','returnClock'])assert.ok(tiles[prefix+i]);
       const used=[];
       for(const [l,b,r,t] of new Set(Object.values(tiles))){
@@ -287,6 +291,40 @@ test('full sign sheets pack without shared pixels or missing stop art',()=>{
       }
     }
   }finally{delete globalThis.document}
+});
+
+test('Samseong work bays clear both passenger lanes and end monitors stay behind the screens',()=>{
+  // Only the construction sleeves, hoardings and monitor status panel use
+  // these test UVs. Inspect the actual generated vertices at both LODs.
+  const tiles={ssSleeve:[.1,.12,.2,.06],ssWorks:[.3,.12,.4,.06],ssPanel:[.5,.12,.6,.06]};
+  for(const r of services.slice(0,2))for(const detail of [false,true]){
+    const path=alignment(r);
+    for(const id of [219,216]){
+      const i=r.stations.findIndex(o=>o.id===id),stop=r.stations[i];
+      const lo=stop.s-r.lead-stop.length/2,hi=lo+stop.length;
+      const counts=[0,0,0];
+      for(let start=Math.floor(lo/SECTION)*SECTION;start<hi;start+=SECTION){
+        const mesh=new Builder();
+        platform(new Strip(mesh,path,tiles),start,start+SECTION,lo,hi,i,detail);
+        for(let j=0;j<mesh.n;j++){
+          const mat=mesh.b[j*32+27],k=j*8;
+          if(mat!==M.sign&&mat!==M.display)continue;
+          const u=mesh.f[k+3],v=mesh.f[k+4];
+          if(v<.05||v>.13||u<.05||u>.65)continue;
+          const group=Math.floor((u-.05)/.2),s=mesh.f[k+5],f=path.frame(s);
+          const x=(mesh.f[k]-f.p[0])*f.r[0]+(mesh.f[k+2]-f.p[2])*f.r[2];
+          assert.ok(s>lo&&s<hi);
+          if(group<2)assert.ok(Math.min(-x,x-f.op)>5,'keep the passenger path open');
+          else assert.ok(x<-1.91&&s>stop.s,'monitor must not penetrate the glass');
+          counts[group]++;
+        }
+      }
+      if(id===219){
+        assert.ok(counts[0]>0&&counts[1]>0,'striped uprights and signs');
+        assert.equal(counts[2],4,'one monitor stack per driving direction')
+      }else assert.deepEqual(counts,[0,0,0])
+    }
+  }
 });
 
 test('automatic service completes all 102 stops with stationary door cycles and no skipped timetable calls',()=>{

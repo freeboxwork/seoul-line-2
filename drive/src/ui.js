@@ -1,6 +1,6 @@
 import {doorText,carCount,routeLabel,routeName,codeOf,windowStart,departureFor,connectingTrip} from './services.js';
 import {clock,clamp,formatMetres,label} from './sim.js';
-import {centimetres,preciseCm,onTimeSeconds,stopReading} from './evaluation.js';
+import {centimetres,preciseCm,onTimeSeconds,earlyLoss,lateLoss,stopReading} from './evaluation.js';
 import {arrivalForecast} from './arrival.js';
 import {beamLabels} from './cab-systems.js';
 import {leverDisplay} from './lever.js';
@@ -206,6 +206,7 @@ export function interfaceFor(sim,opt,sound,routes){
  choose(0);
  $('marks').innerHTML='<i></i>'.repeat(12);
  put('cmRule','±'+preciseCm+' cm');put('timeRule','±'+onTimeSeconds+'초');
+ put('earlyRule',earlyLoss+'점');put('lateRule',lateLoss+'점');
  const nodes=Array.from(document.querySelectorAll('.node')),marks=Array.from($('marks').children);
  const quick=k=>document.querySelector('#quick [data-do='+k+']');
  function toast(text,len=1720){

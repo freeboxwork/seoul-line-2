@@ -1909,6 +1909,19 @@ radial-gradient(circle at 87% 72%,#ffffffc7 1.4px,transparent 2.9px);
     <button id="newsClose" type="button" data-icon="close" aria-label="업데이트 안내 닫기"></button>
   </div>
   <div class="newsBody" tabindex="0" role="region" aria-label="이번 업데이트 내용">
+    <section class="newsLead" aria-labelledby="samseongTitle">
+      <div class="newsHeading">
+        <h3 id="samseongTitle"><span data-icon="station"></span>공사 중인 삼성역을 만나 보세요</h3>
+        <time datetime="2026-12-30">2026년 12월 30일</time>
+      </div>
+      <p class="newsCredit"><span data-icon="idea"></span><span><b>귀요미</b>님의 아이디어</span></p>
+      <p>삼성역에 정차하면 <b>왼쪽 출입문</b> 너머로 줄무늬 지지대와 공사 가림막이 보여요. 직접 운전 중이라면 <b>객실(Q)</b>을 누르고 왼쪽을 바라보세요.</p>
+    </section>
+    <section class="newsLead" aria-labelledby="earlyTitle">
+      <h3 id="earlyTitle"><span data-icon="clock"></span>일찍 도착하면 감점이 커져요</h3>
+      <p class="newsCredit"><span data-icon="idea"></span><span><b>flying_anchovy</b>님의 피드백</span></p>
+      <p>예정 시각 <b>전후 5초까지는 정시</b>예요. 5초를 넘긴 시간만큼 정시성 점수에서 <b>조착은 초당 6점</b>, 지연은 초당 3점씩 빼요. 예를 들어 10초 일찍 도착하면 정시성은 <b>70점</b>이에요. 자유 운전에는 시간 감점이 없어요.</p>
+    </section>
     <section class="newsLead" aria-labelledby="cabTitle">
       <div class="newsHeading">
         <h3 id="cabTitle"><span data-icon="station"></span>운전 레버 위에 버튼 3개가 생겼어요</h3>
@@ -2167,7 +2180,7 @@ radial-gradient(circle at 87% 72%,#ffffffc7 1.4px,transparent 2.9px);
     <section id="keys" hidden>
       <button id="replayGuide" data-do="replayGuide" class="minor"><span data-icon="restart"></span><span>첫 운전 가이드 다시 보기</span></button>
       <p>처음에는 <b>자동 운전</b>으로 경로를 살펴보세요. 레버에서 원하는 단계를 누르거나 손잡이를 끌면 직접 운전으로 바뀝니다. 중립(N)을 넘어갈 때는 손을 떼고 다시 끌어 주세요.</p>
-      <p>왼쪽 위 시간표 아래에서 <b>몇 초 일찍 또는 늦게 도착할지</b> 확인하세요. 직접 운전할 때는 현재 속도와 남은 거리, 앞 구간의 제한 속도와 제동 시간을 반영해요. 예정 시각에서 앞뒤 5초까지는 정시로 인정해요.</p>
+      <p>왼쪽 위 시간표 아래에서 <b>몇 초 일찍 또는 늦게 도착할지</b> 확인하세요. 직접 운전할 때는 현재 속도와 남은 거리, 앞 구간의 제한 속도와 제동 시간을 반영해요. 예정 시각 전후 5초까지는 정시예요. 이 범위를 벗어나면 일찍 도착할 때 감점이 두 배예요.</p>
       <div class="guide">
         <div><kbd>W</kbd><kbd>S</kbd></div><div>가속 쪽 · 제동 쪽 <small>한 번에 한 단계, 길게 누르면 연속 조절</small></div>
         <div><kbd>Z</kbd><kbd>X</kbd></div><div>제동 풀기 · 가속 줄이기 <small>한 단계씩 줄이며 중립에서 멈춥니다.</small></div>
@@ -2326,7 +2339,7 @@ THE SOFTWARE.</pre></details>
         <p>제한 속도 초과와 비상 제동은 추가 감점되며 위치 복구 시 최대 30점입니다.</p>
         <p>직접 운전으로 정차 오차 <b id="cmRule"></b> 이내를 유지하면 두 번째 역부터 2점, 4점, 6점을 추가합니다. 정차 보조가 개입한 역은 보너스가 절반입니다. 자동 운전이나 위치 복구를 사용하면 연속 기록이 끊깁니다.</p>
         <p>급가속, 급제동과 갑작스러운 가속도 변화는 구간별 승객 만족도를 낮춥니다. Q로 승객의 움직임과 승하차 모습을 볼 수 있습니다.</p>
-        <p id="timedRule">게임 시간표의 도착 예정 시각에서 <b id="timeRule"></b>까지 정시입니다. 그보다 이르거나 늦으면 초당 3점씩 정시성 점수가 줄어듭니다.</p>
+        <p id="timedRule">도착 예정 시각에서 <b id="timeRule"></b>까지 정시입니다. 이 범위를 벗어난 시간만큼 정시성 점수에서 조착은 초당 <b id="earlyRule"></b>, 지연은 초당 <b id="lateRule"></b>씩 뺍니다.</p>
         </div>
       </details>
     </section>
@@ -2338,6 +2351,6 @@ THE SOFTWARE.</pre></details>
     <button class="primary" id="nextTrip" data-do="continueTrip" hidden>다음 운행<span id="nextGoal"></span><span data-icon="arrow"></span></button>
   </footer>
 </dialog>
-<script src="play.js?v=07cdd96a25a7"></script>
+<script src="play.js?v=13f62e2fb9f7"></script>
 </body>
 </html>

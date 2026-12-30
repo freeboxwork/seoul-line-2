@@ -11,6 +11,18 @@ export function controls(sim,opt,sound,ui,wipe,refresh,switchRoute,switchAt){
  const cab=sim.cab,manualStart='seoul-line2.manual-start',hornGreetings='seoul-line2.horn-greetings';
  try{if(localStorage.getItem(manualStart)==='on')cab.configure(true)}catch{}
  try{cab.setHornGreetings(localStorage.getItem(hornGreetings)==='on')}catch{}
+ const dispatchKey='seoul-line2.dispatch',voiceKey='seoul-line2.dispatch-voice';
+ try{
+   sound.radioEnabled=localStorage.getItem(voiceKey)!=='off';
+   if(localStorage.getItem(dispatchKey)==='on')sim.setDispatch(true)
+ }catch{}
+ function dispatchSettings(){
+   const enabled=!!sim.dispatch;
+   $('dispatch').checked=enabled;
+   $('dispatchVoice').checked=sound.radioEnabled;
+   for(const el of document.querySelectorAll('.tryDispatch,#dispatchVoice,[for="dispatchVoice"]'))el.hidden=!enabled
+ }
+ dispatchSettings();
  const keys={
    KeyO:'ignition',KeyI:'lights',KeyK:'horn',
    KeyW:'power',ArrowUp:'power',KeyS:'brake',ArrowDown:'brake',Space:'neutral',KeyE:'emergency',
@@ -97,6 +109,11 @@ export function controls(sim,opt,sound,ui,wipe,refresh,switchRoute,switchAt){
  }
  function action(name){
    if(name==='menu')name='pause';
+   if(name==='tryDispatch'){
+     if(!menu.open||!sim.dispatch)return;
+     begin(783);sim.dispatch.previewDelay();ui.update();refresh();
+     ui.toast('관제 체험 · N 키로 앞 열차를 확인하세요.');return
+   }
    if(name==='neutral'||name==='emergency'||name==='auto')release();
    if(name==='replayGuide'){
      if(!menu.open||sim.complete)return;
@@ -268,6 +285,16 @@ export function controls(sim,opt,sound,ui,wipe,refresh,switchRoute,switchAt){
    if(e.clientX<a.left||e.clientX>a.right||e.clientY<a.top||e.clientY>a.bottom)pause()
  });
  for(const [el,set] of Object.entries({
+   dispatch:input=>{
+     sim.setDispatch(input.checked);dispatchSettings();
+     $('settings').querySelector('[for="dispatch"]').scrollIntoView({block:'nearest'});
+     try{localStorage.setItem(dispatchKey,input.checked?'on':'off')}catch{}
+   },
+   dispatchVoice:input=>{
+     sound.radioEnabled=input.checked;
+     if(!input.checked)sound.radioStop();
+     try{localStorage.setItem(voiceKey,input.checked?'on':'off')}catch{}
+   },
    manualStart:input=>{
      cab.configure(input.checked);
      try{localStorage.setItem(manualStart,input.checked?'on':'off')}catch{}
@@ -339,6 +366,7 @@ export function controls(sim,opt,sound,ui,wipe,refresh,switchRoute,switchAt){
  document.addEventListener('focusin',e=>{if(e.target.closest('dialog[open]'))stopMoving()});
  document.addEventListener('visibilitychange',()=>{
     stopMoving();
+    if($('mapDialog').open)return;
     if(document.hidden&&!menu.open&&!sim.paused&&sim.state!=='ready'&&!sim.complete)pause();
     else if(document.hidden)sound.pause(true);
     else if(!menu.open&&!sim.paused)sound.pause(false);

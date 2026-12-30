@@ -35,6 +35,11 @@
             <i aria-hidden="true"></i><strong id="arrivalStatus"></strong><time id="arrivalTime" aria-label="예상 도착 시각"></time>
             <small id="arrivalHint"></small>
           </div>
+          <button id="controlBar" data-do="chart" title="실시간 노선도와 관제 무전 열기 (N)" aria-haspopup="dialog" aria-controls="mapDialog" hidden>
+            <span class="aspect"><i></i><b id="signalName"></b></span>
+            <span id="signalDetail"></span><span class="toPanel">노선도 <kbd>N</kbd></span>
+            <span id="callout" hidden><span data-icon="radio"></span><span id="callText" role="status"></span></span>
+          </button>
         </div>
       </div>
       <div id="route" aria-label="운행 경로"></div>
@@ -180,6 +185,32 @@
     <button id="newsClose" type="button" data-icon="close" aria-label="업데이트 안내 닫기"></button>
   </div>
   <div class="newsBody" tabindex="0" role="region" aria-label="이번 업데이트 내용">
+    <section class="newsLead" aria-labelledby="dispatchTitle">
+      <div class="newsHeading">
+        <h3 id="dispatchTitle"><span data-icon="radio"></span>실시간 노선도와 관제가 추가됐어요</h3>
+        <time datetime="2026-12-31">2026년 12월 31일</time>
+      </div>
+      <p class="newsCredit"><span data-icon="idea"></span><span><b>사람</b>님의 아이디어</span></p>
+      <p>서울교통공사의 평일 시간표에 맞춰 가상 열차가 달려요. 앞 열차와 가까워지면 신호가 바뀌고 <b>관제 무전</b>으로 감속·정지·출발을 안내해요. 관제 지시로 기다린 시간은 감점하지 않아요.</p>
+      <div class="newsDispatch">
+        <p>처음에는 꺼져 있어요. <b>메뉴 → 설정</b>에서<br><b>실시간 노선도 · 관제</b>를 켜세요.</p>
+        <button type="button" id="newsSettings" aria-haspopup="dialog" aria-controls="menu">관제 설정 열기<span data-icon="arrow"></span></button>
+      </div>
+      <dl class="cabGuide">
+        <div>
+          <dt><span data-icon="route"></span>노선도<kbd>N</kbd></dt>
+          <dd><b>N 키</b>나 <b>왼쪽 위 신호 표시</b>를 누르면 다른 열차의 위치와 최근 무전을 볼 수 있어요.</dd>
+        </div>
+        <div>
+          <dt><span data-icon="play"></span>관제 체험</dt>
+          <dd>설정에서 <b>관제 체험</b>을 누르면 새 자동 운행이 시작돼요. 잠실나루역에서 앞 열차가 지연될 때 들리는 무전을 확인해 보세요.</dd>
+        </div>
+      </dl>
+    </section>
+    <section class="newsLead" aria-labelledby="hornTitle">
+      <h3 id="hornTitle"><span data-icon="horn"></span>경적에 울림을 더했어요</h3>
+      <p><b>K 키</b>나 <b>경적 버튼</b>을 짧게 눌러 보세요. 지상에서는 여운이 짧게 남고, 터널에서는 더 길게 울려요.</p>
+    </section>
     <section class="newsLead" aria-labelledby="samseongTitle">
       <div class="newsHeading">
         <h3 id="samseongTitle"><span data-icon="station"></span>공사 중인 삼성역을 만나 보세요</h3>
@@ -264,11 +295,40 @@
 <dialog id="mapDialog" aria-labelledby="whereNow">
   <div class="chartTop">
     <span class="roundel">2</span><div class="mapFrom"><b id="whereNow"></b><span id="routeStep"></span></div>
+    <div id="mapModes" role="group" aria-label="지도 종류" hidden>
+      <button id="trafficMode" aria-pressed="false">실시간 노선도</button>
+      <button id="geoMode" aria-pressed="true">지역 지도</button>
+    </div>
     <button id="findStation" class="minor" aria-label="역 찾기" title="역 찾기 (/)" aria-controls="stationLookup" aria-expanded="false"><span data-icon="search"></span><span>역 찾기</span><kbd>/</kbd></button>
     <label id="lookupBox" hidden><span data-icon="search"></span><input id="stationQuery" type="text" inputmode="search" maxlength="48" autocapitalize="off" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-label="역 이름 또는 역 번호" aria-controls="stationOptions" placeholder="역 이름 · 초성 · 역 번호"></label>
     <button id="endSearch" class="minor" aria-label="검색 닫기" title="검색 닫기 (Esc)" hidden data-icon="close"></button>
     <button id="mapClose" class="minor" aria-label="지도 닫기" data-icon="close" autofocus></button>
   </div>
+  <section id="trafficBody" aria-label="2호선 가상 관제" hidden>
+    <div id="diagram">
+      <div class="controlTop"><span id="controlStatus"></span><time id="controlClock"></time><span id="fleetSize"></span>
+        <button id="mapZoom" class="minor" aria-controls="trackScroll" aria-pressed="false">확대</button>
+        <button id="mapPause" class="minor" aria-pressed="false"><span data-icon="pause"></span>일시정지</button>
+      </div>
+      <div id="trackScroll" tabindex="0" aria-label="본선과 지선. 열차를 누르면 운행 정보를 볼 수 있습니다."></div>
+      <div class="trafficLegend"><span class="mine">내 열차</span><span class="inner">내선·지선행</span><span class="outer">외선·본선행</span><span class="transfer">환승역</span><small>평일 시간표 기반 가상 운행</small></div>
+    </div>
+    <aside id="controlDesk">
+      <div id="block" class="deskSection">
+        <h3>내 열차 신호<span class="aspect"><i></i><b id="deskSignal"></b></span></h3>
+        <strong id="deskOrder"></strong><button id="deskHeadway" title="앞 열차 정보 보기"></button>
+      </div>
+      <div class="deskSection" id="trainInspector">
+        <h3><label for="trainSelect">열차 정보</label><button id="myTrain"><span data-icon="center"></span>내 열차</button></h3>
+        <select id="trainSelect"></select>
+        <strong id="trainJourney"></strong><p id="trainDetail"></p><p id="trainSchedule"></p><p id="trainTransfer"></p>
+      </div>
+      <div class="deskSection" id="radioLog">
+        <h3><span data-icon="radio"></span>관제 무전<span id="channel">CH 02</span></h3>
+        <ol id="calls" aria-label="최근 관제 무전"></ol>
+      </div>
+    </aside>
+  </section>
   <div class="chartBody"><canvas id="lineChart" tabindex="0" aria-label="서울 2호선과 현재 열차 위치. 역을 선택하거나 좌우 방향키로 운행 순서에 따라 역을 살펴보세요."></canvas><span class="north">N</span>
     <div id="stationLookup" hidden>
       <p id="lookupCount" role="status"></p>
@@ -366,6 +426,7 @@
           <button data-start="2226" style="--still:url('drive/art/Tunnel.webp')"><span data-icon="play"></span>터널 진입</button>
           <button data-start="2560" style="--still:url('drive/art/Jamsil.webp')"><span data-icon="play"></span>잠실역 진입</button>
         </div>
+        <button class="tryDispatch" data-do="tryDispatch" hidden><span data-icon="radio"></span>관제 체험<span>잠실나루 앞 열차 지연</span><span data-icon="play"></span></button>
       </div>
     </section>
     <section id="boarding" hidden>
@@ -424,6 +485,9 @@
     <section id="settings" hidden>
       <div class="config">
         <label for="assist">정차 보조<small>속도 조절, 역 제동, 출입문 개폐 보조</small></label><input type="checkbox" id="assist" checked>
+        <label for="dispatch">실시간 노선도 · 관제<small>평일 시간표에 따라 가상 열차가 달려요. 앞 열차와 가까워지면 신호에 따라 감속하거나 멈춰요. N 키나 왼쪽 위 신호 표시를 눌러 노선도를 여세요.</small></label><input type="checkbox" id="dispatch">
+        <label for="dispatchVoice" hidden>관제 무전 음성<small>음성을 꺼도 신호와 무전 자막은 계속 표시돼요. 역 안내방송은 그대로 들을 수 있어요.</small></label><input type="checkbox" id="dispatchVoice" checked hidden>
+        <button class="tryDispatch" data-do="tryDispatch" hidden><span data-icon="radio"></span>관제 체험<span>잠실나루 앞 열차 지연 · 새 운행 시작</span><span data-icon="play"></span></button>
         <label for="manualStart">실제 운전 준비 절차<small>출발역에서 전원을 직접 켜고 계기판이 켜지면 출발해요. 장면 바로 가기는 자동으로 준비돼요.</small></label><input type="checkbox" id="manualStart">
         <label for="hornGreetings">경적 인사<small>맞은편 열차가 경적으로 먼저 인사하거나 내 경적에 답해요. 꺼도 경적은 직접 울릴 수 있어요.</small></label><input type="checkbox" id="hornGreetings">
         <label for="dwell">출발 시각까지 대기<small id="dwellHint"></small></label><input type="checkbox" id="dwell">
@@ -469,7 +533,7 @@
         <div><kbd>B</kbd><kbd>R</kbd></div><div>빗방울 · 와이퍼</div>
         <div><kbd>M</kbd><kbd>F</kbd></div><div>음소거 · 전체 화면</div>
         <div><kbd>J</kbd></div><div>음악 플레이리스트 열기 · 닫기</div>
-        <div><kbd>N</kbd></div><div>전체 노선 지도 · 지도 닫기</div>
+        <div><kbd>N</kbd></div><div>전체 노선 지도 · 지도 닫기<small>설정에서 관제를 켜면 실시간 노선도에서 다른 열차와 최근 무전을 확인할 수 있어요. 직접 운전 중에는 지도를 열면 일시정지돼요.</small></div>
         <div><kbd>L</kbd></div><div>노선 및 출발역 선택</div>
         <div><kbd>H</kbd><kbd>Esc</kbd></div><div>운행 정보 숨기기 · 메뉴 열기</div>
       </div>
@@ -480,11 +544,12 @@
       <h3>서울 2호선 · 본선과 두 지선</h3>
         <p>평일 열차 시각표와 역간 거리를 바탕으로 게임의 주행 성능에 맞춰 운행 시간을 조정했습니다. 역 위치와 선로 경로에 공개 공간 자료를 사용했습니다. 차량과 승강장 구조, 선형과 경사, 지형과 건물 외관, 운전과 신호 표현에는 추정과 연출이 포함됩니다.</p>
       <h3>노선과 지도</h3>
+      <p>실시간 노선도와 관제는 서울교통공사의 평일 시간표로 가상 열차를 움직입니다. 역 사이의 위치와 신호, 관제 지시는 게임에서 계산하며 실제 열차 위치나 관제망에 연결하지 않습니다.</p>
       <p>지도는 게임 속 열차의 중앙과 진행 방향을 표시합니다. 역 주변의 건물과 번호가 있는 출입구는 지도 제작 당시 자료에서 일부만 표시하며, 현재 개방 여부와 다를 수 있습니다.</p>
       <p>서울교통공사 · 서울 열린데이터광장 · 공공데이터포털<br>국토교통부 브이월드 · 행정안전부 도로명주소 건물<br>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> · ODbL · Geofabrik</p>
       <p class="legal">Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA&#59; all rights reserved.</p>
       <h3>장면과 소리</h3>
-      <p>Poly Haven · Kloppenheim 06 Pure Sky, Gravel Stones<br>ambientCG · Concrete046, Metal032 · CC0<br>승객 5종 · 15가지 차림 · ImageGen과 Tripo Studio<br>배경음악 · Gemini 생성곡 10곡<br>앨범 재킷과 배경 아트 · OpenAI ImageGen<br>안내방송 · Fish Audio 하윤 · Supertonic 3 · MeloTTS (AI 합성)<br>서체 · Noto Sans CJK KR (OFL 1.1)</p>
+      <p>Poly Haven · Kloppenheim 06 Pure Sky, Gravel Stones<br>ambientCG · Concrete046, Metal032 · CC0<br>승객 5종 · 15가지 차림 · ImageGen과 Tripo Studio<br>배경음악 · Gemini 생성곡 10곡<br>앨범 재킷과 배경 아트 · OpenAI ImageGen<br>안내방송 · Fish Audio 하윤 · Supertonic 3 · MeloTTS (AI 합성)<br>관제 무전 · OpenAI Sound (AI 합성 음성 및 효과음)<br>서체 · Noto Sans CJK KR (OFL 1.1)</p>
       <details><summary>서체 라이선스</summary><pre id="fontLicense">@@FONT@@</pre></details>
       <details><summary>gl-matrix · MIT</summary><pre>@@MATRIX@@</pre></details>
     </section>

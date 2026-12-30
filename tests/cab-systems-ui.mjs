@@ -27,6 +27,12 @@ try{
  await p.addInitScript(()=>{
    if(!window.AudioContext)return;
    window.reeds=0;
+   window.rooms=[];
+   const convolver=AudioContext.prototype.createConvolver;
+   AudioContext.prototype.createConvolver=function(){
+     const room=convolver.call(this);
+     window.rooms.push(room);return room
+   };
    const wave=OscillatorNode.prototype.setPeriodicWave;
    OscillatorNode.prototype.setPeriodicWave=function(...args){
      window.reeds++;return wave.apply(this,args)
@@ -40,10 +46,18 @@ try{
  const reeds=()=>p.evaluate(()=>window.reeds);
  const audio=await reeds()!==undefined;
  assert.ok(audio||channel==='webkit');
+ const rooms=()=>p.evaluate(()=>window.rooms?.map(r=>r.buffer.duration));
+ const initial=await rooms();
  let before=await reeds();await hit('#hornBtn');if(audio)assert.equal(await reeds(),before+2);
+ const outside=await rooms();
+ if(audio){
+   assert.equal(outside.length,initial.length+1);
+   assert.ok(outside.at(-1)>.65)
+ }
  before=await reeds();await p.keyboard.down('k');await p.keyboard.down('k');
  await el('#hornBtn.sounding').waitFor();if(audio)assert.equal(await reeds(),before+2);
  await p.keyboard.up('k');assert.ok(!await el('#hornBtn.sounding').count());
+ if(audio)assert.deepEqual(await rooms(),outside,'Repeated horns share the same reflections');
  await p.keyboard.down('k');await menu();await p.keyboard.up('k');
  assert.ok(!await el('#hornBtn.sounding').count());
  await hit('[data-tab=settings]');assert.equal(await el('#hornGreetings').isChecked(),false);
@@ -74,6 +88,12 @@ try{
  const message=await el('#toast').innerText();
  if(audio&&message.includes('답인사'))assert.equal(await reeds(),before+4);
  console.log(channel,'bridge',message);
+ await menu();await hit('[data-start="2560"]');await hit('#hornBtn');
+ if(audio){
+   const underground=await rooms();
+   assert.ok(underground.at(-1)>outside.at(-1),'Longer horn decay in tunnel');
+   await hit('#hornBtn');assert.deepEqual(await rooms(),underground)
+ }
  await menu();await hit('[data-tab=settings]');await hit('#manualStart');await hit('#hornGreetings');
  await hit('[data-tab=keys]');assert.match(await el('#keys').innerText(),/전조등/);
  await hit('#resume');await p.reload();await ready();await power('on');

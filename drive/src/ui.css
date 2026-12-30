@@ -288,7 +288,8 @@ pre{user-select:text;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5
 
 #about,#keys{max-width:70ch;margin:auto}
 #about summary{padding:.65em 0}
-#settings{padding:.2em}
+#settings{padding:.2em;overflow-anchor:none}
+#settings [for=dispatch]{scroll-margin-block:1.2em}
 .config{gap:1.5em}
 .cast button{font-size:1em}
 .cast b{font-size:1em}
@@ -1631,6 +1632,14 @@ radial-gradient(circle at 87% 72%,#ffffffc7 1.4px,transparent 2.9px);
 .newsLead .newsCredit,.newsLead .cabTry{display:flex;align-items:center;gap:.55em;font-size:.87em}
 .newsLead .newsCredit{margin-top:.37em}
 .newsCredit [data-icon],.newsCredit b,.cabGuide strong{color:var(--gold)}
+.newsDispatch{margin-top:.8em;display:flex;align-items:center;justify-content:space-between;gap:.55em 1em;flex-wrap:wrap;padding:.82em 1em;background:#83eab10c;border-left:3px solid var(--mint)}
+.newsDispatch p{margin:0}
+.newsDispatch+.cabGuide{margin-top:.16em}
+.newsDispatch+.cabGuide>div:first-child{border-top:0}
+.newsDispatch+.cabGuide>div:last-child{padding-bottom:0}
+.newsDispatch b{white-space:nowrap}
+#newsSettings{display:flex;align-items:center;justify-content:center;gap:.62em;min-height:2.9em;padding:.55em .9em;border:1px solid #98edbf55;border-radius:4px;color:var(--mint);background:#83eab113;font-size:.93em;font-weight:700}
+#newsSettings:hover,#newsSettings:focus-visible{background:#83eab128;color:white}
 .cabGuide{margin:.75em 0 0}
 .cabGuide>div{display:grid;grid-template-columns:8.25em minmax(0,1fr);gap:1.1em;padding:.76em 0;border-top:1px solid #b1daed21}
 .cabGuide dt{display:flex;align-items:center;gap:.57em;align-self:start;font-size:.95em;font-weight:700;line-height:1.5;white-space:nowrap}
@@ -1691,6 +1700,8 @@ radial-gradient(circle at 87% 72%,#ffffffc7 1.4px,transparent 2.9px);
  .newsLead{padding:.8em 0}
  .newsLead h3{font-size:1.12em}
  .newsLead p,.newsList p,.newsInvite p,.cabGuide dd{font-size:.93em}
+ .newsDispatch{padding:.65em .8em}
+ #newsSettings{min-height:42px;flex:1 0 auto}
  .cabGuide{margin-top:.6em}
  .cabGuide>div{grid-template-columns:1fr;gap:.34em;padding:.7em 0}
  .cabGuide dt{font-size:1em}
@@ -1727,3 +1738,168 @@ radial-gradient(circle at 87% 72%,#ffffffc7 1.4px,transparent 2.9px);
  .newsActions,.newsInvite{padding-block:.42em}
 }
 @media(prefers-reduced-motion:reduce){#updates[open]{animation:none}}
+
+/* Optional dispatch desk. All signal colours have a matching written aspect. */
+.tryDispatch{grid-column:1/-1;width:100%;min-width:0;padding:.85em 1em;gap:.8em;justify-content:flex-start;background:#133932;border:1px solid #456855;color:var(--mint)}
+.tryDispatch span:not([data-icon]){color:#d0e0e0;font-weight:500;font-size:.9em;text-align:left;white-space:normal;line-height:1.45}
+.tryDispatch [data-icon=play]{margin-left:auto}
+.tryDispatch:hover{border-color:var(--mint)}
+.quick-start .tryDispatch{margin-top:.8em}
+[data-aspect=go]{--lamp:#8dffbf}
+[data-aspect=caution]{--lamp:#ffcf75}
+[data-aspect=stop]{--lamp:#ff8c81}
+.aspect{display:inline-flex;align-items:center;gap:.55em;white-space:nowrap;color:var(--lamp)}
+.aspect i{display:block;width:.8em;height:.8em;background:currentColor;border-radius:100%;box-shadow:0 0 .72em #93fcbe52}
+#controlBar{pointer-events:auto;width:100%;display:grid;grid-template-columns:auto 1fr auto;gap:0 .9em;padding:.5em .75em .5em 1em;border-radius:0;border-top:1px solid var(--stroke);border-left:.18em solid var(--lamp);text-align:left;line-height:1.4;background:#0a1a26}
+#signalDetail{color:#d5e4ea;font-size:.94em;font-weight:500}
+#controlBar .toPanel{display:flex;align-items:center;gap:.45em;color:var(--mint);font-size:.93em}
+#controlBar kbd{font-size:.84em}
+#controlBar:hover{background:#153443}
+#callout{display:flex;align-items:center;gap:.65em;color:#e5f1fa;font-weight:500;font-size:.93em;grid-column:1/-1;padding:.5em 0 .15em}
+#callout svg{color:var(--mint)}
+#hud.receiving.dispatched #timePanel{min-width:min(21.2em,calc(100vw - 2 * var(--pad)))}
+#callText{white-space:normal;line-height:1.45}
+#hud.dispatched{--extra:2.32em}
+#hud.dispatched.receiving{--extra:4.04em}
+#hud.dispatched #miniMap{translate:0 var(--extra)}
+@media(max-width:620px){
+ #hud.dispatched #nowPlaying{translate:0 var(--extra)}
+ #controlBar{gap:0 .62em}
+ #controlBar .toPanel kbd{display:none}
+ #callout{white-space:normal;max-width:calc(100vw - 4em)}
+}
+@media(max-height:520px){
+ #hud.dispatched:is(.receiving,.predicting) #miniMap{display:none}
+}
+#mapModes{display:inline-flex;background:#081723;border:1px solid #37505e;padding:.18em;border-radius:.4em;flex:none}
+#mapModes button{width:auto;height:2.4em;padding:0 .94em;font-size:.96em;color:#b5cad6;border-radius:.25em}
+#mapModes button[aria-pressed=true]{background:#21463f;color:#a0ffcf}
+#mapModes button:hover{color:#fff}
+#mapDialog.traffic :is(#findStation,.chartBody,.chartKey),#mapDialog.finding #mapModes{display:none}
+#trafficBody{display:grid;grid-template-columns:minmax(0,1fr) clamp(18em,23vw,22em);flex:1;min-height:0;border-top:1px solid var(--stroke);background:#091923}
+#diagram{display:flex;flex-direction:column;min-height:0;min-width:0}
+.controlTop,.trafficLegend{display:flex;align-items:center;gap:1.1em;font-size:.94em;color:#c2d6e0;padding:0 1.48em;min-height:3.5em;flex:none}
+#controlStatus{display:flex;gap:.56em;align-items:center;color:var(--mint);font-weight:700}
+#controlStatus:before{content:"";background:currentColor;width:.54em;height:.54em;border-radius:50%}
+#controlClock{color:#f4fbff;letter-spacing:.035em;font-weight:700}
+#fleetSize{border-left:1px solid #48616d;padding-left:1.1em}
+#deskHeadway{font-size:.93em;color:#b6cad4;font-weight:500;min-height:1.95em;gap:.7em}
+#deskHeadway:enabled:after{content:"";width:.46em;height:.46em;transform:rotate(-45deg);border-right:2px solid var(--mint);border-bottom:2px solid var(--mint)}
+#deskHeadway:enabled:hover{color:var(--mint)}
+#deskHeadway:disabled{opacity:1}
+#mapZoom{margin-left:auto;height:2.38em;padding-inline:.76em;font-size:.94em}
+#mapPause{gap:.5em;height:2.38em;min-width:7.4em;border:1px solid #365360;color:#d0e6ef;font-size:.94em}
+#mapPause svg{width:1em;height:1em}
+#trackScroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;align-items:safe center;scrollbar-width:thin;scrollbar-color:#3b6170 transparent;outline-offset:-2px}
+#networkPanel{display:block;flex:none;width:100%;height:100%;user-select:none}
+#trackScroll.enlarged #networkPanel{width:max(1200px,145%);height:auto}
+#trackScroll.enlarged{cursor:grab}
+#trackScroll.enlarged:active{cursor:grabbing}
+#trackScroll.vertical.enlarged #networkPanel{width:max(600px,145%)}
+#trackScroll.vertical #selectedLeg{font-size:21px}
+#trackScroll.vertical #focusTitle{font-size:21px}
+#trackScroll.vertical #focusStats{font-size:20px}
+#networkPanel .tracks{fill:none;stroke:#23765e;stroke-linejoin:round;stroke-linecap:round;stroke-width:6}
+#diagramTrip{stroke:#5bf1ab}
+#diagramDone{stroke:#698897}
+.stationMark circle{stroke:#288863;stroke-width:3;fill:#d2f9ed}
+.stationMark circle.interchange{fill:#0a202c;stroke:#c5f8e2;stroke-width:2}
+.stationMark text{fill:#d6e3eb;letter-spacing:-.5px;font-size:17px;font-weight:600}
+.stationMark.active text{fill:#91ffbd;font-weight:700}
+.stationMark.active circle{stroke:#86fdaf;fill:white}
+.branchName text{fill:#83b5af;font-weight:600;font-size:17px}
+#trafficBody .mine{color:#ffcf6a}
+#trafficBody .inner{color:#73edc0}
+#trafficBody .outer{color:#80c6ff}
+.fleetMarker{cursor:pointer;fill:currentColor;stroke:#06131e;stroke-width:2.2;stroke-linejoin:round}
+.fleetMarker circle{fill:transparent;stroke:none}
+.fleetMarker:is(.picked,:hover) circle,.fleetMarker.mine circle{fill:#0a212c;stroke:currentColor;stroke-width:1.8}
+.fleetMarker:is(.picked,:hover) path,.fleetMarker.mine path{transform:scale(1.25)}
+.fleetMarker.picked circle{stroke-width:3}
+#selectedLeg{font-weight:700;font-size:26px;fill:#eaf5f8;letter-spacing:-.7px}
+#selectedLeg circle,#journeyArrow,#focusTitle{fill:currentColor}
+#focusTitle{font-size:23px}
+#journeyBar{stroke:currentColor}
+#journeyArrow{stroke:#091923;stroke-width:2;stroke-linejoin:round}
+#focusStats{font-size:21px;font-weight:500;fill:#b9ceda;letter-spacing:0}
+.trafficLegend{min-height:3.6em;font-size:.91em;gap:1.46em}
+.trafficLegend span{display:inline-flex;align-items:center;gap:.5em;white-space:nowrap}
+.trafficLegend span:before{content:"";width:1em;height:.85em;clip-path:polygon(0 0,100% 50%,0 100%,18% 50%);background:currentColor}
+.trafficLegend .outer:before{transform:rotate(180deg)}
+.trafficLegend .transfer:before{clip-path:none;width:.67em;height:.67em;border:2px solid #c5f8e2;border-radius:50%;background:#288863}
+.trafficLegend small{margin-left:auto;color:#95afba;font-size:.94em}
+#controlDesk{background:#10232e;border-left:1px solid var(--stroke);overflow:auto;scrollbar-width:thin;scrollbar-color:#305566 transparent}
+.deskSection{padding:1.28em 1.42em}
+.deskSection+.deskSection{border-top:1px solid var(--stroke)}
+.deskSection h3{display:flex;justify-content:space-between;align-items:center;color:#c6dbe5;font-size:.97em;gap:.62em}
+.deskSection strong{display:block;font-size:1.22em;letter-spacing:-.045em;margin:.58em 0 .3em}
+.deskSection p{line-height:1.56;color:#b6cad4;font-size:.91em;margin:.21em 0 0}
+#myTrain{color:var(--mint);font-size:.91em;gap:.32em}
+#myTrain svg{width:1.15em;height:1.15em}
+#trainSelect{border:1px solid #3a5262;background:#091b26;color:#f5fbff;border-radius:.3em;font-size:.98em;margin-top:.8em;width:100%;height:2.7em;padding:0 .65em}
+#trainTransfer{color:#a0ddce}
+#radioLog h3{justify-content:flex-start}
+#radioLog svg{color:var(--mint)}
+#channel{margin-left:auto;color:#94b4c5;font:700 .86em Arial;letter-spacing:.08em}
+#calls{margin:0;padding:0;list-style:none}
+#calls li{font-size:.96em;line-height:1.53;margin-top:.85em;color:#b2c7d2}
+#calls time{display:block;color:#95aec1;font-size:.86em;margin-bottom:.21em}
+#calls li:first-child{color:white}
+#calls li:first-child time{color:var(--mint)}
+@media(max-width:1040px){
+ #trafficBody{grid-template-columns:minmax(0,1fr) 18.9em}
+ .trafficLegend{gap:1em}
+ .trafficLegend small{font-size:.88em}
+ .deskSection{padding:1.04em 1.12em}
+}
+@media(max-width:900px) and (min-height:601px){
+ #trafficBody{display:flex;flex-direction:column;overflow-y:auto}
+ #diagram{flex:none;height:min(65dvh,43em)}
+ #controlDesk{border-top:1px solid var(--stroke);border-left:none;overflow:visible;display:grid;grid-template-columns:1fr 1fr}
+ .deskSection+.deskSection{border:none}
+ #radioLog{grid-column:1/-1;border-top:1px solid var(--stroke)}
+}
+@media(max-width:720px),(max-height:500px){
+ #mapDialog.traffic{width:98vw;height:96dvh}
+ #mapModes{margin-right:auto}
+ #mapModes button{height:2.3em;padding-inline:.67em}
+ #mapDialog:has(#mapModes:not([hidden])) .mapFrom{display:none}
+ #mapDialog.finding #lookupBox{flex:1}
+ .trafficLegend{gap:.98em;min-height:3.1em;font-size:.85em}
+ .trafficLegend small{display:none}
+ .controlTop{padding-inline:.96em;gap:.72em;font-size:.9em}
+ #fleetSize{padding-left:.72em}
+ #mapPause{min-width:auto;padding-inline:.66em}
+ .deskSection{padding:.95em}
+ #deskHeadway{font-size:.91em}
+}
+@media(max-width:550px){
+ #trafficBody{display:flex;flex-direction:column;overflow:auto}
+ #diagram{height:min(65dvh,40em);flex:none}
+ #controlDesk{display:flex;flex-direction:column;overflow:visible;border:0}
+ .deskSection+.deskSection{border-top:1px solid var(--stroke)}
+ #block{display:grid;grid-template-columns:1fr auto;align-items:center;border-top:1px solid var(--stroke)}
+ #block h3{grid-column:1/-1}
+ #deskOrder{font-size:1.08em;margin:.36em 0 0}
+ .trafficLegend{justify-content:space-between}
+ #mapPause svg{display:none}
+ #mapZoom{padding-inline:.55em}
+ .controlTop{gap:.57em}
+ #fleetSize{padding-left:.57em}
+ .trafficLegend{gap:.4em}
+ #trackScroll{flex:0 0 auto;aspect-ratio:614/790;width:100%}
+ #diagram{height:auto}
+ #trafficBody{overscroll-behavior:contain}
+ #trackScroll:not(.enlarged){overscroll-behavior:auto}
+}
+@media(max-height:440px){
+ .controlTop,.trafficLegend{min-height:2.75em}
+ #mapDialog.traffic .chartTop{padding-block:.34em}
+ #mapDialog.traffic{max-height:100dvh;height:100dvh}
+ #mapDialog.traffic #networkPanel{height:100%}
+ #mapDialog.traffic #trackScroll.enlarged #networkPanel{width:max(1080px,130%);height:auto}
+}
+@media(max-width:365px){
+ #fleetSize{display:none}
+ .trafficLegend{font-size:.78em;padding-inline:1em}
+}

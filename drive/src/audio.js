@@ -1,7 +1,7 @@
 // Audio starts only after a player gesture. The motor, bogies, wind and
 // station acoustics are synthesized locally. The PA uses local speech clips.
 import {clamp,smooth} from './sim.js';
-import {coverDepth,carCount,riverSpan} from './services.js';
+import {coverDepth,carCount,riverSpan,inTunnel} from './services.js';
 import {RunningGear,gearSamples} from './running-gear.js';
 import {carPitch} from './consist.js';
 import {curveSound} from './traffic.js';
@@ -39,10 +39,38 @@ function cabinImpulse(c,korean=false){
   }
   return tail
 }
+// Short reflections off the nearby structures precede the diffuse tail.
+// Use a fixed response per space so repeated blasts don't change timbre.
+function hornImpulse(c,tunnel){
+ const sr=c.sampleRate,seconds=tunnel?1.85:1.06;
+ const ir=c.createBuffer(2,Math.ceil(sr*seconds),sr);
+ const random=rand(tunnel?241:242);
+ const taps=tunnel?[[.018,.36],[.031,-.21],[.057,.17],[.095,.13]]:
+                   [[.035,.29],[.071,.22],[.119,-.13]];
+ const fade=Math.exp(-7/(sr*seconds));
+ for(let ch=0;ch<2;ch++){
+   const a=ir.getChannelData(ch),start=Math.round((tunnel?.032:.055)*sr);
+   let energy=0,decay=1,rise=0;
+   for(let i=start;i<a.length;i++){
+     rise=Math.min(1,rise+42/sr);
+     const v=random(-1,1)*decay*rise;
+     a[i]=v;energy+=v*v;decay*=fade
+   }
+   const level=.92/Math.sqrt(energy);
+   for(let i=start;i<a.length;i++)a[i]*=level;
+   for(const [i,[time,amount]] of taps.entries()){
+     const spread=ch?(i%2?.0029:-.0018):0;
+     a[Math.round((time+spread)*sr)]+=amount
+   }
+ }
+ return ir
+}
 export class Sound {
  constructor(data){
    this.data=data;this.enabled=true;this.paused=false;this.voice=true;this.language='standard';this.failed=false;
    this.pa=null;this.nodes=new Set();this.buffers={};this.volume=.74;this.effectsVolume=1;
+   this.radioEnabled=true;this.radio=null;this.radioId=0;
+   this.hornRooms=new Map();
  }
  start(){
    if(!this.enabled||this.failed||this.paused)return;
@@ -117,7 +145,8 @@ export class Sound {
       squeal:tone('sine',1547,.27),overtone:tone('sine',2632,-.18)
    };
    // The ceiling speakers have much less tunnel spill than the rails.
-   const pa=this.gain(.745,main);
+   const pa=this.paLevel=this.gain(.745,main);
+   this.radioBus=this.gain(.88,main);
    pa.connect(this.gain(.218,this.bus));
    const body=this.filter('peaking',1420,.84,pa);body.gain.value=1.15;
    this.paBus=this.filter('highpass',148,.70,this.filter('lowpass',5880,.71,body));
@@ -172,19 +201,33 @@ export class Sound {
    this.transient(delay,.167,416,gain,'noise',p,97);
    this.transient(delay,.054,2700,gain*.23,'noise',p,518);
  }
- // Two air reeds share a valve. Open it just once per press, then let
- // pressure fall away on release. Both paths use the existing tunnel bus.
- horn(distance=null){
+ // Build the two returns only on first use. Send the tail through the same
+ // effects fader as the dry horn, never through the PA or radio channels.
+ hornRoom(tunnel){
+   const rooms=this.hornRooms;
+   if(!rooms.has(tunnel)){
+     const room=this.ctx.createConvolver();
+     room.normalize=false;room.buffer=hornImpulse(this.ctx,tunnel);
+     const level=this.gain(tunnel?.34:.265,this.effects);
+     room.connect(this.filter('lowpass',tunnel?1840:2240,.72,level));
+     rooms.set(tunnel,room)
+   }
+   return rooms.get(tunnel)
+ }
+ // Both reeds and the air valve excite the same space, including replies.
+ horn(sim,distance=null){
+   const room=this.hornRoom(inTunnel(sim.route,sim.s));
    const c=this.ctx,t=c.currentTime,other=distance!==null;
    const pan=other?-.56:-.045;
    const volume=other?.205/(1+distance/275):.234;
-   const envelope=this.gain(0,this.position(pan,this.effects));
+   const outlet=this.gain(1,this.effects);outlet.connect(room);
+   const envelope=this.gain(0,this.position(pan,outlet));
    const throat=this.filter('lowpass',other?1860:3150,.69,envelope);
    const gain=envelope.gain;
    gain.setValueAtTime(.0001,t);
    gain.linearRampToValueAtTime(volume,t+.041);
    gain.linearRampToValueAtTime(volume*.85,t+.116);
-   this.transient(0,.129,1180,volume*.48,'noise',pan,530);
+   this.transient(0,.129,1180,volume*.48,'noise',pan,530,outlet);
    this.reed??=c.createPeriodicWave(new Float32Array(10),
      Float32Array.of(0,.84,.66,.48,.27,.13,.17,.085,.052,.026));
    const voices=(other?[391,491]:[363,456]).map((f,i)=>{
@@ -218,8 +261,8 @@ export class Sound {
    const source=typeof clip==='function'?clip():Promise.resolve(clip.slice().buffer);
    const task=source.then(bytes=>this.ctx.decodeAudioData(bytes)).then(buffer=>{
        this.buffers[id]=buffer;
-       // Keep only the door prompt and two station clips decoded, even on a loop.
-       if(id!=='close'){
+       // The door prompt and optional radio are separate from station calls.
+       if(id!=='close'&&id!=='radio'){
          this.recent.push(id);
          if(this.recent.length>2)delete this.buffers[this.recent.shift()]
        }
@@ -228,6 +271,31 @@ export class Sound {
    this.pending.set(id,task);return task
  }
  paStop(){this.noticeId=(this.noticeId||0)+1;if(this.pa){this.pa.stop();this.pa=null}}
+ radioStop(){
+   this.radioId++;
+   if(this.radio){
+     this.radio.stop();this.radio=null;
+     glide(this.paLevel.gain,.745,this.ctx.currentTime,.092)
+   }
+ }
+ async transmit(sim){
+   this.radioStop();
+   if(!this.radioEnabled)return;
+   const call=sim.dispatch?.current,id=this.radioId;
+   if(!call)return;
+   const buffer=await this.cacheVoice('radio');
+   if(!buffer||id!==this.radioId||!this.radioEnabled||!this.enabled||!sim.cab.ready||
+      sim.dispatch?.current!==call||sim.time-call.at>12)return;
+   const c=this.ctx,src=this.radio=c.createBufferSource();
+   src.buffer=buffer;src.connect(this.radioBus);
+   glide(this.paLevel.gain,.17,c.currentTime,.027);
+   src.start(0,call.offset,call.duration);
+   this.remember(src);
+   src.addEventListener('ended',()=>{
+      if(this.radio!==src)return;
+      this.radio=null;glide(this.paLevel.gain,.745,c.currentTime,.109)
+   })
+ }
  speak(id,rate,delay=.32){
    if(!this.ctx||!this.voice||!this.enabled)return;
    this.paStop();
@@ -252,16 +320,21 @@ export class Sound {
    o.addEventListener('ended',()=>{if(this.pa===o)this.pa=null});
  }
  event(id,sim){
+   if(['reset','powerOff','dispatchOff','complete','connection'].includes(id))this.radioStop();
    if(id==='reset'){
      this.releaseHorn=null;
+     // A scene change must not carry a suspended horn tail to a new station.
+     for(const room of this.hornRooms.values())room.disconnect();
+     this.hornRooms.clear();
      this.paStop();for(const n of this.nodes)n.stop();
      this.gear=new RunningGear();return
    }
    if(id==='hornOff'){this.releaseHorn?.();return}
    if(!this.enabled||!this.ctx||this.paused)return;
    switch(id){
-     case 'hornOn':if(!this.releaseHorn)this.horn();break;
-     case 'greeting':this.horn(sim.cab.greeting.distance);break;
+     case 'radio':this.transmit(sim);break;
+     case 'hornOn':if(!this.releaseHorn)this.horn(sim);break;
+     case 'greeting':this.horn(sim,sim.cab.greeting.distance);break;
      case 'startup':
         this.strike(.19,.26);
         this.transient(.063,1.47,56,.078,'sine',-.18,115);
@@ -351,7 +424,7 @@ export class Sound {
     const gaps=.81+.19*Math.sin(2*Math.PI*opposite/carPitch);
     const curve=curveSound(sim.route,s);
     glide(this.wet.gain,.015+tunnel*.451+station*.106,t,.098);
-    glide(this.tracks.gain,this.pa?.51:.94,t,.173);
+    glide(this.tracks.gain,this.radio?.35:this.pa?.51:.94,t,.173);
     // Slow variations follow the rail bed. A shorter pulse follows each
     // wheel revolution, independent of the frame rate and playback speed.
     const wheel=2*Math.PI*s/2.69;

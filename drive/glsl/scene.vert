@@ -10,6 +10,7 @@ uniform highp sampler2D routeTex;
 uniform mat4 transform,VP,lightVP;
 uniform int mode;
 uniform vec3 eye,along,projectOrigin;
+uniform vec3 blockSignals;
 uniform float sOrigin,doors,clockSec,gripSway;
 uniform vec4 body;
 uniform vec4 bones[195]; // 65 affine transforms, three rows apiece
@@ -54,10 +55,11 @@ void main(){
     xyz=(transform*vec4(xyz,1)).xyz;
     normal=mat3(transform)*normal;
     chain=sOrigin;
-    if(mode==1){
+    if(mode==1||mode==8){
        chain+=position.y;
        tex=position.yz;
        m=m==1?19:m==2?6:m==3?29:m==4?24:color.w>.369?3:0;
+       if(mode==8&&m==24){base.rgb=vec3(1.,.083,.045);m=6;}
        base.w=1.;
     }else if(mode==4){
        if(m==71){
@@ -107,6 +109,18 @@ void main(){
        xyz=(transform*vec4(q,1)).xyz;
        normal=mat3(transform)*n;
     }
+ }else if(m>=74&&m<=76){
+    // The three signal lenses share their mast's track distance.
+    // Keep the original scenic colours when dispatch is switched off.
+    bool lit=base.g>.45;
+    if(blockSignals.x>0.){
+       int lamp=chain>=blockSignals.x&&chain<blockSignals.y?2:
+                chain>=blockSignals.z&&chain<blockSignals.x?1:0;
+       lit=m-74==lamp;
+       base.rgb=!lit?vec3(35.,41.,42.)/255.:
+                lamp==2?vec3(1.,.115,.068):lamp==1?vec3(1.,.68,.208):vec3(.22,.988,.624);
+    }
+    m=lit?6:3;
  }else if(m==27){
     float signX=tex.x>0.?1.:-1.;
     leafSide=signX;

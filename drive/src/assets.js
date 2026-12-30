@@ -33,7 +33,7 @@ export async function loadAssets(progress,{mobile}){
     const url=asset.href;
     if(ext==='mp3'){
        if(name.startsWith('song'))data[name]=url;
-       else data[name.slice(2)]=async()=>{
+       else data[name==='radio'?name:name.slice(2)]=async()=>{
           const res=await fetch(url);
           if(!res.ok)throw Error(file+' · HTTP '+res.status);
           return res.arrayBuffer()

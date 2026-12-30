@@ -1,4 +1,4 @@
-import {Run,brakeGoal} from './sim.js';
+import {brakeGoal,automaticTime} from './sim.js';
 import {lineLimit,speedZones} from './services.js';
 import {onTimeSeconds} from './evaluation.js';
 
@@ -23,21 +23,6 @@ function cruiseTime(s){
  // speed instead of pretending the train has slowed instantaneously.
  if(s.v*s.v>2*brakeGoal*s.left)return 2*s.left/s.v;
  return seconds
-}
-
-// A powered automatic departure cannot be extrapolated at its initial
-// speed. Run the same driver against a separate train, with no event
-// listeners, no shared trip history and no writes to the player's train.
-function automaticTime(s){
- const probe=new Run(s.route);
- Object.assign(probe,{state:'run',auto:true,passLocked:false,idx:s.idx,
-   s:s.s,v:s.v,accel:s.accel,thisTrip:s.thisTrip,time:s.time,scheduleOffset:s.scheduleOffset});
- // The longest scheduled leg takes 160 seconds. Bound the look-ahead
- // even if a future route or a failed stop never reaches the marker.
- while(probe.state==='run'&&probe.time-s.time<240){
-   probe.integrate(probe.left<5?.04:.125)
- }
- return probe.waiting?probe.time-s.time:null
 }
 
 export function arrivalStatus(delta){
@@ -65,7 +50,7 @@ function guidance(s,status){
 // At less than half the normal stopping distance even the far end
 // of the 2.5 m stop window is out of reach under normal braking.
 // Let the existing braking / recovery warning take priority.
-const eligible=s=>s.state==='run'&&!s.untimed&&!s.willPass&&s.request!==-8&&
+const eligible=s=>s.state==='run'&&!s.dispatch?.active&&!s.untimed&&!s.willPass&&s.request!==-8&&
    s.left>0&&s.left+2.5>=s.stoppingDistance*.5;
 export function predictArrival(s){
  if(!eligible(s))return null;

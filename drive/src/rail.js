@@ -1,4 +1,5 @@
 import {riverSpan} from './services.js';
+import {outsideMast,tunnelMast} from './dispatch.js';
 import {steel} from './track.js';
 import {bridgeRamp} from './river-roads.js';
 import {M,tint,Builder} from './mesh.js';
@@ -363,7 +364,7 @@ function outside(r,from,to,detail){
    // Keep a clear sightline to the suspended station board. The entrance
    // truss carries the contact wires through this last short span.
    if(s%36===12&&env<0&&a.depth(s)<-13&&a.station(s+10)<0&&a.station(s-5)<0)gantry(r,s,detail);
-   if(a.data.outside?env<0&&s%486===42:[42,576,1344,1860,2244].includes(s))signal(r,s+1,a.depth(s)>-120);
+   if(outsideMast(a.data,s,env<0))signal(r,s+1,a.depth(s)>-120);
  }
 }
 function wires(r,from,to,detail){
@@ -564,7 +565,7 @@ function tunnel(r,from,to,detail){
        }
        if(s%24===0)r.box(s+.053,3.196*q,3.003,.083,4.909,.082,0x453d32,3,o)
      }
-     if(s%144===0)signal(r,s+2.75,false)
+     if(tunnelMast(s))signal(r,s+2.75,false)
    }
  }
 }

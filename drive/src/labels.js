@@ -364,7 +364,10 @@ export function signAtlas(route,scale=1){
        b(0,184,580,6,green)
     })
  }
- const destinations=route.opposing?new Set(route.opposing.map(t=>destination(route,t))):['외선순환'];
+ const destinations=new Set(route.opposing?.map(t=>destination(route,t))||
+   ['외선순환','신도림행','삼성행','서울대입구행','홍대입구행','을지로입구행']);
+ destinations.add(carCount(route)===10?routeLabel(route):route.stations.at(-1).name+'행');
+ if(route.key==='kkachi')destinations.add('도림천행');
  for(const direction of destinations)sign('led'+direction,342,78,'#1b1310',t=>{
     t(direction,171,38,66,'#ff7428','center',322,700)
  });

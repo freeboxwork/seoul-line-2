@@ -77,7 +77,7 @@ export function winterMix(data,sound,sim,refresh,ui){
     // Duck the music instead of boosting the PA or changing the user's device.
     const audible=sound.enabled&&!document.hidden&&wanted;
     audio.muted=!audible||level===0||sound.volume===0;
-    const duck=sound.pa&&!sound.paused?.195:1;
+    const duck=(sound.pa||sound.radio)&&!sound.paused?.195:1;
     const fade=Math.min(1,(duration()-audio.currentTime)*.93);
     const gain=sound.volume*(level/100)*.8*duck*Math.max(0,fade);
     const amount=audio.volume>gain?.5:.174;

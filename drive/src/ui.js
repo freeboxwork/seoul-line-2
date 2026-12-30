@@ -2,6 +2,7 @@ import {doorText,carCount,routeLabel,routeName,codeOf,windowStart,departureFor,c
 import {clock,clamp,formatMetres,label} from './sim.js';
 import {centimetres,preciseCm,onTimeSeconds,earlyLoss,lateLoss,stopReading} from './evaluation.js';
 import {arrivalForecast} from './arrival.js';
+import {signalReading} from './dispatch.js';
 import {beamLabels} from './cab-systems.js';
 import {leverDisplay} from './lever.js';
 import {firstDrive} from './first-drive.js';
@@ -23,6 +24,7 @@ export function routeImage(panel,route){
  else panel.style.setProperty('--panorama','var(--scene-'+key+')')
 }
 const icons={
+ radio:'M10 15a3 3 0 1 0 4 0M12 12v9M8 21h8M8.2 6.8a5 5 0 0 0 0 6.4m7.6 0a5 5 0 0 0 0-6.4M5.2 4a9 9 0 0 0 0 12m13.6 0a9 9 0 0 0 0-12M12 10h.01',
  idea:'M9 17h6c0-3.5 3.25-3.7 3.25-8a6.25 6.25 0 1 0-12.5 0C5.75 13.3 9 13.5 9 17ZM9.5 20h5M11 22h2M12 17v-5l-2-2m2 2 2-2',
  ignition:'M12 2v9M6.5 5.4a8.8 8.8 0 1 0 11 0',
  headlights:'M12 5c4.8 0 10 2 10 7s-5.2 7-10 7c-2.4-3.5-2.4-10.5 0-14ZM2 7h5M2 12h5M2 17h5',
@@ -110,6 +112,7 @@ function cue(s){
  const last=s.stopsMade.at(-1),guided=auto||assist;
  const manual=!guided;
  const report=last?(last.recovered?'복구 전 ':'')+position(last.cm).replace(/ 전$/,' 미달'):'';
+ if(state==='ready'&&s.dispatch?.blocksDeparture)return ['radio','관제 · 출발 대기','신호가 바뀔 때까지 기다려 주세요.'];
  if(state==='ready'&&s.idx>1)return ['check',s.here.name+' 출발 준비','레버를 오른쪽 P1으로 옮겨 주세요.'];
  if(state==='missed')return ['alert','정지점을 지났습니다',target.name+'역에 다시 정차할 수 있습니다.','위치 복구',0,true];
  if(state==='aligned')return ['center',target.name+' 도착',report,manual?'문 열기':''];
@@ -120,9 +123,13 @@ function cue(s){
     return ['door',target.name+' 정차 중',guided?'문 닫기까지 '+Math.max(1,next)+'초 · '+report:next>0?'승하차 중 · '+next+'초 후 문 닫기 가능':report+' · 문 닫기 가능',
         !auto&&timer>=3?'문 닫기':'',clamp(timer/(guided?s.dwellGoal:3))]
  }
- if(state==='closing')return ['door','문이 닫힙니다',auto?'자동으로 출발합니다.':'문이 닫히면 출발해 주세요.','',1-s.open];
+ if(state==='closing')return ['door','문이 닫힙니다',s.dispatch?.blocksDeparture?'앞 열차와 간격을 확보하고 있어요.':auto?'자동으로 출발합니다.':'문이 닫히면 출발해 주세요.','',1-s.open];
  if(state!=='run')return;
  if(s.request===-8)return ['alert','비상 제동','레버에서 중립(N)을 눌러 해제하세요.','',0,true];
+ if(s.dispatch?.protect&&s.dispatch.aspect==='stop'){
+   if(s.dispatch.held)return ['radio','관제 · 정지 대기',auto?'신호가 바뀌면 자동으로 출발합니다.':'진행 지시가 오면 P1으로 출발하세요.'];
+   return ['radio','정지 신호까지 '+Math.ceil(s.dispatch.remaining)+' m','신호 앞에서 정차하도록 제동을 돕습니다.','',0,true]
+ }
  if(s.left< -2.5)return ['alert','정지점 통과','열차를 정지하고 있습니다.','',0,true];
  if(s.v<.013&&timer>2&&s.left>.29&&!auto)return ['arrow','앞으로 '+measure(s.left),'레버를 P1으로 옮겨 조금 더 이동하세요.'];
  if(s.overspeed&&s.kph>s.limit+2.8&&!auto)return ['alert','제한 속도 '+s.limit+' km/h','제동으로 속도를 줄여 주세요.','',0,true];
@@ -139,6 +146,22 @@ export function interfaceFor(sim,opt,sound,routes){
  put('gradeGuide',gradeGuide);
  const guide=firstDrive(sim,opt),displayLever=leverDisplay();
  const forecast=arrivalForecast(),arrival=$('arrival');
+ function updateRadio(){
+   const d=sim.dispatch,bar=$('controlBar'),hud=$('hud');
+   const active=!!d&&sim.cab.ready&&!sim.complete;
+   if(bar.hidden===active){
+     bar.hidden=!active;hud.classList.toggle('dispatched',active);
+     if(!active)hud.classList.remove('receiving')
+   }
+   if(!active)return;
+   const {label,detail}=signalReading(d);
+   if(bar.dataset.aspect!==d.aspect)bar.dataset.aspect=d.aspect;
+   put('signalName',label);put('signalDetail',detail);
+   const show=!!d.current&&sim.time-d.current.at<Math.max(7,sim.rate*4);
+   $('callout').hidden=!show;
+   $('hud').classList.toggle('receiving',show);
+   put('callText',show?d.current.text:'')
+ }
  let shownForecast=null;
  function updateForecast(){
    const reading=forecast(sim);
@@ -229,7 +252,7 @@ export function interfaceFor(sim,opt,sound,routes){
    const control=auto||s.assisting?s.notch:s.request;
    const base=s.firstDisplayed;
    const beam=cab.beam,invite=cab.meeting&&!cab.meeting.answered;
-   const key=[service(),idx,state,auto,s.assist,s.rate,control,s.assisting,s.limit,s.zone,sound.enabled,opt.view,!!document.fullscreenElement,!!s.overspeed,s.timer>=3,s.willPass,s.continuous,s.untimed,cab.power,beam,cab.horn,invite].join('/');
+   const key=[service(),idx,state,auto,s.assist,s.rate,control,s.assisting,s.allowed,s.zone,sound.enabled,opt.view,!!document.fullscreenElement,!!s.overspeed,s.timer>=3,s.willPass,s.continuous,s.untimed,cab.power,beam,cab.horn,invite].join('/');
    if(key!==previous){
      previous=key;
      $('hud').classList.toggle('side-view',opt.view===3);
@@ -243,7 +266,7 @@ export function interfaceFor(sim,opt,sound,routes){
      $('margin').hidden=s.untimed&&!s.willPass;
      put('nextKind',hold?'이번 역':s.willPass?'통과역':'다음 역');
      put('rate',s.rate+'×');quick('rate').dataset.fast=s.rate>1;
-     put('limit',s.limit);put('pilot',!cab.ready?cab.power==='off'?'전원 꺼짐':'준비 중':auto?'자동 운전':s.assisting?'자동 제동':s.assist?'정차 보조':'수동 운전');
+     put('limit',s.allowed);put('pilot',!cab.ready?cab.power==='off'?'전원 꺼짐':'준비 중':auto?'자동 운전':s.assisting?'자동 제동':s.assist?'정차 보조':'수동 운전');
      $('hud').dataset.supply=cab.power;
      pressed($('ignitionBtn'),cab.power!=='off');pressed($('lightsBtn'),cab.lights);
      const lamp=$('lightsBtn');
@@ -258,7 +281,7 @@ export function interfaceFor(sim,opt,sound,routes){
      $('hornBtn').classList.toggle('sounding',cab.horn);
      $('hornBtn').classList.toggle('invite',!!invite);
      put('area',(s.continuous?'∞ ':'')+s.zone);
-     $('limitPointer').setAttribute('transform','rotate('+(s.limit*2.4-120)+' 90 90)');
+     $('limitPointer').setAttribute('transform','rotate('+(s.allowed*2.4-120)+' 90 90)');
      displayLever(control,!cab.ready||hold||state==='missed',opt.view===3,cab.ready);
      put('gear',label(control));put('force',hold?'정차':control===-8?'비상':control===0?'중립':control>0?'가속':'제동');
      for(let j=0;j<12;j++){
@@ -293,7 +316,7 @@ export function interfaceFor(sim,opt,sound,routes){
    put('scheduled',s.untimed?'':clock(s.willPass?s.time:s.due));
    put('margin',s.willPass?'무정차 통과':s.untimed?'':stop?timing(delta):delta<0?minutes(-delta)+' 남음':delta===0?'도착 예정':delta+'초 경과');
    $('timing').classList.toggle('warn',!s.untimed&&!s.willPass&&(stop?!onTime(delta):delta>onTimeSeconds));
-   updateForecast();
+   updateForecast();updateRadio();
    const satisfaction=stop?.comfort??(state==='ready'?100:s.ride.satisfaction);
    const harsh=state==='run'&&s.ride.alertTime>0;
    put('satisfaction',satisfaction+'%');
@@ -355,7 +378,9 @@ export function interfaceFor(sim,opt,sound,routes){
    const mixed=timed.length>0&&timed.length<n;
    const standardRule='정차 정확도 40%, 승차감 30%, 정시성 30%로 역마다 100점 만점입니다.';
    const freeRule='자유 운전은 도착 시각과 관계없이 정차 정확도와 승차감을 4 대 3 비율로 평가해요. 역마다 100점 만점입니다.';
-   put('scoreRule',freeOnly?freeRule:mixed?standardRule+' '+freeRule:standardRule);
+   const adjusted=stops.reduce((n,o)=>n+o.controlSeconds,0);
+   put('scoreRule',(freeOnly?freeRule:mixed?standardRule+' '+freeRule:standardRule)+
+       (adjusted?' 관제 지시로 늦어진 '+adjusted+'초는 정시성 평가에서 제외했어요.':''));
    $('timedRule').hidden=freeOnly;
    $('result').classList.toggle('untimed',freeOnly);
    $('result').classList.toggle('empty',!n);

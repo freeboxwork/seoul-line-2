@@ -167,7 +167,10 @@ async function start(){
     if(name==='greetingHint')ui.toast('경적으로 인사해 보세요.',2200);
     if(name==='greeting')ui.toast(sim.cab.greeting.reply?'맞은편 열차의 답인사 · 짧은 경적':'맞은편 열차가 경적으로 인사했어요.',2100);
     if(name==='returnedGreeting')ui.toast('맞은편 열차와 인사를 나눴어요.');
-    if(name==='complete'){actions.release();doneAt=performance.now()+1270}
+    if(name==='complete'){
+       if($('mapDialog').open)$('mapDialog').close();
+       actions.release();doneAt=performance.now()+1270
+    }
     if(name==='arrival'||name==='mode'&&sim.waiting){
        if(sim.auto&&opt.autoLook)actions.sideView(true,true);
        else if(opt.looking)actions.sideView(false,true)
@@ -255,7 +258,7 @@ async function start(){
       r=next;
       if(recovery.open)recovery.close();
       if(!started){
-         started=true;updateNotice(sim,refresh);
+         started=true;updateNotice(sim,refresh,ui);
          $('hud').hidden=false;
       }else ui.toast('주행 화면을 복구했습니다.');
       if(losses){sound.pause(sim.paused||document.hidden);music.suspend(false)}

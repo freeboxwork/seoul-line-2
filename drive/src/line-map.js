@@ -1,5 +1,7 @@
 import {alignment} from './path.js';
-import {onDismiss} from './ui.js';
+import {onDismiss,icon} from './ui.js';
+import {controlMap} from './control-map.js';
+import {eyeSetback} from './consist.js';
 import {stationFinder,mapCalls} from './stop-search.js';
 import {drawConsist,exitSigns,outlineLayer} from './map-detail.js';
 import {clamp,formatMetres} from './sim.js';
@@ -115,6 +117,8 @@ export function liveMap(sim,opt,sound,services,roads,refresh,plan){
  const miniPlaces=places.filter(([kind])=>['han','span','river','park'].includes(kind));
  const land=pathOf(roads.park.flat(),true),water=pathOf(roads.water.flat(),true);
  const expand=id('mapDialog'),mini=id('miniChart'),large=id('lineChart');
+ const panel=controlMap(sim);
+ let diagram=false,stopped=false;
  const backing=document.createElement('canvas');
  let route=null,origin=-1,finish=-1,background=null,model,lines,course,zoom=0,focus=center,drag=null,paused=false;
  let frameKey='',small=true,compact=false;
@@ -243,6 +247,7 @@ export function liveMap(sim,opt,sound,services,roads,refresh,plan){
  }
  const focusOnScreen=()=>screenToMap?screenToMap([large.clientWidth*.5,large.clientHeight*.5]):focus;
  function draw(){
+    if(diagram)return;
     const canvas=small?mini:large;
     if(small&&(!opt.minimap||compact||id('hud').hidden))return;
     const w=canvas.clientWidth,h=canvas.clientHeight;
@@ -253,7 +258,7 @@ export function liveMap(sim,opt,sound,services,roads,refresh,plan){
     if(!small)zoom=Math.min(zoom,maxZoom());
     const scale=fullScale*Math.pow(1.66,zoom);
     const {p,unit}=small?miniFrame(model,sim.idx,at,w,h):{p:framedStop(scale,w,h,at),unit:scale};
-    const key=[small,w,h,dpr,unit,sim.idx,sim.waiting,sim.complete,...p.map(v=>Math.round(v*unit*2)),...at.map(v=>Math.round(v*unit*2))].join('/');
+    const key=[small,w,h,dpr,unit,sim.idx,sim.waiting,sim.complete,sim.dispatch?Math.floor(sim.dispatch.time*5):'-',...p.map(v=>Math.round(v*unit*2)),...at.map(v=>Math.round(v*unit*2))].join('/');
     if(key===frameKey)return;
     frameKey=key;
     if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){
@@ -394,6 +399,19 @@ export function liveMap(sim,opt,sound,services,roads,refresh,plan){
           c.restore();blocked.push(box);admitted++;prevLabel.set(label,[u,v]);break
        }
     }
+    // Use the same incoming front and scheduled leading cab as the 3D view.
+    if(small&&sim.dispatch){
+      const d=sim.dispatch;
+      function other(s,dir){
+         if(s<0||s>route.stations.at(-1).s||Math.abs(sim.s-s)>3100)return;
+         const [xx,yy]=screen(model.locate(s)),[u,v]=screen(model.locate(s+dir*5));
+         c.save();c.translate(xx,yy);c.rotate(Math.atan2(v-yy,u-xx));c.translate(0,5);
+         c.lineWidth=2;c.strokeStyle='#091e2c';c.fillStyle=dir>0?'#80ffd1':'#8fcdff';
+         c.beginPath();c.moveTo(6,0);c.lineTo(-4,-4);c.lineTo(-2,0);c.lineTo(-4,4);c.closePath();c.stroke();c.fill();c.restore()
+      }
+      for(const otherTrain of d.trains)other(otherTrain.s-d.origin,1);
+      for(const t of sim.passing)other(t.front+route.lead*2+eyeSetback,-1)
+    }
     // North-up heading marker. The train position is the centre of the consist.
     c.save();c.translate(x,y);c.rotate(Math.atan2(a-x,y-b));
     const k=small?.84:1;
@@ -430,17 +448,45 @@ export function liveMap(sim,opt,sound,services,roads,refresh,plan){
       course=poly(model.fromStop(origin,finish));frameKey='';background=null
    }
    id('miniMap').hidden=!opt.minimap;
+   if(diagram){panel.update();return}
    draw()
  }
+ function playback(){
+    sim.paused=!diagram||!sim.auto||stopped||document.hidden;
+    sound.pause(sim.paused);
+    const btn=id('mapPause');
+    btn.hidden=!sim.auto;
+    btn.setAttribute('aria-pressed',stopped);
+    btn.innerHTML=icon(stopped?'play':'pause')+(stopped?'계속 운행':'일시정지');
+    refresh()
+ }
+ function setMode(traffic){
+    finder.hide(false);
+    diagram=traffic&&!!sim.dispatch;
+    expand.classList.toggle('traffic',diagram);
+    id('trafficBody').hidden=!diagram;
+    id('mapModes').hidden=!sim.dispatch;
+    id('trafficMode').setAttribute('aria-pressed',diagram);
+    id('geoMode').setAttribute('aria-pressed',!diagram);
+    frameKey='';
+    id('whereNow').textContent=diagram?'2호선 관제':routeName(sim.route);
+    id('routeStep').textContent=(sim.waiting||sim.complete?sim.target.name+' 정차':sim.here.name+' → '+sim.target.name+(sim.willPass?' 통과':'')+' · '+formatMetres(sim.left)+' m');
+    playback();
+    if(diagram)panel.open();
+    update()
+ }
+ id('mapPause').onclick=()=>{stopped=!stopped;playback();panel.update(true)};
+ id('trafficMode').onclick=()=>setMode(true);
+ id('geoMode').onclick=()=>setMode(false);
+ document.addEventListener('visibilitychange',()=>{if(expand.open)playback()});
  function open(){
     if(sim.paused||sim.complete||expand.open||document.querySelector('dialog[open]'))return;
-    paused=sim.paused;sim.paused=true;sound.pause(true);
+    paused=sim.paused;stopped=false;
     small=false;chosen=null;proposal=null;id('stationDetail').hidden=true;reset();frameKey='';
-    id('whereNow').textContent=routeName(sim.route);
-    id('routeStep').textContent=(sim.waiting||sim.complete?sim.target.name+' 정차':sim.here.name+' → '+sim.target.name+(sim.willPass?' 통과':'')+' · '+formatMetres(sim.left)+' m');
-    expand.showModal();update()
+    expand.showModal();setMode(!!sim.dispatch)
  }
  onDismiss(expand,()=>{
+    diagram=false;
     finder.hide(false);
     if(opt.graphics?.mobile)large.width=large.height=0;
     small=true;drag=null;fingers.clear();frameKey='';sim.paused=paused;
@@ -553,8 +599,9 @@ export function liveMap(sim,opt,sound,services,roads,refresh,plan){
  document.addEventListener('keydown',e=>{
     if(!expand.open||e.metaKey||e.altKey||e.ctrlKey)return;
     if(finder.visible()||e.defaultPrevented||e.isComposing)return;
-    if(e.key==='/'){e.preventDefault();finder.open();return}
-    if(e.code==='KeyN'){e.preventDefault();if(!e.repeat)expand.close()}
+    if(e.key==='/'){e.preventDefault();if(diagram)setMode(false);finder.open();return}
+    if(e.code==='KeyN'){e.preventDefault();if(!e.repeat)expand.close();return}
+    if(diagram)return;
     if(e.key==='+'||e.key==='=')changeZoom(1);
     if(e.key==='-')changeZoom(-1);
     if(e.key==='Home'){e.preventDefault();id('mapHome').click()}

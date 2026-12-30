@@ -9,7 +9,7 @@ export const M={paint:0,concrete:1,stone:2,metal:3,rail:4,road:5,light:6,sign:7,
  retaining:49,parapet:50,cycle:51,galvanized:52,
  smallTile:53,borderTile:54,plaid:55,check:56,chevron:57,brick:58,squareTile:59,
  limestone:60,flute:61,mosaic:62,skylight:63,
- vinyl:64,cushion:65,chrome:66,next:67,indicator:68,lining:69,perforated:70,strap:71,led:72,curtain:73};
+ vinyl:64,cushion:65,chrome:66,next:67,indicator:68,lining:69,perforated:70,strap:71,led:72,curtain:73,signal:74};
 export const tint=(col,amount)=>((Math.min(255,(col>>16)*amount)|0)<<16)|
  ((Math.min(255,((col>>8)&255)*amount)|0)<<8)|(Math.min(255,(col&255)*amount)|0);
 const white=0xffffff;

@@ -34,6 +34,7 @@
 | [Poly Haven](https://polyhaven.com/license) | [Kloppenheim 06 Pure Sky](https://polyhaven.com/a/kloppenheim_06_puresky), [Gravel Stones](https://polyhaven.com/a/gravel_stones) · CC0 |
 | [ambientCG](https://ambientcg.com/index.php) | [Concrete046](https://ambientcg.com/view?id=Concrete046), [Metal032](https://ambientcg.com/view?id=Metal032) · CC0 |
 | OpenAI ImageGen | 승객 디자인 시안, 로딩 화면, 노선별 결과 이미지와 앨범 재킷 |
+| OpenAI Sound | 관제 무전용 한국어 합성 음성과 송수신 효과음 |
 | [Gemini 음악 생성](https://support.google.com/gemini/answer/16901237?hl=ko) | [겨울 연주곡 10곡](drive/data/music.json). 첫 곡은 영상에도 사용 |
 | [Fish Audio](https://fish.audio/) | 한국어 역 안내, 환승 안내와 문 닫힘 방송에 하윤 음성을 사용하고 짧은 잔향을 적용 |
 | [Supertone Supertonic 3](https://huggingface.co/Supertone/supertonic-3) | 영어 F1, 일본어 F2와 중국어 문장에 들어가는 한국어 역명 F4 |

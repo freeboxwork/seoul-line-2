@@ -1,4 +1,5 @@
 import {M} from './mesh.js';
+import {platformMast} from './dispatch.js';
 import {styleFor} from './architecture.js';
 import {canopyFor,roofStrips,truss,windows,pillar,backGates,rearWall,stair,islandModule,headBand,atrium,outerRoad,terminal,platformBackdrop,sideDeck,deckEnd} from './platform-parts.js';
 import {openAir,doorSide,carCount} from './services.js';
@@ -22,7 +23,7 @@ export function signal(r,s,amber=false){
    const h=2.714-.312*i;
    b.pipe(p.point(x,h,-.129),p.point(x,h,-.192),.14,0x111618,3,12,true);
    const on=amber?i===1:i===0;
-   b.pipe(p.point(x,h,-.191),p.point(x,h,-.205),.101,on?(amber?0xffad35:0x38fc9f):0x23292a,on?M.light:M.metal,15,true);
+   b.pipe(p.point(x,h,-.191),p.point(x,h,-.205),.101,on?(amber?0xffad35:0x38fc9f):0x23292a,M.signal+i,15,true);
    r.box(s-.209,x,h+.126,.299,.025,.188,black,3);
  }
 }
@@ -487,7 +488,7 @@ export function platform(r,from,to,lo,hi,id,detail){
     r.side(mark,edge*1.638,height,.26,.387,'stop',0,true,edge<0)
  }
  const single=stop.id===2344;
- if(belongs(hi-1.61)&&!(single&&stop.s>0))signal(r,hi+3.85,false);
+ if(belongs(hi-1.61)&&!(single&&stop.s>0))signal(r,platformMast(r.a.data,stop),false);
  if(edge<0)return island(r,lo,hi,lower,upper,id,detail,belongs);
  if(belongs(lo))crosshead(r,lo,id,true);
  if(belongs(hi))crosshead(r,hi,id,false);

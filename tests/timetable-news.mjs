@@ -29,7 +29,7 @@ try{
  await page.addInitScript(key=>{
    if(!sessionStorage.getItem('oldNoticeTest')){
       sessionStorage.setItem('oldNoticeTest','1');
-      localStorage.setItem(key,'cab-2026-12-29');
+      localStorage.setItem(key,'samseong-2026-12-30');
    }
  },storage);
  const el=id=>page.locator('#'+id);
@@ -38,9 +38,20 @@ try{
  await el('updates').waitFor();
  assert.equal(await el('skipUpdates').isChecked(),false);
  const latest=page.locator('.newsBody > :first-child');
- assert.equal(await latest.locator('time').getAttribute('datetime'),'2026-12-30');
- assert.match(await latest.innerText(),/공사 중인 삼성역/);
- assert.equal(await latest.locator('.newsCredit').textContent(),'귀요미님의 아이디어');
+ assert.equal(await latest.locator('time').getAttribute('datetime'),'2026-12-31');
+ assert.equal(await latest.locator('.newsCredit').textContent(),'사람님의 아이디어');
+ assert.equal(await latest.locator('h3').textContent(),'실시간 노선도와 관제가 추가됐어요');
+ const dispatch=await latest.innerText();
+ for(const phrase of ['평일 시간표','가상 열차','관제 무전','감속·정지·출발','메뉴 → 설정','실시간 노선도 · 관제','처음에는 꺼져','N 키','왼쪽 위 신호 표시','관제 체험','새 자동 운행','잠실나루역'])
+   assert.ok(dispatch.includes(phrase),phrase);
+ assert.equal(await latest.locator('kbd').textContent(),'N');
+ assert.equal(await latest.locator('svg').count(),5);
+ const hornNews=page.locator('.newsBody > [aria-labelledby=hornTitle]');
+ assert.match(await hornNews.innerText(),/K 키.*경적 버튼.*지상.*터널/);
+ const samseong=page.locator('.newsBody > [aria-labelledby=samseongTitle]');
+ assert.equal(await samseong.locator('time').getAttribute('datetime'),'2026-12-30');
+ assert.match(await samseong.innerText(),/공사 중인 삼성역/);
+ assert.equal(await samseong.locator('.newsCredit').textContent(),'귀요미님의 아이디어');
  const early=page.locator('.newsBody > [aria-labelledby=earlyTitle]');
  assert.equal(await early.locator('.newsCredit').textContent(),'flying_anchovy님의 피드백');
  const copy=await early.innerText();
@@ -96,14 +107,28 @@ try{
       const region=dialog.querySelector('.newsBody');
       return {fits:dialog.scrollWidth<=dialog.clientWidth+1&&region.scrollWidth<=region.clientWidth+1,
         heading:bounds('time').top>=bounds('.newsBody').top&&bounds('.newsCredit').bottom<=bounds('.newsBody').bottom,
-        guide:innerHeight<740||bounds('[aria-labelledby=earlyTitle] p:last-child').bottom<=bounds('.newsBody').bottom+1,
+        guide:bounds('#newsSettings').bottom<=bounds('.newsBody').bottom+1&&
+          (innerHeight<740||bounds('[aria-labelledby=dispatchTitle] .cabGuide').bottom<=bounds('.newsBody').bottom+1),
         actions:bounds('#newsDone').bottom<=innerHeight&&bounds('#skipUpdates').bottom<=innerHeight}
    });
    await page.screenshot({path:out+'updated-notice-'+width+'.jpg',quality:93,animations:'disabled'});
    assert.deepEqual(layout,{fits:true,heading:true,guide:true,actions:true},width+'px');
  }
+ // The shortcut opens the correct panel without opting the player in or
+ // starting the practice trip. It also works when the menu is already open.
+ const settings=async()=>{
+   await el('newsSettings').tap();
+   await el('settings').waitFor();
+   assert.ok(!await el('updates').isVisible());
+   assert.ok(await el('menu').isVisible());
+   assert.ok(!await el('dispatch').isChecked());
+   assert.ok(!await page.locator('#settings .tryDispatch').isVisible());
+   assert.equal(await page.evaluate(()=>document.activeElement.id),'dispatch');
+ };
+ await settings();
+ await page.locator('[data-tab=about]').click();await el('newsAgain').click();
  await el('skipUpdates').check();await el('newsDone').click();
- assert.equal(await page.evaluate(k=>localStorage.getItem(k),storage),'samseong-2026-12-30');
+ assert.equal(await page.evaluate(k=>localStorage.getItem(k),storage),'dispatch-2026-12-31');
  await page.setViewportSize({width:1280,height:800});
  await page.reload();await ready();assert.ok(await el('updates').isHidden());
  if(await el('endLesson').isVisible())await el('endLesson').click();
@@ -111,8 +136,10 @@ try{
  await page.locator('[data-tab=about]').click();await el('newsAgain').click();
  assert.ok(await issue.isVisible());assert.ok(await el('skipUpdates').isChecked());
  assert.equal(await page.locator('.newsBody').evaluate(region=>region.scrollTop),0);
+ await settings();
+ await page.locator('[data-tab=about]').click();await el('newsAgain').click();
  await el('skipUpdates').uncheck();await el('newsClose').click();
  await page.reload();await ready();assert.ok(await el('updates').isVisible());
  assert.deepEqual(errors,[]);
- console.log('PASS Samseong, early deductions, cab guide, player credits, iOS, arrival forecast, timetable, comparison tab, six screens, prior dismissal, suppress, reopen, cancel and revisit');
+ console.log('PASS dispatch, opt-in shortcut, horn, Samseong, early deductions, cab guide, player credits, iOS, arrival forecast, timetable, comparison tab, six screens, prior dismissal, suppress, reopen, cancel and revisit');
 }finally{await browser.close()}

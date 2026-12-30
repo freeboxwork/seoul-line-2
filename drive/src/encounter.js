@@ -5,31 +5,31 @@ import {carPitch} from './consist.js';
 // Track distances in the simulator are published interval metres. Their
 // relation to the length of the projected track varies between stations.
 // Work in physical metres here so the gap between cars stays constant.
-function parallel(path,s){
+function parallel(path,s,own){
  const k=path.pose(s);
- return k.point(k.op,0)
+ return k.point(own?0:k.op,0)
 }
-function advance(path,origin,offset){
+function advance(path,origin,offset,own){
  const s=origin[3];
- let t=offset,end=parallel(path,s+t);
+ let t=offset,end=parallel(path,s+t,own);
  for(let j=0;j<3;j++){
     const d=len(origin,end);
     if(d<.05||Math.abs(d-offset)<.001)break;
     t*=offset/d;
-    end=parallel(path,s+t)
+    end=parallel(path,s+t,own)
  }
  return end
 }
-export function* passingConsist(path,from,cars,through=Infinity){
- let p=parallel(path,from);
+export function* passingConsist(path,from,cars,through=Infinity,own=false){
+ let p=parallel(path,from,own);
  for(let j=0;j<cars&&p[3]<through;j++){
     // Match the wheel centres in the Blender source rather than pointing
     // every vehicle down the tangent of the player's track.
-    const a=advance(path,p,2.74),b=advance(path,p,16.55);
+    const a=advance(path,p,2.74,own),b=advance(path,p,16.55,own);
     const f=unit(sub(b,a)),r=unit(cross(f,up)),u=cross(r,f);
     const nose=vadd(a,f,-2.74);nose[3]=p[3];
     yield {j,nose,r,f,u};
-    p=advance(path,p,carPitch)
+    p=advance(path,p,carPitch,own)
  }
 }
 

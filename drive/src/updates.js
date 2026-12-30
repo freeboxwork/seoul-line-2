@@ -2,9 +2,9 @@ import {$,onDismiss} from './ui.js';
 
 // Dismissal belongs to this issue of the bulletin, separately from the tutorial.
 const issue='seoul-line-2.updates';
-const version='samseong-2026-12-30';
+const version='dispatch-2026-12-31';
 
-export function updateNotice(sim,refresh){
+export function updateNotice(sim,refresh,ui){
   const dialog=$('updates'),skip=$('skipUpdates'),warning=$('newsStorage');
   let pausedHere=false;
   try{skip.checked=localStorage.getItem(issue)===version}catch{}
@@ -27,6 +27,13 @@ export function updateNotice(sim,refresh){
     }
   });
   $('newsClose').onclick=$('newsDone').onclick=()=>dialog.close();
+  $('newsSettings').onclick=()=>{
+    // Keep the simulation paused as the menu takes over from the bulletin.
+    pausedHere=false;
+    dialog.close();
+    ui.menu();ui.tab('settings');
+    $('dispatch').focus({preventScroll:true});
+  };
   $('newsAgain').onclick=show;
   onDismiss(dialog,()=>{
     if(pausedHere){sim.paused=false;refresh()}

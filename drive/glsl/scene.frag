@@ -427,7 +427,7 @@ void main(){
  res+=highlight*occ+lit*shade+col*col*emission;
  // The stainless sides pick up a cool river horizon. A moving highlight
  // follows the curved front glazing while retaining the view of the driver.
- if(mode==1){
+ if(mode==1||mode==8){
     vec3 R=reflect(-V,N);
     float facing=sat(dot(N,V));
     float above=smoothstep(-.12,.21,R.y);

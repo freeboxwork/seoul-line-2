@@ -501,7 +501,7 @@ export async function createRenderer(g,route,data,opt,scenicRoute,monitor,progre
     // Driver eye adapts gradually to the portal. The near lighting retains headlight detail.
     const beam=throughDoor?'off':sim.cab.beam;
     const headlight=beam==='off'?0:1,dipped=beam==='auto'||beam==='low'?1:0;
-    const uniforms={eye,VP,daylight,twilight,season,headlight,dipped,projectOrigin:[0,0,0],portalClip:clip,portalLevel:threshold?.p[1]||0,
+    const uniforms={eye,VP,daylight,twilight,season,headlight,dipped,blockSignals:sim.dispatch?.lights||[-1,0,0],projectOrigin:[0,0,0],portalClip:clip,portalLevel:threshold?.p[1]||0,
         carriage:k.point(0,1.155).slice(0,3),saloonMessage:tiles['carNext'+sim.idx],doorLamp:sim.open*viewing,gripSway:opt.shake?-sim.ride.bag*.56:0,along:k.f,across:k.r,lightVP:sunMap,clockSec:ts,inside,aperture,sun:SUN,sky:0,surfaces:1,labels:2,park:3,wardrobe:5,wallPrints:6,
         shadows:4,shadowEnable:solar?1:0,platformEdge:edge,snow:opt.snow?1:0,wet:opt.rain?1:0,doors:0,
         lightExp:1+.76*smooth(3,46,depth)-.38*station*inside,
@@ -572,6 +572,16 @@ export async function createRenderer(g,route,data,opt,scenicRoute,monitor,progre
           }
           actors.push([j===0?lead:coach,1,t,y]);
           if(j===0&&y-s<232)actors.push([boardsFor(train),2,t,y])
+       }
+    }
+    // The rear cab uses the same body on our own track, with red marker
+    // lights. It must never trigger oncoming flares, horns or headlight dip.
+    const rear=sim.dispatch?.rear;
+    if(!output&&rear>s&&rear<s+790&&rear<horizon()){
+       for(const {j,nose,r,f,u} of passingConsist(path,rear,cars,horizon(),true)){
+          const t=basis(r,f,u,nose);
+          actors.push([j===0?lead:coach,8,t,nose[3]]);
+          if(j===0&&rear-s<232)actors.push([boardsFor(sim.dispatch.leader),2,t,nose[3]])
        }
     }
     const span=riverSpan(route,s,523);

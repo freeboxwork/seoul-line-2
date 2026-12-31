@@ -1,13 +1,23 @@
 // Audio starts only after a player gesture. The motor, bogies, wind and
 // station acoustics are synthesized locally. The PA uses local speech clips.
 import {clamp,smooth} from './sim.js';
-import {coverDepth,carCount,riverSpan,inTunnel} from './services.js';
+import {coverDepth,carCount,riverSpan,inTunnel,connections} from './services.js';
 import {RunningGear,gearSamples} from './running-gear.js';
 import {carPitch} from './consist.js';
 import {curveSound} from './traffic.js';
 import {rand} from './path.js';
 import cuts from '../data/pa-cuts.json' with {type:'json'};
 const glide=(param,v,time,tau=.059)=>param.setTargetAtTime(v,time,tau);
+// The two slots in chimes.mp3 start at 0 and 2 seconds. Use the line map's
+// interchange data, including the short route and the two branch termini.
+// At normal speed leave a whole opening phrase before the first word.
+// The faster cues fade in the rests between phrases, at the original pitch.
+const transferCue=rate=>({offset:2,duration:rate>=4?5.2:rate>=2?10.41:17.42,
+                          lead:rate>=4?1.44:rate>=2?1.84:5.22});
+export function stationCue(stop,route,rate){
+ if(!connections(stop,route).length)return {offset:0,duration:1.9,lead:.92};
+ return transferCue(rate)
+}
 // Every cut is in a recorded pause. Keep the voices at their original speed.
 export function noticeLength(buffer,id,rate,language='standard'){
  const cue=cuts[id];
@@ -148,8 +158,14 @@ export class Sound {
    const pa=this.paLevel=this.gain(.745,main);
    this.radioBus=this.gain(.88,main);
    pa.connect(this.gain(.218,this.bus));
-   const body=this.filter('peaking',1420,.84,pa);body.gain.value=1.15;
-   this.paBus=this.filter('highpass',148,.70,this.filter('lowpass',5880,.71,body));
+   // Small ceiling loudspeakers: take out low train rumble, keep articulation
+   // forward and soften the top octave before it reaches the cabin returns.
+   const presence=this.filter('peaking',1570,.96,pa);presence.gain.value=2.3;
+   const body=this.filter('peaking',590,1.18,presence);body.gain.value=.85;
+   this.paBus=this.filter('highpass',215,.67,this.filter('lowpass',4860,.71,body));
+   // Let the transfer quartet's bass and the plucked attacks through
+   // the same PA path without adding low frequencies to the speech.
+   this.transferBus=this.filter('highpass',100,.67,this.filter('lowpass',6200,.71,body));
    const car=c.createConvolver();car.normalize=false;car.buffer=cabinImpulse(c);
    this.paRoom=this.gain(.176,main);
    // A softly extended room tail on the Korean announcement. Change
@@ -261,8 +277,8 @@ export class Sound {
    const source=typeof clip==='function'?clip():Promise.resolve(clip.slice().buffer);
    const task=source.then(bytes=>this.ctx.decodeAudioData(bytes)).then(buffer=>{
        this.buffers[id]=buffer;
-       // The door prompt and optional radio are separate from station calls.
-       if(id!=='close'&&id!=='radio'){
+       // Keep only two station voices. Door, chimes and radio are shared.
+       if(cuts[id]){
          this.recent.push(id);
          if(this.recent.length>2)delete this.buffers[this.recent.shift()]
        }
@@ -270,7 +286,11 @@ export class Sound {
    }).catch(()=>{this.voiceError=true;return null}).finally(()=>this.pending.delete(id));
    this.pending.set(id,task);return task
  }
- paStop(){this.noticeId=(this.noticeId||0)+1;if(this.pa){this.pa.stop();this.pa=null}}
+ paStop(){
+   this.noticeId=(this.noticeId||0)+1;
+   this.pa?.stop();this.chime?.source.stop();
+   this.pa=this.chime=this.playingCall=null
+ }
  radioStop(){
    this.radioId++;
    if(this.radio){
@@ -296,31 +316,78 @@ export class Sound {
       this.radio=null;glide(this.paLevel.gain,.745,c.currentTime,.109)
    })
  }
- speak(id,rate,delay=.32){
+ playChime(cue,when){
+   const c=this.ctx,o=c.createBufferSource();
+   o.buffer=this.buffers.chimes;
+   // The motif and speech share speaker EQ, cabin reflections and radio
+   // priority. Lower the accompaniment just before the first syllable.
+   const level=this.gain(1,cue.offset ? this.transferBus : this.paBus),g=level.gain;
+   const underVoice=cue.offset ? .35 : .42,fadeTime=cue.offset ? .59 : .43;
+   let end=when+cue.duration;
+   const envelope=start=>{
+     g.cancelScheduledValues(c.currentTime);
+     g.setValueAtTime(1,Math.max(c.currentTime,start-.32));
+     g.linearRampToValueAtTime(underVoice,start-.015)
+   };
+   const fade=()=>{
+     g.cancelScheduledValues(end-fadeTime);
+     g.setValueAtTime(underVoice,end-fadeTime);
+     g.linearRampToValueAtTime(0,end)
+   };
+   envelope(when+cue.lead);
+   fade();
+   this.chime={source:o,when,transfer:!!cue.offset,shorten:(duration,earlierStart)=>{
+     const next=Math.max(when+duration,c.currentTime+fadeTime);
+     if(next>=end)return;
+     end=next;
+     if(earlierStart)envelope(earlierStart);
+     fade();o.stop(end)
+   }};
+   o.connect(level);o.start(when,cue.offset,cue.duration);
+   this.remember(o);
+   o.addEventListener('ended',()=>{
+     level.disconnect();if(this.chime?.source===o)this.chime=null
+   })
+ }
+ async speak(id,rate,cue=null){
    if(!this.ctx||!this.voice||!this.enabled)return;
    this.paStop();
-   if(!this.buffers[id]){
-      const notice=this.noticeId;
-      this.cacheVoice(id).then(b=>{if(b&&this.noticeId===notice)this.speak(id,rate,delay)});
-      return
+   const notice=this.noticeId;
+   let buffer=this.buffers[id];
+   if(!buffer||cue&&!this.buffers.chimes){
+      // A scene jump may enter an approach before either clip is cached.
+      // Bound the extra wait for the optional chime on slow connections.
+      const speech=this.cacheVoice(id);
+      if(cue&&!this.buffers.chimes){
+        await Promise.race([this.cacheVoice('chimes'),new Promise(done=>setTimeout(done,350))])
+      }
+      buffer=await speech;
+      if(!buffer||this.noticeId!==notice||!this.voice||!this.enabled)return
    }
+   const when=this.ctx.currentTime+.011;
+   if(!this.buffers.chimes)cue=null;
+   const end=noticeLength(buffer,id,rate,this.language);
+   if(cue)this.playChime({...cue,duration:Math.min(cue.duration,cue.lead+end)},when);
+   this.playVoice(buffer,id,rate,when+(cue?.lead||0),end)
+ }
+ playVoice(buffer,id,rate,start,end){
    const c=this.ctx,o=this.pa=c.createBufferSource();
-   o.buffer=this.buffers[id];
-   const end=noticeLength(o.buffer,id,rate,this.language);
-   this.playingCall={id,rate,start:c.currentTime+delay,end};
-   const until=this.playingCall.start+Math.min(end,cuts[id]?.ko??end);
+   o.buffer=buffer;
+   this.playingCall={id,rate,start,end};
+   const until=start+Math.min(end,cuts[id]?.ko??end);
    for(const [send,wet] of [[this.koreanSend,1],[this.regularSend,0]]){
      send.gain.cancelScheduledValues(c.currentTime);
      send.gain.setValueAtTime(wet,c.currentTime);
      send.gain.setValueAtTime(wet,until-.025);
      send.gain.linearRampToValueAtTime(1-wet,until+.022)
    }
-   o.connect(this.paBus);o.start(this.playingCall.start,0,end);
+   o.connect(this.paBus);o.start(start,0,end);
    this.remember(o);
    o.addEventListener('ended',()=>{if(this.pa===o)this.pa=null});
  }
  event(id,sim){
    if(['reset','powerOff','dispatchOff','complete','connection'].includes(id))this.radioStop();
+   if(['powerOff','complete','connection'].includes(id))this.paStop();
    if(id==='reset'){
      this.releaseHorn=null;
      // A scene change must not carry a suspended horn tail to a new station.
@@ -350,15 +417,16 @@ export class Sound {
         this.transient(.023,.72,1637,.067,'noise',.24,462);
         break;
      case 'announce':
-        for(const [i,f] of [659.25,987.77,880].entries()){
-          this.transient(i*.193,.74,f,.135);
-          this.transient(i*.193,.15,f*2,.023)
-        }
-        this.speak(sim.target.pa||sim.target.id,sim.rate,.744);break;
+        this.speak(sim.target.pa||sim.target.id,sim.rate,stationCue(sim.target,sim.route,sim.rate));break;
+     case 'arrival':
+        // Discard a network response arriving after the train has stopped.
+        if(!this.pa)this.paStop();
+        break;
      case 'open':case 'closing':{
         const close=id==='closing',s=Math.max(.52,1/sim.rate);
         if(close){
-           if(sim.rate===1)this.speak('close',1,.011);
+           if(sim.rate===1)this.speak('close',1);
+           else this.paStop();
            for(let i=0;i<3;i++)this.transient(.051+i*.357*s,.217,966,.076,'sine',.42);
         }
         const start=close?1.61*s:.03;
@@ -404,16 +472,34 @@ export class Sound {
     const tunnel=smooth(-3,12,coverDepth(sim.route,s));
     const station=1-smooth(-8,15,Math.min(...sim.stops.map(o=>Math.abs(o.s-s-sim.route.lead)-o.length*.5)));
     const speech=sim.target.pa||sim.target.id;
-   if(this.voice&&!sim.willPass&&this.voiceTarget!==speech){this.voiceTarget=speech;this.cacheVoice(this.voiceTarget)}
+   if(this.voice&&!sim.willPass&&this.voiceTarget!==speech){
+      this.voiceTarget=speech;this.cacheVoice(speech);
+      if(!this.buffers.chimes)this.cacheVoice('chimes')
+   }
    const call=this.playingCall;
    if(this.pa&&call&&cuts[call.id]&&sim.rate>call.rate){
       // A mid-sentence speed change may drop later languages but never a
       // syllable of the current sentence.
-      const cue=cuts[call.id],elapsed=t-call.start;
-      const limit=noticeLength(this.pa.buffer,call.id,sim.rate,this.language);
+      const cue=cuts[call.id],elapsed=t-call.start,buffer=this.pa.buffer;
+      const limit=noticeLength(buffer,call.id,sim.rate,this.language);
       const next=[cue.short,cue.ko,cue.en,cue.zh].find(at=>at>=limit&&at>elapsed+.02&&at<call.end);
-      if(next){this.pa.stop(call.start+next);call.end=next}
-      call.rate=sim.rate
+      let earlier;
+      if(this.chime?.transfer){
+         const faster=transferCue(sim.rate);
+         // Only move an unheard call. Once the level starts falling,
+         // keep the original speech onset even if the speed changes.
+         const start=Math.max(t+.32,this.chime.when+faster.lead);
+         if(start<call.start)earlier=start;
+         const available=(earlier??call.start)-this.chime.when+(next??call.end);
+         this.chime.shorten(Math.min(faster.duration,available),earlier)
+      }
+      if(earlier){
+         this.pa.stop();
+         this.playVoice(buffer,call.id,sim.rate,earlier,next??call.end)
+      }else{
+         if(next){this.pa.stop(call.start+next);call.end=next}
+         call.rate=sim.rate
+      }
    }
     const span=riverSpan(sim.route,s,9),cabin=opt.view===3;
     const bridge=span?smooth(-9,9,Math.min(s-span.lo,span.hi-s)):0;

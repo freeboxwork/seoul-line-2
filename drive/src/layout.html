@@ -185,6 +185,16 @@
     <button id="newsClose" type="button" data-icon="close" aria-label="업데이트 안내 닫기"></button>
   </div>
   <div class="newsBody" tabindex="0" role="region" aria-label="이번 업데이트 내용">
+    <section class="newsLead" aria-labelledby="chimeTitle">
+      <div class="newsHeading">
+        <h3 id="chimeTitle"><span data-icon="sound"></span>환승역에 다가가면 음악이 흘러요</h3>
+        <time datetime="2027-01-01">2027년 1월 1일</time>
+      </div>
+      <p class="newsCredit"><span data-icon="idea"></span><span><b>옥자</b>님의 아이디어</span></p>
+      <p><b>일반역</b>에서는 짧은 알림음이 두 번 울려요. <b>환승역</b>에서는 장구 장단에 맞춰 피아노와 가야금이 어우러져요. 역 이름이 잘 들리도록 안내방송이 시작되면 음악이 잦아들어요.</p>
+      <p><b>메뉴 → 소리 → 차내 안내방송</b>에서 두 소리를 함께 켜거나 끌 수 있어요.</p>
+      <p class="cabTry"><span data-icon="route"></span><span><b>메뉴 → 운행 구간 → 장면 바로 가기 → 터널 진입</b>에서 잠실역 환승 안내를 들어 보세요.</span></p>
+    </section>
     <section class="newsLead" aria-labelledby="dispatchTitle">
       <div class="newsHeading">
         <h3 id="dispatchTitle"><span data-icon="radio"></span>실시간 노선도와 관제가 추가됐어요</h3>
@@ -470,7 +480,7 @@
         </div>
       </div>
       <div class="config">
-        <label for="speak">차내 안내방송<small>한국어 · 영어 · 중국어 · 일본어</small></label><input type="checkbox" id="speak" checked>
+        <label for="speak">차내 안내방송<small>한국어 · 영어 · 중국어 · 일본어 (일반역 알림음과 환승 음악 포함)</small></label><input type="checkbox" id="speak" checked>
         <label for="paLanguage">방송 언어<small>기본은 한·영, 주요 역과 지선 종착역은 중·일 추가<br>2배속은 한·영까지, 4배속은 한국어 핵심 안내만 재생합니다.</small></label>
         <select id="paLanguage">
           <option value="standard">기본 · 역별 안내</option>
@@ -549,7 +559,7 @@
       <p>서울교통공사 · 서울 열린데이터광장 · 공공데이터포털<br>국토교통부 브이월드 · 행정안전부 도로명주소 건물<br>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> · ODbL · Geofabrik</p>
       <p class="legal">Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA&#59; all rights reserved.</p>
       <h3>장면과 소리</h3>
-      <p>Poly Haven · Kloppenheim 06 Pure Sky, Gravel Stones<br>ambientCG · Concrete046, Metal032 · CC0<br>승객 5종 · 15가지 차림 · ImageGen과 Tripo Studio<br>배경음악 · Gemini 생성곡 10곡<br>앨범 재킷과 배경 아트 · OpenAI ImageGen<br>안내방송 · Fish Audio 하윤 · Supertonic 3 · MeloTTS (AI 합성)<br>관제 무전 · OpenAI Sound (AI 합성 음성 및 효과음)<br>서체 · Noto Sans CJK KR (OFL 1.1)</p>
+      <p>Poly Haven · Kloppenheim 06 Pure Sky, Gravel Stones<br>ambientCG · Concrete046, Metal032 · CC0<br>승객 5종 · 15가지 차림 · ImageGen과 Tripo Studio<br>배경음악 · Gemini 생성곡 10곡<br>앨범 재킷과 배경 아트 · OpenAI ImageGen<br>안내방송 · Fish Audio 하윤 · Supertonic 3 · MeloTTS (AI 합성)<br>일반역 알림음과 환승 음악 · OpenAI Sound · 옥자님의 아이디어<br>관제 무전 · OpenAI Sound (AI 합성 음성 및 효과음)<br>서체 · Noto Sans CJK KR (OFL 1.1)</p>
       <details><summary>서체 라이선스</summary><pre id="fontLicense">@@FONT@@</pre></details>
       <details><summary>gl-matrix · MIT</summary><pre>@@MATRIX@@</pre></details>
     </section>

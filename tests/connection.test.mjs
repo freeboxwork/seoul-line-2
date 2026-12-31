@@ -5,10 +5,10 @@ import short from '../drive/data/route.json' with {type:'json'};
 import streets from '../drive/data/streets.json' with {type:'json'};
 import speech from '../assets/drive/speech/announcements.json' with {type:'json'};
 import {Run,stamp} from '../drive/src/sim.js';
-import {connectingTrip} from '../drive/src/services.js';
+import {connectingTrip,connections} from '../drive/src/services.js';
 import {mapAlignment} from '../drive/src/line-map.js';
 import {mapCalls} from '../drive/src/stop-search.js';
-import {noticeLength} from '../drive/src/audio.js';
+import {noticeLength,stationCue} from '../drive/src/audio.js';
 
 import {gameTimetable} from '../drive/src/timetable.js';
 const routes=[short,...network.services.map(gameTimetable)];
@@ -114,12 +114,16 @@ for(const freeDrive of [false,true])test((freeDrive?'free':'scheduled')+' drive:
      assert.equal(speech.clips[id].side,run.target.side===-1?'왼쪽':'오른쪽');
      const clip=speech.clips[id];
      for(const rate of [1,2,4]){
+       const cue=stationCue(run.target,run.route,rate);
+       assert.equal(cue.offset,clip.transfer?2:0,id);
+       assert.equal(!!clip.transfer,connections(run.target,run.route).length>0,id);
+       assert.ok(cue.duration>cue.lead&&cue.offset+cue.duration<=(clip.transfer?20:2));
        for(const language of ['standard','all','ko','en']){
          const duration=noticeLength({duration:clip.seconds},id,rate,language);
          const full=language==='all'||language==='standard'&&clip.major;
          assert.equal(duration,rate===4?clip.cues.short:language==='ko'?clip.cues.ko:
            rate===1&&full?clip.seconds:clip.cues.en);
-         const headroom=(run.elapsed-from)/rate-.744-duration;
+         const headroom=(run.elapsed-from)/rate-.011-cue.lead-duration;
          assert.ok(headroom>(e==='arrival'?.35:.85),route.key+' '+id+' '+e+' @ '+rate)
        }
      }
@@ -139,4 +143,19 @@ for(const freeDrive of [false,true])test((freeDrive?'free':'scheduled')+' drive:
    assert.ok(c.short<=c.ko&&c.ko<c.en&&c.en<c.zh&&c.zh<call.seconds)
  }
  assert.ok(speech.clips.close.seconds<1.55)
+});
+
+test('scene shortcuts replay only a just-missed approach and never a passed station',()=>{
+ for(const [metres,nonstop,board,want] of [
+    [636,false,false,[215]],[2226,false,false,[216]],[2560,false,false,[]],
+    [2798.8,false,true,[]],[2226,true,false,[]],[636,true,false,[]]
+ ]){
+   const run=new Run(short),heard=[];
+   run.nonstop=nonstop;
+   run.events=e=>{if(e==='announce')heard.push(run.target.id)};
+   run.startAt(metres,false,board);
+   const idx=run.idx;
+   for(let i=0;i<800&&run.state==='run'&&run.idx===idx;i++)run.tick(.25);
+   assert.deepEqual(heard,want,[metres,nonstop,board].join(' '))
+ }
 });

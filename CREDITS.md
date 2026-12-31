@@ -34,12 +34,14 @@
 | [Poly Haven](https://polyhaven.com/license) | [Kloppenheim 06 Pure Sky](https://polyhaven.com/a/kloppenheim_06_puresky), [Gravel Stones](https://polyhaven.com/a/gravel_stones) · CC0 |
 | [ambientCG](https://ambientcg.com/index.php) | [Concrete046](https://ambientcg.com/view?id=Concrete046), [Metal032](https://ambientcg.com/view?id=Metal032) · CC0 |
 | OpenAI ImageGen | 승객 디자인 시안, 로딩 화면, 노선별 결과 이미지와 앨범 재킷 |
-| OpenAI Sound | 관제 무전용 한국어 합성 음성과 송수신 효과음 |
+| OpenAI Sound | [일반역 알림음과 환승 음악](drive/data/chimes.mp3), 관제 무전용 한국어 합성 음성과 송수신 효과음 |
 | [Gemini 음악 생성](https://support.google.com/gemini/answer/16901237?hl=ko) | [겨울 연주곡 10곡](drive/data/music.json). 첫 곡은 영상에도 사용 |
 | [Fish Audio](https://fish.audio/) | 한국어 역 안내, 환승 안내와 문 닫힘 방송에 하윤 음성을 사용하고 짧은 잔향을 적용 |
 | [Supertone Supertonic 3](https://huggingface.co/Supertone/supertonic-3) | 영어 F1, 일본어 F2와 중국어 문장에 들어가는 한국어 역명 F4 |
 | [MyShell MeloTTS](https://github.com/myshell-ai/MeloTTS) · [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) | 중국어 표준어 안내 문구 합성 |
-| Web Audio API | 주행 · 교행 · 제동 · 출입문 · 와이퍼 · 안내 차임과 공간 잔향 |
+| Web Audio API | 주행 · 교행 · 제동 · 출입문 · 와이퍼 · 차내 스피커 음색과 공간 잔향 |
+
+옥자님의 제안으로 일반역과 환승역의 시작음을 구분했습니다. 방송 순서는 [서울교통공사의 2호선 차내 안내 예시](https://clik.nanet.go.kr/clikr-collection/policyinfo/77/313/2024/CLIKC1135562658683374_attach_2.pdf)를 참고했습니다. 환승 음악은 [국립국악원의 〈풍년〉 음반 기록](https://archive.gugak.go.kr/portal/detail/searchAudioAiDetail?clipid=A032508&recording_type_code=A&system_id=AI)의 악기 편성을 참고해 게임용으로 새로 작곡했습니다. 피아노와 가야금 선율에 장구 장단을 더하고, 차내 스피커로 들리는 듯한 잔향을 입혔습니다. 제작 과정에서 [Bidrum](https://github.com/cau-overchaos/bidrum)과 [GayageumSynth](https://github.com/dhilowitz/GayageumSynth)를 사용했습니다. 게임에는 완성된 음원만 포함됩니다.
 
 [안내방송 54개](assets/drive/speech/announcements.json)는 게임 대본에 맞춘 AI 합성 음성입니다. 역 안내에는 [서울교통공사 자료](https://clik.nanet.go.kr/clikr-collection/policyinfo/77/313/2023/CLIKC8487156603228457_attach_1.pdf)를 참고했습니다. 게임은 24 kHz 모노 MP3를 재생합니다. 빌드 과정에서 파일의 SHA-256과 [언어별 재생 시점](drive/data/pa-cuts.json)을 확인합니다. [방송 검증 도구](scripts/verify-pa.py)와 [Supertonic 모델 이용 조건](https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE)을 참고하세요. 모델 가중치나 API 키 없이 게임을 실행할 수 있습니다.
 

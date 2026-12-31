@@ -12,7 +12,7 @@ const out=process.env.CAPTURE_SITE;
 if(out)mkdirSync(out,{recursive:true});
 try{
  const p=await browser.newPage({viewport:{width:1920,height:1080}});
- const errors=[],urls=new Set(),pa=new Map();
+ const errors=[],urls=new Set(),pa=new Map(),chimes=[];
  p.setDefaultTimeout(90000);
  const click=s=>p.locator(s).click();
  const shot=async name=>{
@@ -29,6 +29,7 @@ try{
     const file=url.pathname.split('/').at(-1);
     urls.add(file);
     if(file.startsWith('pa')&&file.endsWith('.mp3'))pa.set(file.slice(2,-4),r);
+    if(file==='chimes.mp3')chimes.push(r);
     if(!url.href.startsWith(site.href)||r.status()>=400)errors.push(r.status()+' '+url.href)
  });
  await p.goto(site.href,{waitUntil:'domcontentloaded'});
@@ -95,6 +96,9 @@ try{
    assert.ok(urls.has(path),path+' missing · '+JSON.stringify(errors))
  }
  assert.equal([...urls].filter(f=>f.startsWith('song')&&f.endsWith('.mp3')).length,2);
+ assert.equal(chimes.length,1,'both approaches share one downloaded chime bank');
+ const chimeHash=createHash('sha256').update(await chimes[0].body()).digest('hex');
+ assert.equal(new URL(chimes[0].url()).searchParams.get('v'),chimeHash.slice(0,12));
  for(const [id,response] of pa){
    const hash=speech.clips[id].sha256;
    assert.equal(new URL(response.url()).searchParams.get('v'),hash.slice(0,12),id);

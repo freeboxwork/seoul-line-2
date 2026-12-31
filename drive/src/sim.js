@@ -73,11 +73,15 @@ export class Run {
    // A door preview requests a single stop, even during express operation.
    if(board)this.passLocked=false;
    const notify=this.events;
-   this.events=()=>{};
+   let callAt=-Infinity;
+   this.events=name=>{if(name==='announce')callAt=this.elapsed};
    try{
      this.setAuto(true);this.preview=true;
      for(let i=0;i<90*180&&this.s<metres&&this.state==='run';i++)this.integrate(tps);
    }finally{this.events=notify}
+   // Tunnel entry starts a few seconds into the suppressed PA. Cue it once
+   // on the first live tick, but never at the platform or in a door preview.
+   if(!board&&this.state==='run'&&this.elapsed-callAt<4)this.announced=false;
    this.dispatch?.checkInAgain();
    this.events('preview')
  }
